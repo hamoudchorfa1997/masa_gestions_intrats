@@ -1,26 +1,197 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --foreground-rgb: 0, 0, 0;
+  --background-start-rgb: 214, 219, 220;
+  --background-end-rgb: 255, 255, 255;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --foreground-rgb: 255, 255, 255;
+    --background-start-rgb: 0, 0, 0;
+    --background-end-rgb: 0, 0, 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  :root {
+    /* Brand Colors - From Designer Palette */
+    /* Green shades */
+    --brand-green-dark: 120 97% 12%;       /* Deep green */
+    --brand-green-medium: 119 97% 13%;     /* Medium green */
+    --brand-green-light: 116 94% 14%;      /* Light green */
+    /* Neutral */
+    --brand-gray-dark: 0 0% 32%;           /* Dark gray */
+    --brand-gray-light: 210 10% 85%;       /* Light gray */
+    --brand-black: 0 0% 0%;                /* Black */
+    --brand-white: 0 0% 100%;              /* White */
+    
+    /* Semantic Color Mapping */
+    --background: var(--brand-white);
+    --foreground: var(--brand-gray-dark);
+    --card: var(--brand-white);
+    --card-foreground: var(--brand-gray-dark);
+    --popover: var(--brand-white);
+    --popover-foreground: var(--brand-gray-dark);
+    --primary: var(--brand-green-dark);
+    --primary-foreground: var(--brand-white);
+    --secondary: var(--brand-green-medium);
+    --secondary-foreground: var(--brand-white);
+    --accent: var(--brand-green-light);
+    --accent-foreground: var(--brand-white);
+    --muted: var(--brand-gray-light);
+    --muted-foreground: var(--brand-gray-dark);
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: var(--brand-white);
+    --border: var(--brand-gray-light);
+    --input: var(--brand-gray-light);
+    --ring: var(--brand-green-dark);
+    
+    /* Chart Colors using brand palette */
+    --chart-1: var(--brand-green-dark);
+    --chart-2: var(--brand-green-medium);
+    --chart-3: var(--brand-green-light);
+    --chart-4: var(--brand-gray-dark);
+    --chart-5: var(--brand-gray-light);
+    --radius: 0.5rem;
+  }
+  .dark {
+    /* Brand Colors for Dark Theme */
+    --background: var(--brand-gray-dark);
+    --foreground: var(--brand-white);
+    --card: var(--brand-gray-dark);
+    --card-foreground: var(--brand-white);
+    --popover: var(--brand-gray-dark);
+    --popover-foreground: var(--brand-white);
+    --primary: var(--brand-green-light);
+    --primary-foreground: var(--brand-gray-dark);
+    --secondary: var(--brand-green-medium);
+    --secondary-foreground: var(--brand-gray-dark);
+    --accent: var(--brand-green-dark);
+    --accent-foreground: var(--brand-white);
+    --muted: var(--brand-green-dark);
+    --muted-foreground: var(--brand-gray-light);
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: var(--brand-white);
+    --border: var(--brand-green-dark);
+    --input: var(--brand-green-dark);
+    --ring: var(--brand-green-light);
+    
+    /* Chart Colors for dark theme */
+    --chart-1: var(--brand-green-light);
+    --chart-2: var(--brand-green-medium);
+    --chart-3: var(--brand-gray-light);
+    --chart-4: var(--brand-green-dark);
+    --chart-5: var(--brand-white);
+  }
+
+  /* Font application based on locale */
+  html {
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* Default to Inter for LTR (French) */
+  html.font-inter {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
+      "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans",
+      "Helvetica Neue", sans-serif;
+  }
+
+  /* Cairo for RTL (Arabic) */
+  html.font-cairo {
+    font-family: "Cairo", sans-serif;
+  }
 }
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /* Prevent global scroll when using BackOfficeLayout */
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Ensure full height layouts work properly */
+  html {
+    height: 100%;
+  }
+
+  body {
+    height: 100%;
+  }
+
+  #__next {
+    height: 100%;
+  }
+
+  html.backoffice-layout,
+  body.backoffice-layout {
+    overflow: hidden !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+  }
+
+  /* RTL/LTR support */
+  html[dir="rtl"] {
+    direction: rtl;
+    text-align: right;
+  }
+
+  html[dir="ltr"] {
+    direction: ltr;
+    text-align: left;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+.container {
+  padding-left: 2rem !important;
+  padding-right: 2rem !important;
+}
+
+/* 
+ @media (min-width: 1280px) {
+    .container {
+      padding-left: 2rem !important;
+      padding-right: 2rem !important;
+    }
+  }
+  @media (min-width: 1024px) {
+    .container {
+      padding: 0 3rem !important;
+    }
+  }
+  @media (min-width: 768px) {
+    .container {
+      padding: 0 3rem !important;
+    }
+  }
+  @media (max-width: 640px) {
+    .container {
+      padding: 0 0.5rem !important;
+    }
+  } */

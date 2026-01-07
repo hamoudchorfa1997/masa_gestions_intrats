@@ -1,8 +1,20 @@
-import type { NextConfig } from "next";
+const { i18n } = require("./next-i18next.config");
 
-const nextConfig: NextConfig = {
-  /* config options here */
-  reactStrictMode: true,
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  // output: 'export',
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  i18n,
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: "/api/:path*",
+      },
+    ];
+  },
 };
 
-export default nextConfig;
+module.exports = nextConfig;
