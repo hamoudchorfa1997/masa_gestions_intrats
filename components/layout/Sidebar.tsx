@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   FileText,
   ClipboardList,
@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import Image from "next/image";
+import { useSidebar } from "@/context/SidebarContext";
 
 import { NAVBAR_ITEMS } from "@/constants/menu";
 
@@ -56,19 +57,35 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
   onToggleExpand,
 }) => {
   const { t } = useTranslation();
-  const { locale } = useRouter();
+  const router = useRouter();
+  const { locale } = router;
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Determine border direction - use 'border-l-2' as default during SSR
+  const borderClass = mounted && locale === "ar" ? "border-r-2" : "border-l-2";
 
   if (hasChildren) {
+    const handleClick = () => {
+      // If already expanded, only toggle to close
+      // If not expanded, toggle to open AND navigate
+      onToggleExpand?.();
+      if (!isExpanded && href) {
+        router.push(href);
+      }
+    };
+
     return (
       <div>
         <button
-          onClick={onToggleExpand}
+          onClick={handleClick}
           className={cn(
             "flex w-full items-center gap-3 px-2 py-3 text-sm font-medium transition-colors justify-between",
             isActive
-              ? `bg-gradient-to-r from-[rgba(106,154,11,0.17)] to-[rgba(255,255,255,0.17)] text-secondary ${
-                  locale === "ar" ? "border-r-2" : "border-l-2"
-                } border-primary`
+              ? `bg-gradient-to-r from-[rgba(106,154,11,0.17)] to-[rgba(255,255,255,0.17)] text-secondary ${borderClass} border-primary`
               : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-900"
           )}>
           <div className="flex items-center gap-3">
@@ -119,9 +136,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
       className={cn(
         "flex w-full items-center gap-3 px-2 py-3 text-sm font-medium transition-colors",
         isActive
-          ? `bg-gradient-to-r from-[rgba(106,154,11,0.17)] to-[rgba(255,255,255,0.17)] text-secondary ${
-              locale === "ar" ? "border-r-2" : "border-l-2"
-            } border-primary`
+          ? `bg-gradient-to-r from-[rgba(106,154,11,0.17)] to-[rgba(255,255,255,0.17)] text-secondary ${borderClass} border-primary`
           : "bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-900"
       )}>
       {React.cloneElement(icon as any, {
@@ -135,9 +150,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
       className={cn(
         "flex w-full items-center gap-3 px-2 py-3 text-sm font-medium transition-colors",
         isActive
-          ? `bg-gradient-to-r from-[rgba(106,154,11,0.17)] to-[rgba(255,255,255,0.17)] text-secondary ${
-              locale === "ar" ? "border-r-2" : "border-l-2"
-            } border-primary`
+          ? `bg-gradient-to-r from-[rgba(106,154,11,0.17)] to-[rgba(255,255,255,0.17)] text-secondary ${borderClass} border-primary`
           : ""
       )}>
       {React.cloneElement(icon as any, {
@@ -151,7 +164,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
 export const Sidebar = () => {
   const { t } = useTranslation();
   const { pathname } = useRouter();
-  const [expandedItems, setExpandedItems] = useState<string[]>([]);
+  const { expandedItems, toggleExpanded } = useSidebar();
 
   console.log("Current pathname:", pathname);
 
@@ -164,15 +177,6 @@ export const Sidebar = () => {
     return false;
   };
 
-  // Toggle expanded state for items with children
-  const toggleExpanded = (itemId: string) => {
-    setExpandedItems((prev) =>
-      prev.includes(itemId)
-        ? prev.filter((id) => id !== itemId)
-        : [...prev, itemId]
-    );
-  };
-
   // Auto-expand items if their children are the current path
   React.useEffect(() => {
     (NAVBAR_ITEMS as NavItem[]).forEach((item) => {
@@ -181,11 +185,11 @@ export const Sidebar = () => {
         item.children.some((child) => pathname === child.href)
       ) {
         if (!expandedItems.includes(item.id)) {
-          setExpandedItems((prev) => [...prev, item.id]);
+          toggleExpanded(item.id);
         }
       }
     });
-  }, [pathname, expandedItems]);
+  }, [pathname, expandedItems, toggleExpanded]);
 
   return (
     <div className="w-64 pt-20 flex-shrink-0 space-y-6 bg-white rounded-md min-h-full shadow-sm">
@@ -213,7 +217,10 @@ export const Sidebar = () => {
               isExpanded={isExpanded}
               children={item.children}
               pathname={pathname}
-              onToggleExpand={() => toggleExpanded(item.id)}
+              onToggleExpand={() => {
+                toggleExpanded(item.id);
+                // Auto-expand will handle it via useEffect
+              }}
             />
           );
         })}

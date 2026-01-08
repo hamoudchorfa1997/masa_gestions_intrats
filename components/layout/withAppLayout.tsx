@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import AppLayout from "@/components/layout/AppLayout";
 import { useTranslation } from "react-i18next";
 import { User } from "@/types/users";
+import { useLayoutConfig } from "@/context/LayoutContext";
 
 export interface AppLayoutConfig {
   headerTitle?: string | ((t: (key: string) => string) => string);
@@ -42,6 +42,7 @@ export function withAppLayout<T extends AppPageProps>(config: AppLayoutConfig) {
       const [loading, setLoading] = useState(true);
       const [mounted, setMounted] = useState(false);
       const router = useRouter();
+      const setLayoutConfig = useLayoutConfig();
 
       useEffect(() => {
         // Set mounted state
@@ -53,11 +54,45 @@ export function withAppLayout<T extends AppPageProps>(config: AppLayoutConfig) {
         return () => clearTimeout(timer);
       }, []);
 
+      // Update layout config whenever it changes
+      useEffect(() => {
+        if (mounted) {
+          setLayoutConfig({
+            headerTitle:
+              typeof headerTitle === "function"
+                ? headerTitle(t)
+                : t(headerTitle || ""),
+            headerDescription:
+              typeof headerDescription === "function"
+                ? headerDescription(t)
+                : headerDescription,
+            isHomePage,
+            backgroundImage,
+            isFullWidth,
+            isBackgroundGradient,
+            backgroundColor,
+            isDashboardPage,
+          });
+        }
+      }, [
+        t,
+        headerTitle,
+        headerDescription,
+        isHomePage,
+        backgroundImage,
+        isFullWidth,
+        isBackgroundGradient,
+        backgroundColor,
+        isDashboardPage,
+        mounted,
+        setLayoutConfig,
+      ]);
+
       useEffect(() => {
         if (requireAuth && mounted && !loading && !user) {
           router.push("/auth/login");
         }
-      }, [mounted, loading, user, router]);
+      }, [mounted, loading, user, router, requireAuth]);
 
       if (requireAuth) {
         if (loading || !mounted) {
@@ -94,29 +129,7 @@ export function withAppLayout<T extends AppPageProps>(config: AppLayoutConfig) {
         );
       }
 
-      return (
-        <AppLayout
-          user={user}
-          headerTitle={
-            typeof headerTitle === "function"
-              ? headerTitle(t)
-              : t(headerTitle || "")
-          }
-          headerDescription={
-            typeof headerDescription === "function"
-              ? headerDescription(t)
-              : headerDescription
-          }
-          isHomePage={isHomePage}
-          onLogout={onLogout}
-          backgroundImage={backgroundImage}
-          isFullWidth={isFullWidth}
-          background={backgroundColor}
-          isBackgroundGradient={isBackgroundGradient}
-          isDashboardPage={isDashboardPage}>
-          <Component {...(props as T)} user={user} />
-        </AppLayout>
-      );
+      return <Component {...(props as T)} user={user} />;
     };
 
     AppLayoutWrapper.displayName = `withAppLayout(${

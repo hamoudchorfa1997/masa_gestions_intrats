@@ -13,6 +13,9 @@ import { Inter, Cairo } from "next/font/google";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
 import { SessionProvider } from "next-auth/react";
+import { SidebarProvider } from "@/context/SidebarContext";
+import { LayoutProvider } from "@/context/LayoutContext";
+import AppLayout from "@/components/layout/AppLayout";
 
 const raleway = Inter({
   subsets: ["latin"],
@@ -154,7 +157,13 @@ function MyApp({
         }
       `}</style>
       <SessionProvider session={session}>
-        <Component {...pageProps} />
+        <LayoutProvider>
+          <SidebarProvider>
+            <AppLayout>
+              <Component {...pageProps} />
+            </AppLayout>
+          </SidebarProvider>
+        </LayoutProvider>
       </SessionProvider>
       <Toaster />
       {/* </AuthProvider> */}
