@@ -2,8 +2,9 @@ import * as React from "react";
 import { Table } from "@tanstack/react-table";
 import { Button } from "../ui/button";
 import Link from "next/link";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { FaFilter } from "react-icons/fa";
 
 interface TableToolbarProps<TData> {
   table: Table<TData>;
@@ -16,6 +17,7 @@ interface TableToolbarProps<TData> {
   addNewRowButtonHref?: string;
   addNewRowButtonText?: string;
   onAddNewRow?: () => void;
+  showFilterColumns?: boolean;
 }
 
 export function TableToolbar<TData>({
@@ -29,23 +31,108 @@ export function TableToolbar<TData>({
   addNewRowButtonHref = "#",
   addNewRowButtonText = "Add New",
   onAddNewRow,
+  showFilterColumns = true,
 }: TableToolbarProps<TData>) {
   const { t } = useTranslation();
+  const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
+  const dropdownRef = React.useRef<HTMLDivElement>(null);
+
+  // Close dropdown when clicking outside
+  React.useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsDropdownOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const columns = table.getAllLeafColumns();
+  const visibleColumnsCount = columns.filter((col) =>
+    col.getIsVisible()
+  ).length;
 
   return (
     <div className="flex justify-between items-center mb-8">
-      <div className="relative w-72">
+      <div className="relative flex border border-gray-200 rounded-md shadow-lg z-10">
+        {showFilterColumns && (
+          <div className="relative" ref={dropdownRef}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              className="gap-2 border-0 border-r rounded-none">
+              <FaFilter className="w-4 h-4" />
+              <span>All</span>
+              <ChevronDown className="w-4 h-4" />
+            </Button>
+
+            {isDropdownOpen && (
+              <div className="absolute left-0 top-full mt-2 w-56 bg-white">
+                <div className="p-3  flex items-center justify-between">
+                  <span className="text-sm font-medium">Show/Hide Columns</span>
+                </div>
+
+                <div className="max-h-64 overflow-y-auto p-2">
+                  {columns.map((column) => (
+                    <label
+                      key={column.id}
+                      className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 rounded cursor-pointer text-sm">
+                      <input
+                        type="checkbox"
+                        checked={column.getIsVisible()}
+                        onChange={(e) => {
+                          column.toggleVisibility(e.target.checked);
+                        }}
+                        className="w-4 h-4 rounded border-gray-300 cursor-pointer"
+                      />
+                      <span className="truncate">
+                        {column.columnDef.header
+                          ? typeof column.columnDef.header === "string"
+                            ? column.columnDef.header
+                            : column.id
+                          : column.id}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+
+                <div className="border-t  p-2 flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => table.toggleAllColumnsVisible(true)}
+                    className="flex-1 text-xs">
+                    Show All
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => table.toggleAllColumnsVisible(false)}
+                    className="flex-1 text-xs">
+                    Hide All
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
         {showSearch && (
-          <>
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <div className="relative">
+            <Search className=" absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder={searchPlaceholder}
               value={searchValue}
               onChange={(e) => onSearchChange?.(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-[#1A4D45] focus:border-transparent text-sm"
+              className="w-full pl-10  py-2 text-sm rounded-md focus:outline-none"
             />
-          </>
+          </div>
         )}
       </div>
 
@@ -57,13 +144,13 @@ export function TableToolbar<TData>({
             {onAddNewRow ? (
               <Button
                 onClick={onAddNewRow}
-                className="bg-foreground hover:bg-foreground/90 text-white gap-2">
+                className="bg-secondary hover:bg-primary/90 text-white gap-2">
                 <Plus className="h-4 w-4" />
                 {addNewRowButtonText}
               </Button>
             ) : (
               <Link href={addNewRowButtonHref}>
-                <Button className="bg-foreground hover:bg-foreground/90 text-white gap-2">
+                <Button className="bg-secondary hover:bg-primary/90 text-white gap-2">
                   <Plus className="h-4 w-4" />
                   {addNewRowButtonText}
                 </Button>

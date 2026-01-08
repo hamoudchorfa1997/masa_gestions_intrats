@@ -84,9 +84,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                 {headerTitle}
               </h2>
             </div>
-            <div className="bg-white rounded-xl shadow-lg h-full">
-              {children}
-            </div>
+            <div className="bg-white rounded-xl h-full p-10">{children}</div>
           </main>
         </div>
       </div>

@@ -21,7 +21,7 @@
     /* Brand Colors - From Designer Palette */
     /* Green shades */
     --brand-green-dark: 120 97% 12%;       /* Deep green */
-    --brand-green-medium: 119 97% 13%;     /* Medium green */
+    --brand-green-medium: 88, 94%, 19%;     /* Medium green */
     --brand-green-light: 116 94% 14%;      /* Light green */
     /* Neutral */
     --brand-gray-dark: 0 0% 32%;           /* Dark gray */

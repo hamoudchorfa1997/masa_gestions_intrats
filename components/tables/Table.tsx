@@ -194,10 +194,7 @@ export function Table<TData>({
   const table = useReactTable(tableConfig);
 
   return (
-    <div
-      className={`bg-white rounded-lg shadow-sm p-6 min-h-[600px] ${
-        containerClassName || ""
-      }`}>
+    <div className={`bg-white p-6 min-h-[600px] ${containerClassName || ""}`}>
       {/* Toolbar */}
       {(isSearchable || toolbarContent || addNewRowButton) && (
         <TableToolbar
@@ -220,7 +217,7 @@ export function Table<TData>({
           className={`w-full text-sm ${
             locale === "ar" ? "text-right" : "text-left"
           }`}>
-          <thead className="bg-[#E6EFF1] text-gray-600 font-medium">
+          <thead className="bg-[#F4F4F4] text-gray-600 font-medium">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {

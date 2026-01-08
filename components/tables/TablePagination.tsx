@@ -28,7 +28,7 @@ export function TablePagination<TData>({
     externalPagination?.pageSize || table.getState().pagination?.pageSize || 10;
   const totalItems =
     externalPagination?.total || table.getFilteredRowModel().rows.length;
-  const totalPages = externalPagination?.totalPages || table.getPageCount();
+  const totalPages = externalPagination?.totalPages || table?.getPageCount();
 
   const handlePageChange = (page: number) => {
     if (page < 1 || page > totalPages) return;
