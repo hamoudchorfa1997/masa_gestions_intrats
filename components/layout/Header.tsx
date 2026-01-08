@@ -20,8 +20,13 @@ const Header: React.FC = () => {
   const [expandedMobileItem, setExpandedMobileItem] = useState<string | null>(
     null
   );
+  const [mounted, setMounted] = useState(false);
 
   const { data: session } = useSession();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleDropdownEnter = (label: string) => {
     setActiveDropdown(label);
@@ -45,7 +50,7 @@ const Header: React.FC = () => {
               <FaUser className="inline-block w-5 h-5 text-white" />
               <Link href="/auth/login">
                 <button className="text-white py-1 text-sm font-semibold transition-colors">
-                  {t("auth.login")}
+                  {mounted && t("auth.login")}
                 </button>
               </Link>
             </div>
@@ -78,20 +83,24 @@ const Header: React.FC = () => {
             <nav className="container mx-auto py-4 px-4">
               <ul className="flex flex-col gap-3 pb-2">
                 <li className="pt-2 border-t border-gray-200">
-                  {session?.user ? (
-                    <button
-                      onClick={() => signOut()}
-                      className="w-full bg-white border-2 border-teal-800 text-teal-800 hover:bg-teal-800 hover:text-white rounded-full px-6 py-2 text-sm font-medium">
-                      {t("auth.logout")}
-                    </button>
-                  ) : (
-                    <Link
-                      href="/auth/login"
-                      onClick={() => setIsMobileMenuOpen(false)}>
-                      <button className="w-full bg-white border-2 border-teal-800 text-teal-800 hover:bg-teal-800 hover:text-white rounded-full px-6 py-2 text-sm font-medium">
-                        {t("auth.connection")}
-                      </button>
-                    </Link>
+                  {mounted && (
+                    <>
+                      {session?.user ? (
+                        <button
+                          onClick={() => signOut()}
+                          className="w-full bg-white border-2 border-teal-800 text-teal-800 hover:bg-teal-800 hover:text-white rounded-full px-6 py-2 text-sm font-medium">
+                          {t("auth.logout")}
+                        </button>
+                      ) : (
+                        <Link
+                          href="/auth/login"
+                          onClick={() => setIsMobileMenuOpen(false)}>
+                          <button className="w-full bg-white border-2 border-teal-800 text-teal-800 hover:bg-teal-800 hover:text-white rounded-full px-6 py-2 text-sm font-medium">
+                            {t("auth.connection")}
+                          </button>
+                        </Link>
+                      )}
+                    </>
                   )}
                 </li>
               </ul>

@@ -165,6 +165,11 @@ export const Sidebar = () => {
   const { t } = useTranslation();
   const { pathname } = useRouter();
   const { expandedItems, toggleExpanded } = useSidebar();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   console.log("Current pathname:", pathname);
 
@@ -196,34 +201,37 @@ export const Sidebar = () => {
       {/* logo with app title */}
       <div className="flex flex-col items-center gap-6 mb-8">
         <Image src="/images/logo.png" alt="App Logo" width={100} height={100} />
-        <span className="text-base sm:text-lg text-center font-semibold">
-          {t("app.title")}
-        </span>
+        {mounted && (
+          <span className="text-base sm:text-lg text-center font-semibold">
+            {t("app.title")}
+          </span>
+        )}
         <div className="border-b border-gray-300 w-4/5" />
       </div>
       <div className="space-y-2 mt-4">
-        {(NAVBAR_ITEMS as NavItem[]).map((item) => {
-          const isActive = isItemActive(item);
-          const isExpanded = expandedItems.includes(item.id);
+        {mounted &&
+          (NAVBAR_ITEMS as NavItem[]).map((item) => {
+            const isActive = isItemActive(item);
+            const isExpanded = expandedItems.includes(item.id);
 
-          return (
-            <SidebarItem
-              key={item.id}
-              icon={React.createElement(item.icon)}
-              label={t(item.label)}
-              isActive={isActive}
-              href={item.href}
-              hasChildren={!!item.children}
-              isExpanded={isExpanded}
-              children={item.children}
-              pathname={pathname}
-              onToggleExpand={() => {
-                toggleExpanded(item.id);
-                // Auto-expand will handle it via useEffect
-              }}
-            />
-          );
-        })}
+            return (
+              <SidebarItem
+                key={item.id}
+                icon={React.createElement(item.icon)}
+                label={t(item.label)}
+                isActive={isActive}
+                href={item.href}
+                hasChildren={!!item.children}
+                isExpanded={isExpanded}
+                children={item.children}
+                pathname={pathname}
+                onToggleExpand={() => {
+                  toggleExpanded(item.id);
+                  // Auto-expand will handle it via useEffect
+                }}
+              />
+            );
+          })}
       </div>
     </div>
   );

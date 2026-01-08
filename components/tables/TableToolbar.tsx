@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Plus, Search, ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FaFilter } from "react-icons/fa";
+import { useRouter } from "next/router";
 
 interface TableToolbarProps<TData> {
   table: Table<TData>;
@@ -24,7 +25,7 @@ export function TableToolbar<TData>({
   table,
   searchValue = "",
   onSearchChange,
-  searchPlaceholder = "Search...",
+  searchPlaceholder,
   showSearch = true,
   children,
   addNewRowButton = false,
@@ -34,6 +35,8 @@ export function TableToolbar<TData>({
   showFilterColumns = true,
 }: TableToolbarProps<TData>) {
   const { t } = useTranslation();
+
+  const { locale } = useRouter();
   const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
   const dropdownRef = React.useRef<HTMLDivElement>(null);
 
@@ -68,14 +71,16 @@ export function TableToolbar<TData>({
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
               className="gap-2 border-0 border-r rounded-none">
               <FaFilter className="w-4 h-4" />
-              <span>All</span>
+              <span>{t("all")}</span>
               <ChevronDown className="w-4 h-4" />
             </Button>
 
             {isDropdownOpen && (
               <div className="absolute left-0 top-full mt-2 w-56 bg-white">
                 <div className="p-3  flex items-center justify-between">
-                  <span className="text-sm font-medium">Show/Hide Columns</span>
+                  <span className="text-sm font-medium">
+                    {t("showHideColumns")}
+                  </span>
                 </div>
 
                 <div className="max-h-64 overflow-y-auto p-2">
@@ -89,7 +94,7 @@ export function TableToolbar<TData>({
                         onChange={(e) => {
                           column.toggleVisibility(e.target.checked);
                         }}
-                        className="w-4 h-4 rounded border-gray-300 cursor-pointer"
+                        className="w-4 h-4 rounded border-gray-300 cursor-pointer checked:text-primary checked:bg-primary"
                       />
                       <span className="truncate">
                         {column.columnDef.header
@@ -108,14 +113,14 @@ export function TableToolbar<TData>({
                     variant="outline"
                     onClick={() => table.toggleAllColumnsVisible(true)}
                     className="flex-1 text-xs">
-                    Show All
+                    {t("showAll")}
                   </Button>
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => table.toggleAllColumnsVisible(false)}
                     className="flex-1 text-xs">
-                    Hide All
+                    {t("hideAll")}
                   </Button>
                 </div>
               </div>
@@ -124,13 +129,19 @@ export function TableToolbar<TData>({
         )}
         {showSearch && (
           <div className="relative">
-            <Search className=" absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search
+              className={` absolute ${
+                locale === "ar" ? "right-1" : "left-3"
+              } top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400`}
+            />
             <input
               type="text"
-              placeholder={searchPlaceholder}
+              placeholder={searchPlaceholder || t("search") + "..."}
               value={searchValue}
               onChange={(e) => onSearchChange?.(e.target.value)}
-              className="w-full pl-10  py-2 text-sm rounded-md focus:outline-none"
+              className={`w-full ${
+                locale === "ar" ? "pr-10" : "pl-10"
+              }  py-2 text-sm rounded-md focus:outline-none`}
             />
           </div>
         )}

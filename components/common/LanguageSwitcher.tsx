@@ -12,12 +12,17 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
   showShortLocal = false,
 }) => {
   const [isLanguageDropdownOpen, setIsLanguageDropdownOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const router = useRouter();
   const { locale, pathname, query, asPath } = router;
   const { t } = useTranslation();
+  
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleLanguageChange = useCallback(
     async (locale: string) => {
@@ -81,7 +86,7 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
       ref={dropdownRef}
       onClick={() => setIsLanguageDropdownOpen(!isLanguageDropdownOpen)}>
       <FaGlobe className="w-5 h-5 text-inherit hover:text-inherit" />
-      {otherLocale && (
+      {mounted && otherLocale && (
         <button
           className="text-sm font-medium text-gray-900 transition-colors text-inherit hover:text-inherit"
           ref={buttonRef}>

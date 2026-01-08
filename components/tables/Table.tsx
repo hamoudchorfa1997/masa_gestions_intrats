@@ -87,7 +87,7 @@ export function Table<TData>({
   pagination,
   onPageChange,
   onPageSizeChange,
-  searchPlaceholder = "Search",
+  searchPlaceholder,
   searchValue: controlledSearchValue,
   onSearchChange,
   useBackendSearch = false,

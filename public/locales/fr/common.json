@@ -1,24 +1,29 @@
 {
-    "app": {
-        "title": "Système d'Information de Gestion des Intrants Agricoles"
-    },
-    "navigation": {
-        "dashboard": "Tableau de bord",
-        "approvisionnement": "Approvisionnement",
-        "beneficiaires": "Bénéficiaires",
-        "stockage-logistique": "Stockage et Logistique",
-        "commercialisation": "Commercialisation",
-        "inventaire": "Inventaire",
-        "rapports": "Reporting & Alertes",
-        "administration": "Administration",
-        "logout": "Se déconnecter"
-    },
-    "auth": {
-        "login": "Se connecter",
-        "logout": "Se déconnecter"
-    },
-    "language": {
-        "french": "Français",
-        "arabic": "Arabe"
-    }
+  "app": {
+    "title": "Système d'Information de Gestion des Intrants Agricoles"
+  },
+  "navigation": {
+    "dashboard": "Tableau de bord",
+    "approvisionnement": "Approvisionnement",
+    "beneficiaires": "Bénéficiaires",
+    "stockage-logistique": "Stockage et Logistique",
+    "commercialisation": "Commercialisation",
+    "inventaire": "Inventaire",
+    "rapports": "Reporting & Alertes",
+    "administration": "Administration",
+    "logout": "Se déconnecter"
+  },
+  "auth": {
+    "login": "Se connecter",
+    "logout": "Se déconnecter"
+  },
+  "language": {
+    "french": "Français",
+    "arabic": "Arabe"
+  },
+  "all": "Tous",
+  "showHideColumns": "Afficher/Masquer les colonnes",
+  "showAll": "Tout afficher",
+  "hideAll": "Masquer tout",
+  "search": "Rechercher"
 }

@@ -66,7 +66,9 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   const isHome = layoutConfig.isHomePage || isHomePage;
 
   // Determine direction - use 'ltr' as default during SSR to prevent hydration mismatch
-  const dir = mounted && locale === "ar" ? "rtl" : "ltr";
+  const isRTL = mounted && locale === "ar";
+  const dir = isRTL ? "rtl" : "ltr";
+  
   return (
     <div
       className="min-h-screen bg-gray-100"
@@ -88,10 +90,9 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         <div
           className={`absolute top-0 right-0 h-full w-full `}
           style={{
-            background:
-              mounted && locale === "ar"
-                ? "linear-gradient(90deg, rgb(1, 62, 1) 22.4%,  rgba(0, 62, 0, 0.31) 68.52%)"
-                : `linear-gradient(90deg, rgba(0, 62, 0, 0.31) 22.4%, #013E01 68.52%)`,
+            background: isRTL
+              ? "linear-gradient(90deg, rgb(1, 62, 1) 22.4%,  rgba(0, 62, 0, 0.31) 68.52%)"
+              : "linear-gradient(90deg, rgba(0, 62, 0, 0.31) 22.4%, #013E01 68.52%)",
           }}
           suppressHydrationWarning
         />

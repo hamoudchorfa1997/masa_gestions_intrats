@@ -1,24 +1,29 @@
 {
-    "app": {
-        "title": "نظام معلومات إدارة المدخلات الزراعية"
-    },
-    "navigation": {
-        "dashboard": "لوحة القيادة",
-        "approvisionnement": "الإمداد",
-        "beneficiaires": "المستفيدون",
-        "stockage-logistique": "التخزين واللوجستيات",
-        "commercialisation": "التسويق",
-        "inventaire": "الجرد",
-        "rapports": "التقارير والتنبيهات",
-        "administration": "الإدارة",
-        "logout": "تسجيل الخروج"
-    },
-    "auth": {
-        "login": "تسجيل الدخول",
-        "logout": "تسجيل الخروج"
-    },
-    "language": {
-        "french": "الفرنسية",
-        "arabic": "العربية"
-    }
+  "app": {
+    "title": "نظام معلومات إدارة المدخلات الزراعية"
+  },
+  "navigation": {
+    "dashboard": "لوحة القيادة",
+    "approvisionnement": "الإمداد",
+    "beneficiaires": "المستفيدون",
+    "stockage-logistique": "التخزين واللوجستيات",
+    "commercialisation": "التسويق",
+    "inventaire": "الجرد",
+    "rapports": "التقارير والتنبيهات",
+    "administration": "الإدارة",
+    "logout": "تسجيل الخروج"
+  },
+  "auth": {
+    "login": "تسجيل الدخول",
+    "logout": "تسجيل الخروج"
+  },
+  "language": {
+    "french": "الفرنسية",
+    "arabic": "العربية"
+  },
+  "all": "الكل",
+  "showHideColumns": "إظهار/إخفاء الأعمدة",
+  "showAll": "عرض الكل",
+  "hideAll": "إخفاء الكل",
+  "search": "بحث"
 }
