@@ -34,7 +34,7 @@ function Login() {
 
       {/* Form Card - Centered */}
       <div
-        className="absolute z-10 w-full max-w-lg min-h-[80vh] right-1/2 bg-white rounded-lg shadow-xl px-8 py-16"
+        className="absolute z-10 w-[90%] sm:w-full max-w-lg min-h-[80vh] mx-2 sm:left-[20%] bg-white/60 rounded-lg shadow-xl px-2 sm:px-8 py-16"
         suppressHydrationWarning>
         {/* Logo Section */}
         <div className="flex flex-col items-center mb-8">
