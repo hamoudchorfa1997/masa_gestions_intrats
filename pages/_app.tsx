@@ -159,9 +159,13 @@ function MyApp({
       <SessionProvider session={session}>
         <LayoutProvider>
           <SidebarProvider>
-            <AppLayout>
-              <Component {...pageProps} />
-            </AppLayout>
+            {Component.getLayout ? (
+              Component.getLayout(<Component {...pageProps} />)
+            ) : (
+              <AppLayout>
+                <Component {...pageProps} />
+              </AppLayout>
+            )}
           </SidebarProvider>
         </LayoutProvider>
       </SessionProvider>

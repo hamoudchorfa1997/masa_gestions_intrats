@@ -15,7 +15,11 @@
   },
   "auth": {
     "login": "Se connecter",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "username": "Username",
+    "usernamePlaceholder": "Entrez votre nom d'utilisateur",
+    "password": "Mot de passe",
+    "rememberMe": "Mémoriser le mot de passe"
   },
   "language": {
     "french": "Français",

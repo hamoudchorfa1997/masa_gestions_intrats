@@ -15,7 +15,11 @@
   },
   "auth": {
     "login": "تسجيل الدخول",
-    "logout": "تسجيل الخروج"
+    "logout": "تسجيل الخروج",
+    "username": "اسم المستخدم",
+    "usernamePlaceholder": "أدخل اسم المستخدم الخاص بك",
+    "password": "كلمة المرور",
+    "rememberMe": "حفظ كلمة المرور"
   },
   "language": {
     "french": "الفرنسية",
