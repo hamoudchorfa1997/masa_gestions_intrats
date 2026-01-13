@@ -29,5 +29,14 @@
   "showHideColumns": "Afficher/Masquer les colonnes",
   "showAll": "Tout afficher",
   "hideAll": "Masquer tout",
-  "search": "Rechercher"
+  "search": "Rechercher",
+  "beneficiaires": {
+    "nni": "NNI",
+    "fullName": "Nom complet",
+    "phone": "Téléphone",
+    "allocatedQuantity": "Quantité allouée",
+    "unit": "unité",
+    "center": "Centre",
+    "add": "Ajouter"
+  }
 }

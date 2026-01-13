@@ -29,5 +29,14 @@
   "showHideColumns": "إظهار/إخفاء الأعمدة",
   "showAll": "عرض الكل",
   "hideAll": "إخفاء الكل",
-  "search": "بحث"
+  "search": "بحث",
+  "beneficiaires": {
+    "nni": "الرقم الوطني",
+    "fullName": "الاسم الكامل",
+    "phone": "الهاتف",
+    "allocatedQuantity": "الكمية المخصصة",
+    "unit": "وحدة",
+    "center": "المركز",
+    "add": "إضافة"
+  }
 }
