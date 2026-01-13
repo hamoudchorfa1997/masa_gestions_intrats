@@ -11,7 +11,8 @@
     "inventaire": "Inventaire",
     "rapports": "Reporting & Alertes",
     "administration": "Administration",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "add_besoins": "Demande d'expression de besoins"
   },
   "auth": {
     "login": "Se connecter",
@@ -29,5 +30,24 @@
   "showHideColumns": "Afficher/Masquer les colonnes",
   "showAll": "Tout afficher",
   "hideAll": "Masquer tout",
-  "search": "Rechercher"
+  "search": "Rechercher",
+  "common": {
+    "choose_file": "Choisir fichier",
+    "upload": "Upload",
+    "download": "Télécharger",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
+  },
+  "approvisionnement": {
+    "demandes": "Demandes d'intrants",
+    "product": "Produit",
+    "quantity": "Quantité",
+    "fournisseurs": "Fournisseurs",
+    "bons_commande": "Bons de commande",
+    "campaign": "Campagne",
+    "enter_campaign_name": "Entrez la campagne",
+    "enter_quantity": "Entrez la quantité",
+    "date_limit": "Entrez la date limite",
+    "justification": "Justification"
+  }
 }
