@@ -3,7 +3,7 @@ import { Table } from "@/components/tables";
 import { Eye } from "lucide-react";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
-import React from "react";
+import React, { useMemo, useState } from "react";
 
 // mock approvisionnement data
 const data = [
@@ -31,6 +31,9 @@ const data = [
 ];
 
 function Approvisionnement() {
+  const [pageSize, setPageSize] = useState(2);
+  const [page, setPage] = useState(1);
+
   const columns = [
     {
       header: "Numéro",
@@ -60,22 +63,37 @@ function Approvisionnement() {
       ),
     },
   ];
+
+  const paginationData = useMemo(
+    () => ({
+      page,
+      pageSize,
+      total: data.length,
+      totalPages: Math.ceil(data.length / pageSize),
+    }),
+    [page, pageSize]
+  );
+
+  // Slice data for current page
+  const paginatedData = useMemo(() => {
+    const startIndex = (page - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return data.slice(startIndex, endIndex);
+  }, [page, pageSize]);
+
   return (
     <div>
       <Table
         columns={columns}
-        data={data}
+        data={paginatedData}
         addNewRowButton={true}
         addNewRowButtonHref="/approvisionnement/add"
         addNewRowButtonText="Ajouter"
         isSearchable={true}
         pageSizeOptions={[5, 10, 20]}
-        pagination={{
-          pageSize: 5,
-          page: 1,
-          total: data.length,
-          totalPages: Math.ceil(data.length / 5),
-        }}
+        pagination={paginationData}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
       />
     </div>
   );
