@@ -37,6 +37,19 @@
     "allocatedQuantity": "Quantité allouée",
     "unit": "unité",
     "center": "Centre",
-    "add": "Ajouter"
+    "add": "Ajouter",
+    "newBeneficiary": "Nouveau bénéficiaire",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "birthDate": "Date de naissance",
+    "birthPlace": "Lieu de naissance",
+    "region": "Région",
+    "agriculturalCampaign": "Campagne Agricole",
+    "product": "Produit",
+    "quantity": "Quantité",
+    "price": "Prix",
+    "total": "Total",
+    "cancel": "Annuler",
+    "save": "Enregistrer"
   }
 }

@@ -37,6 +37,19 @@
     "allocatedQuantity": "الكمية المخصصة",
     "unit": "وحدة",
     "center": "المركز",
-    "add": "إضافة"
+    "add": "إضافة",
+    "newBeneficiary": "مستفيد جديد",
+    "firstName": "الاسم الأول",
+    "lastName": "اسم العائلة",
+    "birthDate": "تاريخ الميلاد",
+    "birthPlace": "مكان الميلاد",
+    "region": "المنطقة",
+    "agriculturalCampaign": "الحملة الزراعية",
+    "product": "المنتج",
+    "quantity": "الكمية",
+    "price": "السعر",
+    "total": "المجموع",
+    "cancel": "إلغاء",
+    "save": "حفظ"
   }
 }
