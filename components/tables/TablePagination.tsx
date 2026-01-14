@@ -1,6 +1,8 @@
 import * as React from "react";
 import { Table } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
+import { FaArrowRightLong, FaArrowLeftLong } from "react-icons/fa6";
+import { useRouter } from "next/router";
 
 interface TablePaginationProps<TData> {
   table: Table<TData>;
@@ -21,6 +23,9 @@ export function TablePagination<TData>({
   onPageChange,
 }: TablePaginationProps<TData>) {
   const { t } = useTranslation();
+
+  const { locale } = useRouter();
+
   const currentPage =
     externalPagination?.page ||
     (table.getState().pagination?.pageIndex ?? 0) + 1;
@@ -52,7 +57,7 @@ export function TablePagination<TData>({
           onClick={() => handlePageChange(currentPage - 1)}
           disabled={currentPage <= 1}
           className="h-8 w-8 flex items-center justify-center rounded hover:bg-gray-100 disabled:opacity-50">
-          ←
+          {locale === "ar" ? <FaArrowRightLong /> : <FaArrowLeftLong />}
         </button>
 
         {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
@@ -104,7 +109,7 @@ export function TablePagination<TData>({
           onClick={() => handlePageChange(currentPage + 1)}
           disabled={currentPage >= totalPages}
           className="h-8 w-8 flex items-center justify-center rounded hover:bg-gray-100 disabled:opacity-50">
-          →
+          {locale === "ar" ? <FaArrowLeftLong /> : <FaArrowRightLong />}
         </button>
       </div>
     </div>
