@@ -36,13 +36,15 @@
 //     </div>
 //   </div>
 // );
-import { useFormContext, useWatch } from "react-hook-form";
+import { useFormContext, useWatch, Controller } from "react-hook-form";
 
 type ProductItemProps = {
   name: string;
   unit: string;
   checkboxName: string;
   quantityName: string;
+  control?: any;
+  register?: any;
 };
 
 export const ProductItem = ({
@@ -50,10 +52,45 @@ export const ProductItem = ({
   unit,
   checkboxName,
   quantityName,
+  control: controlProp,
+  register: registerProp,
 }: ProductItemProps) => {
-  const { register, control } = useFormContext();
+  // Try to use FormContext first, fallback to props
+  let formContext;
+  try {
+    formContext = useFormContext();
+  } catch {
+    formContext = null;
+  }
 
-  // Observe l’état du checkbox
+  const { register, control } = formContext || { register: registerProp, control: controlProp };
+
+  // If no register or control available, return simple version
+  if (!register || !control) {
+    return (
+      <div className="flex items-center justify-between py-4 border-b border-gray-100 last:border-none">
+        <div className="flex items-center gap-4 w-1/2">
+          <input
+            type="checkbox"
+            className="w-5 h-5 accent-[#335D03] rounded"
+          />
+          <span className="text-gray-400">{name}</span>
+        </div>
+        <div className="flex items-center px-3 py-2 bg-gray-50 border rounded-md opacity-30">
+          <input
+            type="number"
+            disabled
+            className="bg-transparent text-right outline-none w-28 font-mono"
+          />
+          <span className="ml-3 text-gray-400 text-sm font-bold uppercase">
+            {unit}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  // Observe l'état du checkbox
   const isSelected = useWatch({
     control,
     name: checkboxName,
