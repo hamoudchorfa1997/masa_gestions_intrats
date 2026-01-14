@@ -5,16 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import OfflineIndicator from "@/components/layout/OfflineIndicator";
 import { useTranslation } from "next-i18next";
 import Image from "next/image";
-import {
-  Breadcrumb,
-  BreadcrumbList,
-  BreadcrumbItem as BreadcrumbItemComponent,
-  BreadcrumbLink,
-} from "@/components/ui/breadcrumb";
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import Link from "next/link";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { useLayout } from "@/context/LayoutContext";
 
@@ -39,7 +30,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   isHomePage = false,
   user,
   onLogout,
-  backgroundImage = "/images/background-default.png",
+  backgroundImage,
   isFullWidth = false,
   isBackgroundGradient = false,
   background,
@@ -55,20 +46,11 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     setMounted(true);
   }, []);
 
-  // Use config from context if available, otherwise fall back to props
   const title = layoutConfig.headerTitle || headerTitle;
-  const description = layoutConfig.headerDescription || headerDescription;
-  const bgImage = layoutConfig.backgroundImage || backgroundImage;
-  const isFullW = layoutConfig.isFullWidth || isFullWidth;
-  const isBgGradient =
-    layoutConfig.isBackgroundGradient || isBackgroundGradient;
-  const isDashboard = layoutConfig.isDashboardPage || isDashboardPage;
-  const isHome = layoutConfig.isHomePage || isHomePage;
 
-  // Determine direction - use 'ltr' as default during SSR to prevent hydration mismatch
   const isRTL = mounted && locale === "ar";
   const dir = isRTL ? "rtl" : "ltr";
-  
+
   return (
     <div
       className="min-h-screen bg-gray-100"
@@ -78,15 +60,17 @@ const AppLayout: React.FC<AppLayoutProps> = ({
       <OfflineIndicator />
       <div
         className={`absolute top-0 left-0 right-0 overflow-hidden h-64 w-full`}>
-        {bgImage && (
+        <div className="relative w-full h-full">
           <Image
-            src={bgImage}
+            src="/images/background-default.png"
             alt="Background Image"
             fill
+            unoptimized
             className="object-cover object-center"
             priority
           />
-        )}
+        </div>
+
         <div
           className={`absolute top-0 right-0 h-full w-full `}
           style={{
@@ -108,7 +92,9 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                 {title}
               </h2>
             </div>
-            <div className="bg-white rounded-xl h-full p-10">{children}</div>
+            <div className="bg-white rounded-xl h-full p-10 overflow-y-auto">
+              {children}
+            </div>
           </main>
         </div>
       </div>
