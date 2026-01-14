@@ -23,6 +23,7 @@
     "axios": "^1.13.2",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
+    "date-fns": "^4.1.0",
     "formidable": "^3.5.4",
     "framer-motion": "^12.23.26",
     "i18next": "^25.7.3",
@@ -40,6 +41,7 @@
     "react-markdown": "^10.1.0",
     "react-select": "^5.10.2",
     "tsx": "^4.21.0",
+    "use-debounce": "^10.1.0",
     "uuid": "^13.0.0",
     "zod": "^4.2.1"
   },

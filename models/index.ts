@@ -16,6 +16,7 @@ export { default as Entrepot } from "./Entrepot";
 export { default as Stock } from "./Stock";
 export { default as StockMovement } from "./StockMovement";
 export { default as Ecart } from "./Ecart";
+export { default as Approvisionnement } from "./Approvisionnement";
 
 // Export types
 export type { IInstitution } from "./Institution";
@@ -35,3 +36,4 @@ export type { IEntrepot } from "./Entrepot";
 export type { IStock } from "./Stock";
 export type { IStockMovement } from "./StockMovement";
 export type { IEcart } from "./Ecart";
+export type { IApprovisionnement } from "./Approvisionnement";
