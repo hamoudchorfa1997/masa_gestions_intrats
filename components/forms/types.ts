@@ -203,6 +203,7 @@ export type CompoundFieldConfig = BaseFieldProps & {
 export type FormConfig = {
   fields?: FormFieldConfig[];
   numberCols?: number;
+  groupsContainerClassName?: string;
   groups?: {
     icon?: React.ReactNode;
     iconColor?: string;

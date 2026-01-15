@@ -386,6 +386,7 @@ export const FormBuilder = forwardRef(
       onSubmit,
       defaultValues = {},
       className = "",
+      groupsContainerClassName = "",
       submitButtonText = "Soumettre",
       resetButtonText = "Réinitialiser",
       hasResetButton = false,
@@ -466,7 +467,11 @@ export const FormBuilder = forwardRef(
           />
         ))}
 
-        <FormGroupLayout numberCols={numberCols}>
+        <div
+          className={`w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-${
+            numberCols || 1
+          } gap-4 ${groupsContainerClassName}`}
+        >
           {groups?.map((group, index) => (
             <InputGroup
               key={index}
@@ -484,7 +489,7 @@ export const FormBuilder = forwardRef(
               {group.render && group.render()}
             </InputGroup>
           ))}
-        </FormGroupLayout>
+        </div>
 
         <div
           className={`flex justify-end gap-10 items-center col-span-${numberCols}  mt-4`}
