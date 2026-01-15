@@ -1,8 +1,8 @@
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema} from "mongoose";
 
 export interface IProduct extends Document {
   name: string;
-  unit: "kg" | "ton";
+  unit: string;
 }
 
 const ProductSchema = new Schema<IProduct>(
