@@ -43,7 +43,7 @@ const generateZodSchema = (fields: FormFieldConfig[]) => {
         });
         break;
       case "select":
-        if (field.isMultiple) {
+        if ((field as any).isMultiple) {
           fieldSchema = z.array(z.string());
         } else {
           fieldSchema = z.string();
@@ -104,7 +104,7 @@ const generateZodSchema = (fields: FormFieldConfig[]) => {
 
         fieldSchema = fieldSchema.refine(
           (value: any) => {
-            if (field.type === "select" && field.isMultiple) {
+            if (field.type === "select" && (field as any).isMultiple) {
               return Array.isArray(value) && value.length > 0;
             } else if (field.type === "select") {
               return value && value.length > 0;
@@ -114,7 +114,7 @@ const generateZodSchema = (fields: FormFieldConfig[]) => {
               return value !== null && value !== undefined && !isNaN(value);
             } else if (field.type === "file") {
               // Validate file upload
-              if (field.isMultiple) {
+              if ((field as any).isMultiple) {
                 return Array.isArray(value) && value.length > 0;
               } else {
                 return value !== null && value !== undefined;
@@ -379,7 +379,7 @@ const generateZodSchema = (fields: FormFieldConfig[]) => {
 export const FormBuilder = forwardRef(
   (
     {
-      layout,
+      numberCols,
       fields,
       groups,
       onSubmit,
@@ -465,44 +465,7 @@ export const FormBuilder = forwardRef(
           />
         ))}
 
-        {/* {groups &&
-          groups.length > 0 &&
-          groups.map((_, index) => (
-            <InputGroup
-              key={index}
-              hidden={index !== currentStep}
-              title={groups[index].title}
-              icon={groups[index].icon}
-              iconColor={groups[index].iconColor}
-              fields={groups[index].fields}
-              register={register}
-              control={control}
-              errors={filteredErrors}
-              watch={watch}
-              values={watchedValues}
-              setValue={setValue}
-            />
-          ))} */}
-
-        {/* {groups &&
-          groups.length > 0 &&
-          groups.map((group, index) => (
-            <InputGroup
-              key={index}
-              icon={group.icon}
-              iconColor={group.iconColor}
-              fields={group.fields}
-              register={register}
-              control={control}
-              errors={errors}
-              watch={watch}
-              values={watchedValues}
-              setValue={setValue}
-            >
-              {group.render && group.render()}
-            </InputGroup>
-          ))} */}
-        <FormGroupLayout layout={layout} gap={8}>
+        <FormGroupLayout numberCols={numberCols}>
           {groups?.map((group, index) => (
             <InputGroup
               key={index}
@@ -515,6 +478,7 @@ export const FormBuilder = forwardRef(
               watch={watch}
               values={watchedValues}
               setValue={setValue}
+              numberCols={numberCols}
             >
               {group.render && group.render()}
             </InputGroup>
