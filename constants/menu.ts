@@ -24,6 +24,11 @@ export const NAVBAR_ITEMS = [
         label: "navigation.beneficiaires",
         href: "/approvisionnement/beneficiaires",
       },
+      {
+        id: "fournisseurs",
+        label: "navigation.fournisseurs",
+        href: "/approvisionnement/fournisseurs",
+      },
     ],
   },
   {

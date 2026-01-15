@@ -1,0 +1,50 @@
+import mongoose, { Schema, Document } from "mongoose";
+
+export interface IUser extends Document {
+  fullName: string;
+  email: string;
+  roleId: mongoose.Types.ObjectId;
+  institutionId: mongoose.Types.ObjectId;
+  isActive: boolean;
+  createdAt: Date;
+}
+
+const UserSchema = new Schema<IUser>(
+  {
+    fullName: {
+      type: String,
+      required: true,
+    },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    roleId: {
+      type: Schema.Types.ObjectId,
+      ref: "Role",
+      required: true,
+    },
+    institutionId: {
+      type: Schema.Types.ObjectId,
+      ref: "Institution",
+      required: true,
+    },
+    isActive: {
+      type: Boolean,
+      required: true,
+      default: true,
+    },
+    createdAt: {
+      type: Date,
+      required: true,
+      default: Date.now,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+export default mongoose.models.User ||
+  mongoose.model<IUser>("User", UserSchema);

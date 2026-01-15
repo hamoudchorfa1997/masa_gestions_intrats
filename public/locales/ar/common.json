@@ -6,6 +6,7 @@
     "dashboard": "لوحة القيادة",
     "approvisionnement": "الإمداد",
     "beneficiaires": "المستفيدون",
+    "fournisseurs": "الموردون",
     "stockage-logistique": "التخزين واللوجستيات",
     "commercialisation": "التسويق",
     "inventaire": "الجرد",
@@ -30,5 +31,28 @@
   "showHideColumns": "إظهار/إخفاء الأعمدة",
   "showAll": "عرض الكل",
   "hideAll": "إخفاء الكل",
-  "search": "بحث"
+  "search": "بحث",
+  "items": "عنصرًا",
+  "beneficiaires": {
+    "nni": "الرقم الوطني",
+    "fullName": "الاسم الكامل",
+    "phone": "الهاتف",
+    "allocatedQuantity": "الكمية المخصصة",
+    "unit": "وحدة",
+    "center": "المركز",
+    "add": "إضافة",
+    "newBeneficiary": "مستفيد جديد",
+    "firstName": "الاسم الأول",
+    "lastName": "اسم العائلة",
+    "birthDate": "تاريخ الميلاد",
+    "birthPlace": "مكان الميلاد",
+    "region": "المنطقة",
+    "agriculturalCampaign": "الحملة الزراعية",
+    "product": "المنتج",
+    "quantity": "الكمية",
+    "price": "السعر",
+    "total": "المجموع",
+    "cancel": "إلغاء",
+    "save": "حفظ"
+  }
 }
