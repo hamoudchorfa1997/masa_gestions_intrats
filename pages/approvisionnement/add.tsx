@@ -1,143 +1,317 @@
+// import { ProductItem } from "@/components/Demande/ProductItem";
+// import { FileUpload } from "@/components/forms/FileUpload";
+// import { FormField } from "@/components/form/FormField";
+// import { FormProvider } from "@/components/form/FormProvider";
+// import { InputDate } from "@/components/form/InputDate";
+// import { InputText } from "@/components/form/InputText";
+// import { withAppLayout } from "@/components/layout/withAppLayout";
+// import { Table } from "@/components/tables";
+// import { demandeBesoinSchema } from "@/schemas/demandeBesoin.schema";
+// import { Eye } from "lucide-react";
+// import { GetStaticPropsContext } from "next";
+// import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+// import { useForm } from "react-hook-form";
+// import { useTranslation } from "react-i18next";
+// import { ChevronRight } from "lucide-react";
+// // function AddBesoin() {
+// //   const { t } = useTranslation();
+// //   return (
+// //     <>
+// //       <FormProvider
+// //         schema={demandeBesoinSchema}
+// //         onSubmit={(data) => console.log(data)}
+// //       >
+// //         <FormField name="campagne" label="form.campagne">
+// //           <InputText name="campagne" />
+// //         </FormField>
+
+// //         <FormField name="dateLimite" label="form.date_limit">
+// //           <InputDate name="dateLimite" />
+// //         </FormField>
+
+// //         <FormField name="justification" label="form.justification">
+// //           <FileUpload name="justification" />
+// //         </FormField>
+
+// //         <button
+// //           type="submit"
+// //           className="bg-green-700 text-white px-6 py-2 rounded-lg"
+// //         >
+// //           {t("common.save")}
+// //         </button>
+// //       </FormProvider>
+// //     </>
+// //   );
+// // }
+
+// function AddBesoin() {
+//   const { t } = useTranslation();
+
+//   return (
+//     <div className="p-8 max-w-[1200px] mx-auto">
+//       <FormProvider
+//         schema={demandeBesoinSchema}
+//         onSubmit={(data) => console.log(data)}
+//       >
+//         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+//           {/* Section Gauche : Informations Générales */}
+//           <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 min-h-[450px]">
+//             <div className="space-y-6">
+//               <FormField
+//                 name="campagne"
+//                 label={t("approvisionnement.campaign")}
+//               >
+//                 <InputText
+//                   name="campagne"
+//                   placeholder={t("approvisionnement.enter_campaign_name")}
+//                 />
+//               </FormField>{" "}
+//               <FormField
+//                 name="dateLimite"
+//                 label={t("approvisionnement.date_limit")}
+//               >
+//                 <InputDate name="dateLimite" />
+//               </FormField>{" "}
+//               <FormField
+//                 name="justification"
+//                 label={t("approvisionnement.justification")}
+//               >
+//                 <FileUpload name="justification" />
+//               </FormField>{" "}
+//             </div>
+//           </div>
+
+//           {/* Section Droite : Liste des Produits */}
+//           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden min-h-[450px]">
+//             <div className="grid grid-cols-2 bg-[#f2f7f2] px-6 py-3 border-b">
+//               <span className="font-bold text-[#004d00]">
+//                 {t("approvisionnement.product")}
+//               </span>
+//               <span className="font-bold text-[#004d00] text-center">
+//                 {t("approvisionnement.quantity")}
+//               </span>{" "}
+//             </div>
+
+//             <div className="p-4 space-y-2">
+//               <ProductItem
+//                 name="Urée"
+//                 unit="Kg"
+//                 checkboxName="ureaSelected"
+//                 quantityName="ureaQuantity"
+//               />
+//               <ProductItem
+//                 name="DAP"
+//                 unit="Kg"
+//                 checkboxName="dapSelected"
+//                 quantityName="dapQuantity"
+//               />
+//               <ProductItem
+//                 name="Propanil"
+//                 unit="L"
+//                 checkboxName="propanilSelected"
+//                 quantityName="propanilQuantity"
+//               />
+//               <ProductItem
+//                 name="2,4D"
+//                 unit="L"
+//                 checkboxName="twoFourDSelected"
+//                 quantityName="twoFourDQuantity"
+//               />
+//               <ProductItem
+//                 name="9,23,30"
+//                 unit="Kg"
+//                 checkboxName="npkSelected"
+//                 quantityName="npkQuantity"
+//               />
+//             </div>
+//           </div>
+//         </div>
+
+//         {/* Pied de page : Actions */}
+//         <div className="flex justify-end gap-4 mt-12">
+//           <button
+//             type="button"
+//             className="px-8 py-2.5 border border-gray-300 rounded-lg text-gray-600 font-medium hover:bg-gray-50"
+//           >
+//             {t("common.cancel")}
+//           </button>
+//           <button
+//             type="submit"
+//             className="bg-[#004d00] text-white px-8 py-2.5 rounded-lg font-medium flex items-center gap-2 hover:bg-[#003300]"
+//           >
+//             {t("common.save")} <ChevronRight size={18} />
+//           </button>
+//         </div>
+//       </FormProvider>
+//     </div>
+//   );
+// }
+
+// export default withAppLayout({
+//   headerTitle: (t) => t("navigation.add_besoins"),
+// })(AddBesoin);
+
+// export async function getStaticProps({ locale }: GetStaticPropsContext) {
+//   return {
+//     props: {
+//       ...(await serverSideTranslations(locale ?? "fr", ["common"])),
+//     },
+//   };
+// }
+
+import React, { useRef } from "react";
+import { FormBuilder, FormField } from "@/components/forms";
 import { withAppLayout } from "@/components/layout/withAppLayout";
-import { useCreateApprovisionnement } from "@/lib/api/hooks/useApprovisionnements";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { GetStaticPropsContext } from "next";
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
-import { useRouter } from "next/router";
-import React from "react";
-import { useForm } from "react-hook-form";
-import * as z from "zod";
+import { useTranslation } from "react-i18next";
+import { ChevronRight, icons, Layout } from "lucide-react";
+import { demandeBesoinSchema } from "@/schemas/demandeBesoin.schema";
+import { ProductItem } from "@/components/Demande/ProductItem";
 
-const schema = z.object({
-  numero: z.string().min(1, "Le numéro est requis"),
-  campagneAgricole: z.string().min(1, "La campagne agricole est requise"),
-  dateLivraison: z.string().min(1, "La date de livraison est requise"),
-  status: z.enum(["Livré", "En cours", "Annulé"]),
-});
+function AddBesoin() {
+  const { t } = useTranslation();
+  const formRef = useRef<any>(null);
 
-type FormData = z.infer<typeof schema>;
-
-function AddApprovisionnement() {
-  const router = useRouter();
-  const createMutation = useCreateApprovisionnement();
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<FormData>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      status: "En cours",
+  const formConfig = {
+    layout: "left-right",
+    groups: [
+      {
+        icon: <div />,
+        fields: [
+          {
+            name: "campagne",
+            type: "text" as const,
+            label: t("approvisionnement.campaign"),
+            placeholder: t("approvisionnement.enter_campaign_name"),
+            isRequired: true,
+          },
+          {
+            name: "dateLimite",
+            type: "date" as const,
+            label: t("approvisionnement.date_limit"),
+            isRequired: true,
+          },
+          {
+            name: "justification",
+            type: "file" as const,
+            label: t("approvisionnement.justification"),
+            isRequired: true,
+          },
+        ],
+      },
+      {
+        icon: <div />,
+        fields: [
+          {
+            name: "ureaSelected",
+            type: "product",
+            headerTitle: {
+              left: t("approvisionnement.product"),
+              right: t("approvisionnement.quantity"),
+            },
+            label: "Urée",
+            product: {
+              label: "Urée",
+              unit: "Kg",
+              quantityName: "ureaQuantity",
+            },
+          },
+          {
+            name: "dapSelected",
+            type: "product",
+            product: {
+              label: "DAP",
+              unit: "Kg",
+              quantityName: "dapQuantity",
+            },
+          },
+        ],
+        // render: () => (
+        //   <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden min-h-[450px]">
+        //     <div className="grid grid-cols-2 bg-[#f2f7f2] px-6 py-3 border-b">
+        //       <span className="font-bold text-[#004d00]">
+        //         {t("approvisionnement.product")}
+        //       </span>
+        //       <span className="font-bold text-[#004d00] text-center">
+        //         {t("approvisionnement.quantity")}
+        //       </span>
+        //     </div>
+        //     <div className="p-4 space-y-2">
+        //       <ProductItem
+        //         name="Urée"
+        //         unit="Kg"
+        //         checkboxName="ureaSelected"
+        //         quantityName="ureaQuantity"
+        //       />
+        //       <ProductItem
+        //         name="DAP"
+        //         unit="Kg"
+        //         checkboxName="dapSelected"
+        //         quantityName="dapQuantity"
+        //       />
+        //       <ProductItem
+        //         name="Propanil"
+        //         unit="L"
+        //         checkboxName="propanilSelected"
+        //         quantityName="propanilQuantity"
+        //       />
+        //       <ProductItem
+        //         name="2,4D"
+        //         unit="L"
+        //         checkboxName="twoFourDSelected"
+        //         quantityName="twoFourDQuantity"
+        //       />
+        //       <ProductItem
+        //         name="9,23,30"
+        //         unit="Kg"
+        //         checkboxName="npkSelected"
+        //         quantityName="npkQuantity"
+        //       />
+        //     </div>
+        //   </div>
+        // ),
+      },
+    ],
+    submitButtonText: t("common.save"),
+    hasResetButton: false,
+    onSubmit: (data: any) => {
+      console.log("AddBesoin payload:", data);
     },
-  });
-
-  const onSubmit = async (data: FormData) => {
-    try {
-      await createMutation.mutateAsync({
-        ...data,
-        dateLivraison: new Date(data.dateLivraison),
-      });
-      router.push("/approvisionnement");
-    } catch (error) {
-      console.error("Failed to create approvisionnement", error);
-      // You could add a toast notification here
-    }
   };
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-sm">
-      <h1 className="text-2xl font-bold mb-6">Ajouter un approvisionnement</h1>
+    <div className="p-8 max-w-[1200px] mx-auto">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+        <FormBuilder ref={formRef} {...formConfig} />
+      </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 max-w-2xl">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Numéro
-          </label>
-          <input
-            {...register("numero")}
-            type="text"
-            className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Ex: AP-001"
-          />
-          {errors.numero && (
-            <p className="text-red-500 text-sm mt-1">{errors.numero.message}</p>
-          )}
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Campagne Agricole
-          </label>
-          <input
-            {...register("campagneAgricole")}
-            type="text"
-            className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Ex: 2023"
-          />
-          {errors.campagneAgricole && (
-            <p className="text-red-500 text-sm mt-1">
-              {errors.campagneAgricole.message}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Date de Livraison
-          </label>
-          <input
-            {...register("dateLivraison")}
-            type="date"
-            className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-          />
-          {errors.dateLivraison && (
-            <p className="text-red-500 text-sm mt-1">
-              {errors.dateLivraison.message}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Statut
-          </label>
-          <select
-            {...register("status")}
-            className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
-            <option value="En cours">En cours</option>
-            <option value="Livré">Livré</option>
-            <option value="Annulé">Annulé</option>
-          </select>
-          {errors.status && (
-            <p className="text-red-500 text-sm mt-1">{errors.status.message}</p>
-          )}
-        </div>
-
-        <div className="flex justify-end gap-4 pt-4">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200">
-            Annuler
-          </button>
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50">
-            {isSubmitting ? "Création..." : "Créer"}
-          </button>
-        </div>
-      </form>
+      {/* Custom submit buttons outside FormBuilder */}
+      <div className="flex justify-end gap-4 mt-12">
+        <button
+          type="button"
+          className="px-8 py-2.5 border border-gray-300 rounded-lg text-gray-600 font-medium hover:bg-gray-50"
+        >
+          {t("common.cancel")}
+        </button>
+        <button
+          type="submit"
+          form="form-builder"
+          className="bg-[#004d00] text-white px-8 py-2.5 rounded-lg font-medium flex items-center gap-2 hover:bg-[#003300]"
+        >
+          {t("common.save")} <ChevronRight size={18} />
+        </button>
+      </div>
     </div>
   );
 }
 
 export default withAppLayout({
-  headerTitle: (t) => t("navigation.approvisionnement"),
-})(AddApprovisionnement);
+  headerTitle: (t) => t("navigation.add_besoins"),
+})(AddBesoin);
 
-export async function getStaticProps({ locale }: GetStaticPropsContext) {
+export async function getStaticProps({ locale }: any) {
+  const { serverSideTranslations } = await import(
+    "next-i18next/serverSideTranslations"
+  );
   return {
     props: {
       ...(await serverSideTranslations(locale ?? "fr", ["common"])),

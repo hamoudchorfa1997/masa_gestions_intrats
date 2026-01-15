@@ -11,7 +11,8 @@
     "inventaire": "الجرد",
     "rapports": "التقارير والتنبيهات",
     "administration": "الإدارة",
-    "logout": "تسجيل الخروج"
+    "logout": "تسجيل الخروج",
+    "add_besoins": "المتطلبات"
   },
   "auth": {
     "login": "تسجيل الدخول",
