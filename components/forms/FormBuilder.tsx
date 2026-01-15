@@ -386,8 +386,8 @@ export const FormBuilder = forwardRef(
       onSubmit,
       defaultValues = {},
       className = "",
-      submitButtonText = "Soumettre",
-      resetButtonText = "Réinitialiser",
+      submitButtonText = "common.save",
+      resetButtonText = "common.cancel",
       hasResetButton = false,
     }: FormConfig,
     ref
@@ -451,8 +451,7 @@ export const FormBuilder = forwardRef(
     return (
       <form
         onSubmit={handleSubmit(onFormSubmit)}
-        className={`space-y-4 ${className}`}
-      >
+        className={`space-y-4 ${className}`}>
         {fields?.map((field) => (
           <FormField
             key={field.name}
@@ -479,28 +478,22 @@ export const FormBuilder = forwardRef(
               watch={watch}
               values={watchedValues}
               setValue={setValue}
-              numberCols={numberCols}
-            >
+              numberCols={numberCols}>
               {group.render && group.render()}
             </InputGroup>
           ))}
         </FormGroupLayout>
 
         <div
-          className={`flex justify-end gap-10 items-center col-span-${numberCols}  mt-4`}
-        >
-          <button
-            type="button"
-            className="px-8 py-2.5 border border-gray-300 rounded-lg text-gray-600 font-medium hover:bg-gray-50"
-          >
-            {t("common.cancel")}
-          </button>
+          className={`flex justify-end gap-10 items-center col-span-${numberCols}  mt-4`}>
+          <Button variant="outline" type="button" onClick={handleReset}>
+            {resetButtonText ? t(resetButtonText) : t("common.cancel")}
+          </Button>
           <Button
             type="submit"
             key="submit-button"
             disabled={isSubmitting}
-            className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
-          >
+            className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center">
             {isSubmitting ? t("en_cours") : t(submitButtonText)}{" "}
             <ChevronRight size={18} />
           </Button>
