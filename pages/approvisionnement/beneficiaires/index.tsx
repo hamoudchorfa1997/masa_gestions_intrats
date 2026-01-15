@@ -1,33 +1,65 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
 import { Table } from "@/components/tables";
-import { Eye, Edit } from "lucide-react";
+import { Eye } from "lucide-react";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useTranslation } from "next-i18next";
-import React, { useState } from "react";
-import { useBeneficiaires } from "@/lib/api/hooks/useBeneficiaires";
-import { useRouter } from "next/router";
-import { useDebounce } from "use-debounce";
+import React from "react";
+
+const data = [
+  {
+    id: 1,
+    nni: "1302345648",
+    nomComplet: "Ali Mohamed",
+    telephone: "33453454",
+    quantiteAllouee: "2,345",
+    centre: "Nouakchott",
+  },
+  {
+    id: 2,
+    nni: "1302345648",
+    nomComplet: "Ali Mohamed",
+    telephone: "33453454",
+    quantiteAllouee: "2,345",
+    centre: "Nouakchott",
+  },
+  {
+    id: 3,
+    nni: "1302345648",
+    nomComplet: "Ali Mohamed",
+    telephone: "33453454",
+    quantiteAllouee: "2,345",
+    centre: "Nouakchott",
+  },
+  {
+    id: 4,
+    nni: "1302345648",
+    nomComplet: "Ali Mohamed",
+    telephone: "33453454",
+    quantiteAllouee: "2,345",
+    centre: "Nouakchott",
+  },
+  {
+    id: 5,
+    nni: "1302345648",
+    nomComplet: "Ali Mohamed",
+    telephone: "33453454",
+    quantiteAllouee: "2,345",
+    centre: "Nouakchott",
+  },
+  {
+    id: 6,
+    nni: "1302345648",
+    nomComplet: "Ali Mohamed",
+    telephone: "33453454",
+    quantiteAllouee: "2,345",
+    centre: "Nouakchott",
+  },
+];
 
 function Beneficiaires() {
   const { t } = useTranslation("common");
-  const router = useRouter();
-  const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [debouncedSearch] = useDebounce(search, 500);
 
-  // Reset page when search changes
-  React.useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch]);
-
-  const { data, isLoading } = useBeneficiaires({
-    page,
-    limit: pageSize,
-    search: debouncedSearch,
-  });
-  
   const columns = [
     {
       header: t("beneficiaires.nni"),
@@ -35,40 +67,24 @@ function Beneficiaires() {
     },
     {
       header: t("beneficiaires.fullName"),
-      accessorKey: "nameFr",
+      accessorKey: "nomComplet",
     },
     {
       header: t("beneficiaires.phone"),
-      accessorKey: "phoneNumber",
-      cell: ({ row }: any) => row.original.phoneNumber || "-",
+      accessorKey: "telephone",
     },
     {
-      header: "Genre",
-      accessorKey: "gender",
-    },
-    {
-      header: "Actions",
-      accessorKey: "actions",
+      header: t("beneficiaires.allocatedQuantity"),
+      accessorKey: "quantiteAllouee",
       cell: ({ row }: any) => (
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() =>
-              router.push(`/approvisionnement/beneficiaires/${row.original._id}`)
-            }
-            className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-600 transition-colors"
-            title="Voir">
-            <Eye className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() =>
-              router.push(`/approvisionnement/beneficiaires/${row.original._id}/edit`)
-            }
-            className="bg-green-50 hover:bg-green-100 p-2 rounded-full text-green-600 transition-colors"
-            title="Modifier">
-            <Edit className="w-4 h-4" />
-          </button>
-        </div>
+        <span className="bg-gray-200 px-3 py-1 rounded text-sm">
+          {row.original.quantiteAllouee} ({t("beneficiaires.unit")})
+        </span>
       ),
+    },
+    {
+      header: t("beneficiaires.center"),
+      accessorKey: "centre",
     },
   ];
 
@@ -76,25 +92,18 @@ function Beneficiaires() {
     <div>
       <Table
         columns={columns}
-        data={data?.data || []}
+        data={data}
         addNewRowButton={true}
         addNewRowButtonHref="/approvisionnement/beneficiaires/add"
         addNewRowButtonText={t("beneficiaires.add")}
         isSearchable={true}
         pageSizeOptions={[5, 10, 20]}
-        pagination={data?.pagination || {
-          pageSize: pageSize,
-          page: page,
-          total: 0,
-          totalPages: 0,
+        pagination={{
+          pageSize: 5,
+          page: 1,
+          total: data.length,
+          totalPages: Math.ceil(data.length / 5),
         }}
-        onPageChange={(newPage) => setPage(newPage)}
-        onPageSizeChange={(newSize) => {
-          setPageSize(newSize);
-          setPage(1);
-        }}
-        onSearchChange={(searchTerm) => setSearch(searchTerm)}
-        isLoading={isLoading}
       />
     </div>
   );

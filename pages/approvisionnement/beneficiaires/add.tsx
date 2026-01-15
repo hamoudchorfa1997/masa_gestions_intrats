@@ -35,12 +35,16 @@ function AddBeneficiaires() {
 
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold mb-6">{t("beneficiaires.newBeneficiary")}</h1>
+      <h1 className="text-2xl font-bold mb-6">
+        {t("beneficiaires.newBeneficiary")}
+      </h1>
 
       <div className="bg-white rounded-lg shadow p-6">
         {/* Champ NNI */}
         <div className="mb-6">
-          <label className="block text-sm font-medium mb-2">{t("beneficiaires.nni")}</label>
+          <label className="block text-sm font-medium mb-2">
+            {t("beneficiaires.nni")}
+          </label>
           <div className="flex gap-2">
             <input
               type="text"
@@ -65,11 +69,15 @@ function AddBeneficiaires() {
               {/* Colonne gauche - Informations personnelles */}
               <div className="space-y-3">
                 <div>
-                  <span className="text-sm text-gray-600">{t("beneficiaires.firstName")} : </span>
+                  <span className="text-sm text-gray-600">
+                    {t("beneficiaires.firstName")} :{" "}
+                  </span>
                   <span className="font-medium">{beneficiaireData.prenom}</span>
                 </div>
                 <div>
-                  <span className="text-sm text-gray-600">{t("beneficiaires.lastName")} : </span>
+                  <span className="text-sm text-gray-600">
+                    {t("beneficiaires.lastName")} :{" "}
+                  </span>
                   <span className="font-medium">{beneficiaireData.nom}</span>
                 </div>
                 <div>
@@ -89,7 +97,9 @@ function AddBeneficiaires() {
                   </span>
                 </div>
                 <div>
-                  <span className="text-sm text-gray-600">{t("beneficiaires.region")} : </span>
+                  <span className="text-sm text-gray-600">
+                    {t("beneficiaires.region")} :{" "}
+                  </span>
                   <span className="font-medium">{beneficiaireData.region}</span>
                 </div>
                 <div>
@@ -155,7 +165,7 @@ function AddBeneficiaires() {
           </button>
           <button
             onClick={handleSubmit}
-            className="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors flex items-center gap-2"
+            className="px-6 py-2 bg-primary text-white rounded-md hover:bg-primary/90 transition-colors flex items-center gap-2"
           >
             {t("beneficiaires.save")}
             <ArrowRight className="w-4 h-4" />
