@@ -116,7 +116,6 @@ function EditFournisseur() {
   );
 }
 
-
 export default withAppLayout({
   headerTitle: () => "Modifier Fournisseur",
 })(EditFournisseur);
