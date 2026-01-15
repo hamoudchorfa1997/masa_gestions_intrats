@@ -9,6 +9,7 @@ import { Button } from "../ui/button";
 
 import { useTranslation } from "react-i18next";
 import { FormGroupLayout } from "../layout/FormGroupLayout";
+import { ChevronRight } from "lucide-react";
 
 const generateZodSchema = (fields: FormFieldConfig[]) => {
   const schema: Record<string, any> = {};
@@ -486,13 +487,20 @@ export const FormBuilder = forwardRef(
         </FormGroupLayout>
 
         <div className="flex items-center justify-between mt-4">
+          <button
+            type="button"
+            className="px-8 py-2.5 border border-gray-300 rounded-lg text-gray-600 font-medium hover:bg-gray-50"
+          >
+            {t("common.cancel")}
+          </button>
           <Button
             type="submit"
             key="submit-button"
             disabled={isSubmitting}
             className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
           >
-            {isSubmitting ? t("en_cours") : t(submitButtonText)}
+            {isSubmitting ? t("en_cours") : t(submitButtonText)}{" "}
+            <ChevronRight size={18} />
           </Button>
         </div>
       </form>

@@ -11,7 +11,6 @@ function AddBesoin() {
 
   const formConfig: FormConfig = {
     numberCols: 2,
-
     groups: [
       {
         fields: [
@@ -38,33 +37,31 @@ function AddBesoin() {
       },
       {
         fields: [
-        
-    {
-      name: "ureaSelected",
-      type: "product",
-      headerTitle: {
-        left: t("approvisionnement.product"),
-        right: t("approvisionnement.quantity"),
-      },
-      label: "Urée",
-      product: {
-        label: "Urée",
-        unit: "Kg",
-        quantityName: "ureaQuantity",
-      },
-    },
-    {
-      name: "dapSelected",
-      type: "product",
-      label: "DAP",
-      product: {
-        label: "DAP",
-        unit: "Kg",
-        quantityName: "dapQuantity",
-      },
-    },
-  ],
-        
+          {
+            name: "ureaSelected",
+            type: "product",
+            headerTitle: {
+              left: t("approvisionnement.product"),
+              right: t("approvisionnement.quantity"),
+            },
+            label: "Urée",
+            product: {
+              label: "Urée",
+              unit: "Kg",
+              quantityName: "ureaQuantity",
+            },
+          },
+          {
+            name: "dapSelected",
+            type: "product",
+            label: "DAP",
+            product: {
+              label: "DAP",
+              unit: "Kg",
+              quantityName: "dapQuantity",
+            },
+          },
+        ],
       },
     ],
 
@@ -77,26 +74,24 @@ function AddBesoin() {
   };
 
   return (
-    <div className="p-8 max-w-[1200px] mx-auto">
-      <FormBuilder ref={formRef} {...formConfig} />
+    <FormBuilder ref={formRef} {...formConfig} />
 
-      <div className="flex justify-end gap-4 mt-12">
-        <button
-          type="button"
-          className="px-8 py-2.5 border border-gray-300 rounded-lg text-gray-600 font-medium hover:bg-gray-50"
-        >
-          {t("common.cancel")}
-        </button>
+    // {/* <div className="flex justify-end gap-4 mt-12">
+    //   <button
+    //     type="button"
+    //     className="px-8 py-2.5 border border-gray-300 rounded-lg text-gray-600 font-medium hover:bg-gray-50"
+    //   >
+    //     {t("common.cancel")}
+    //   </button>
 
-        <button
-          type="submit"
-          form="form-builder"
-          className="bg-[#004d00] text-white px-8 py-2.5 rounded-lg font-medium flex items-center gap-2 hover:bg-[#003300]"
-        >
-          {t("common.save")} <ChevronRight size={18} />
-        </button>
-      </div>
-    </div>
+    //   <button
+    //     type="submit"
+    //     form="form-builder"
+    //     className="bg-[#004d00] text-white px-8 py-2.5 rounded-lg font-medium flex items-center gap-2 hover:bg-[#003300]"
+    //   >
+    //     {t("common.save")} <ChevronRight size={18} />
+    //   </button>
+    // </div> */}
   );
 }
 
