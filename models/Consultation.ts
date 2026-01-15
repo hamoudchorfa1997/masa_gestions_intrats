@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 interface IConsultationOffer {
-  beneficiaireName: string;
+  fournisseurName: string;
   techScore: number;
   finScore: number;
   hasDocs: boolean;
@@ -18,7 +18,7 @@ export interface IConsultation extends Document {
 
 const ConsultationOfferSchema = new Schema<IConsultationOffer>(
   {
-    beneficiaireName: {
+    fournisseurName: {
       type: String,
       required: true,
     },
