@@ -195,3 +195,27 @@
       padding: 0 0.5rem !important;
     }
   } */
+/* Custom scrollbar styling */
+.scrollbar-primary::-webkit-scrollbar {
+  width: 8px;
+}
+
+.scrollbar-primary::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.scrollbar-primary::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary));
+  border-radius: 10px;
+}
+
+.scrollbar-primary::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary) / 0.8);
+}
+
+/* Firefox scrollbar */
+.scrollbar-primary {
+  scrollbar-color: hsl(var(--primary)) #f1f1f1;
+  scrollbar-width: thin;
+}

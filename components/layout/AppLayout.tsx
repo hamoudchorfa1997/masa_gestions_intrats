@@ -53,7 +53,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
 
   return (
     <div
-      className="min-h-screen bg-gray-100"
+      className="h-screen bg-gray-100 overflow-hidden"
       dir={dir}
       suppressHydrationWarning>
       <Toaster />
@@ -81,18 +81,18 @@ const AppLayout: React.FC<AppLayoutProps> = ({
           suppressHydrationWarning
         />
       </div>
-      <div className="px-6 flex gap-5 relative py-6 min-h-screen">
+      <div className="px-6 flex gap-5 relative py-6 h-screen overflow-hidden">
         <Sidebar />
-        <div className="flex-grow flex flex-col z-10 w-full">
+        <div className="flex-grow flex flex-col z-10 w-full h-full overflow-hidden">
           <Header />
           <main
-            className={`relative z-20  bg-white/70 flex-grow px-6 py-8 md:py-12 lg:py-16 rounded-xl shadow-lg`}>
+            className={`relative z-20  bg-white/70 flex-grow px-6 py-8 md:py-12 lg:py-16 rounded-xl shadow-lg overflow-hidden`}>
             <div className={`relative z-20 w-full top-0 sm:-top-4`}>
               <h2 className="text-primary text-xl sm:text-4xl font-semibold">
                 {title}
               </h2>
             </div>
-            <div className="bg-white rounded-xl h-full p-10 overflow-y-auto">
+            <div className="bg-white rounded-xl h-full p-10 overflow-y-auto scrollbar-primary">
               {children}
             </div>
           </main>

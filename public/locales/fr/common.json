@@ -12,6 +12,9 @@
     "inventaire": "Inventaire",
     "rapports": "Reporting & Alertes",
     "administration": "Administration",
+    "profile": "Profil",
+    "utilisateurs": "Utilisateurs",
+    "settings": "Paramètres",
     "logout": "Se déconnecter",
     "add_besoins": "Demande d'expression de besoins",
     "edit_besoins": "Modifier expression de besoins "
