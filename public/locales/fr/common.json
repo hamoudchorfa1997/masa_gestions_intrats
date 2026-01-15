@@ -17,7 +17,8 @@
     "utilisateurs": "Utilisateurs",
     "settings": "Paramètres",
     "logout": "Se déconnecter",
-    "add_besoins": "Demande d'expression de besoins"
+    "add_besoins": "Demande d'expression de besoins",
+    "edit_besoins": "Modifier expression de besoins "
   },
   "auth": {
     "login": "Se connecter",
@@ -78,5 +79,6 @@
     "enter_quantity": "Entrez la quantité",
     "date_limit": "Entrez la date limite",
     "justification": "Justification"
-  }
+  },
+  "loading": "Chargement..."
 }

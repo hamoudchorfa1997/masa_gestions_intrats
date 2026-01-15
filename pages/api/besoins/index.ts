@@ -20,6 +20,48 @@ export default async function handler(
   }
 }
 
+// async function handleGet(
+//   req: NextApiRequest,
+//   res: NextApiResponse<PaginatedResponse<IBesoin>>
+// ) {
+//   try {
+//     const { page = 1, limit = 10, search = "" } = req.query;
+
+//     // Build search query
+//     const query = search
+//       ? {
+//           $or: [
+//             { numero: new RegExp(search as string, "i") },
+//             { campagneAgricole: new RegExp(search as string, "i") },
+//             { status: new RegExp(search as string, "i") },
+//           ],
+//         }
+//       : {};
+
+//     const total = await Besoin.countDocuments(query);
+//     const data = await Besoin.find(query)
+//       .limit(Number(limit))
+//       .skip((Number(page) - 1) * Number(limit))
+//       .sort({ createdAt: -1 });
+
+//     return res.status(200).json({
+//       data,
+//       pagination: {
+//         page: Number(page),
+//         limit: Number(limit),
+//         total,
+//         totalPages: Math.ceil(total / Number(limit)),
+//       },
+//     });
+//   } catch (error) {
+//     console.error("Error fetching besoins:", error);
+//     return res.status(500).json({
+//       message: "Internal server error",
+//       data: [],
+//       pagination: { page: 1, limit: 10, total: 0, totalPages: 0 },
+//     } as any);
+//   }
+// }
 async function handleGet(
   req: NextApiRequest,
   res: NextApiResponse<PaginatedResponse<IBesoin>>
@@ -27,22 +69,47 @@ async function handleGet(
   try {
     const { page = 1, limit = 10, search = "" } = req.query;
 
-    // Build search query
     const query = search
       ? {
           $or: [
-            { numero: new RegExp(search as string, "i") },
-            { campagneAgricole: new RegExp(search as string, "i") },
             { status: new RegExp(search as string, "i") },
+            { justification: new RegExp(search as string, "i") },
           ],
         }
       : {};
 
     const total = await Besoin.countDocuments(query);
-    const data = await Besoin.find(query)
-      .limit(Number(limit))
-      .skip((Number(page) - 1) * Number(limit))
-      .sort({ createdAt: -1 });
+    const data = await Besoin.aggregate([
+      {
+        $lookup: {
+          from: "campaigns",
+          localField: "campaignId",
+          foreignField: "_id",
+          as: "campaign",
+        },
+      },
+      { $unwind: "$campaign" },
+      {
+        $match: search
+          ? {
+              $or: [
+                { "campaign.name": { $regex: search, $options: "i" } },
+                { status: { $regex: search, $options: "i" } },
+              ],
+            }
+          : {},
+      },
+      { $sort: { createdAt: -1 } },
+      { $skip: (Number(page) - 1) * Number(limit) },
+      { $limit: Number(limit) },
+    ]);
+
+    // const data = await Besoin.find(query)
+    //   .populate("campaignId")
+    //   .populate("createdBy")
+    //   .limit(Number(limit))
+    //   .skip((Number(page) - 1) * Number(limit))
+    //   .sort({ createdAt: -1 });
 
     return res.status(200).json({
       data,
