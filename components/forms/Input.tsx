@@ -9,7 +9,7 @@ import {
 } from "react-hook-form";
 
 interface TextInputProps<T extends FieldValues> {
-  label: string;
+  label?: string;
   name: keyof T;
   register: UseFormRegister<T>;
   error?: FieldError;
