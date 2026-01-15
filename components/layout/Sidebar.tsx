@@ -70,10 +70,10 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
 
   if (hasChildren) {
     const handleClick = () => {
-      // If already expanded, only toggle to close
-      // If not expanded, toggle to open AND navigate
+      // Toggle expansion state
       onToggleExpand?.();
-      if (!isExpanded && href) {
+      // Always navigate to parent href when clicking
+      if (href) {
         router.push(href);
       }
     };
@@ -196,10 +196,28 @@ export const Sidebar = () => {
     });
   }, [pathname, expandedItems, toggleExpanded]);
 
+  // Handle toggling parent items - close others when opening one
+  const handleItemToggle = (itemId: string, hasChildren: boolean) => {
+    if (hasChildren) {
+      // Close all other items with children
+      (NAVBAR_ITEMS as NavItem[]).forEach((item) => {
+        if (
+          item.children &&
+          item.id !== itemId &&
+          expandedItems.includes(item.id)
+        ) {
+          toggleExpanded(item.id);
+        }
+      });
+    }
+    // Toggle the current item
+    toggleExpanded(itemId);
+  };
+
   return (
-    <div className="w-64 pt-20 flex-shrink-0 space-y-6 bg-white rounded-md min-h-full shadow-sm">
+    <div className="w-64 flex-shrink-0 bg-white rounded-md shadow-sm flex flex-col h-full">
       {/* logo with app title */}
-      <div className="flex flex-col items-center gap-6 mb-8">
+      <div className="flex flex-col items-center gap-6 mb-8 pt-20 px-4 flex-shrink-0">
         <Image src="/images/logo.png" alt="App Logo" width={100} height={100} />
         {mounted && (
           <span className="text-base sm:text-lg text-center font-semibold">
@@ -208,30 +226,31 @@ export const Sidebar = () => {
         )}
         <div className="border-b border-gray-300 w-4/5" />
       </div>
-      <div className="space-y-2 mt-4">
-        {mounted &&
-          (NAVBAR_ITEMS as NavItem[]).map((item) => {
-            const isActive = isItemActive(item);
-            const isExpanded = expandedItems.includes(item.id);
+      <div className="flex-grow overflow-y-auto scrollbar-primary px-4">
+        <div className="space-y-2">
+          {mounted &&
+            (NAVBAR_ITEMS as NavItem[]).map((item) => {
+              const isActive = isItemActive(item);
+              const isExpanded = expandedItems.includes(item.id);
 
-            return (
-              <SidebarItem
-                key={item.id}
-                icon={React.createElement(item.icon)}
-                label={t(item.label)}
-                isActive={isActive}
-                href={item.href}
-                hasChildren={!!item.children}
-                isExpanded={isExpanded}
-                children={item.children}
-                pathname={pathname}
-                onToggleExpand={() => {
-                  toggleExpanded(item.id);
-                  // Auto-expand will handle it via useEffect
-                }}
-              />
-            );
-          })}
+              return (
+                <SidebarItem
+                  key={item.id}
+                  icon={React.createElement(item.icon)}
+                  label={t(item.label)}
+                  isActive={isActive}
+                  href={item.href}
+                  hasChildren={!!item.children}
+                  isExpanded={isExpanded}
+                  children={item.children}
+                  pathname={pathname}
+                  onToggleExpand={() => {
+                    handleItemToggle(item.id, !!item.children);
+                  }}
+                />
+              );
+            })}
+        </div>
       </div>
     </div>
   );
