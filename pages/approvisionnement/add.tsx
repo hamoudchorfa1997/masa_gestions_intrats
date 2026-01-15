@@ -32,7 +32,7 @@ function AddBesoin() {
   const formRef = useRef<any>(null);
   const router = useRouter();
   const createMutation = useCreateBesoin();
-  const besoins = useBesoins();
+
   const {
     register,
     handleSubmit,
@@ -69,37 +69,38 @@ function AddBesoin() {
           },
         ],
       },
-      {
-        fields: [
-          {
-            name: "ureaSelected",
-            type: "product",
-            label: "Urée",
-            product: {
-              label: "Urée",
-              unit: "Kg",
-              quantityName: "ureaQuantity",
-            },
-          },
-          {
-            name: "dapSelected",
-            type: "product",
-            label: "DAP",
-            product: {
-              label: "DAP",
-              unit: "Kg",
-              quantityName: "dapQuantity",
-            },
-          },
-        ],
-      },
+      // {
+      //   fields: [
+      //     {
+      //       type: "product", // sera géré par ProductField
+      //     },
+      //   ],
+      // },
     ],
 
     submitButtonText: t("common.save"),
     hasResetButton: false,
 
-    onSubmit: async (data) => {
+    onSubmit: async (data: any) => {
       try {
+        // rawData.products contient entries pour chaque produit présenté (selected, productId, quantity)
+        const selectedProducts = (data.products ?? [])
+          .filter(
+            (p: any) => p && (p.selected === true || Number(p.quantity) > 0)
+          )
+          .map((p: any) => ({
+            productId: p.productId,
+            quantity: Number(p.quantity) || 0,
+          }));
+
+        const payload = {
+          campaignId: data.campagneId,
+          products: selectedProducts,
+          deliveryDeadlineAt: new Date(data.deliveryDeadlineAt),
+          justification: data.justification,
+          status: data.status ?? "DRAFT",
+        };
+
         await createMutation.mutateAsync({
           ...data,
           dateLivraison: new Date(data.dateLivraison),

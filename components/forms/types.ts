@@ -79,11 +79,6 @@ export type ProductFieldConfig = BaseFieldProps & {
   type: string;
   name: string;
 
-  headerTitle?: {
-    left: string;
-    right: string;
-  };
-
   product?: {
     label?: string;
     unit: string;
@@ -208,6 +203,7 @@ export type FormConfig = {
     icon?: React.ReactNode;
     iconColor?: string;
     fields: FormFieldConfig[];
+    useDb?: boolean;
     render?: () => React.ReactNode;
   }[];
   onSubmit: (data: any) => void;
