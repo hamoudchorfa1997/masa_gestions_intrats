@@ -43,6 +43,11 @@ export const NAVBAR_ITEMS: NavItem[] = [
         label: "navigation.fournisseurs",
         href: "/approvisionnement/fournisseurs",
       },
+      {
+        id: "receptions",
+        label: "navigation.receptions",
+        href: "/approvisionnement/receptions",
+      },
     ],
   },
   {

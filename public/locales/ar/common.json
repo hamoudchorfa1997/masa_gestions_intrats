@@ -7,6 +7,7 @@
     "approvisionnement": "الإمداد",
     "beneficiaires": "المستفيدون",
     "fournisseurs": "الموردون",
+    "receptions": "الاستلامات",
     "stockage-logistique": "التخزين واللوجستيات",
     "commercialisation": "التسويق",
     "inventaire": "الجرد",
@@ -59,6 +60,9 @@
     "save": "حفظ"
   },
   "common": {
-    "save": "حفظ"
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "edit": "تعديل",
+    "delete": "حذف"
   }
 }
