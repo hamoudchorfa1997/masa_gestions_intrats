@@ -14,7 +14,7 @@ const ProductSchema = new Schema<IProduct>(
     unit: {
       type: String,
       required: true,
-      enum: ["kg", "ton"],
+      enum: ["kg", "ton","littre"],
     },
   },
   {
