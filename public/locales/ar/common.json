@@ -12,6 +12,9 @@
     "inventaire": "الجرد",
     "rapports": "التقارير والتنبيهات",
     "administration": "الإدارة",
+    "profile": "الملف الشخصي",
+    "utilisateurs": "المستخدمون",
+    "settings": "الإعدادات",
     "logout": "تسجيل الخروج",
     "add_besoins": "المتطلبات"
   },
