@@ -486,7 +486,9 @@ export const FormBuilder = forwardRef(
           ))}
         </FormGroupLayout>
 
-        <div className="flex items-center justify-between mt-4">
+        <div
+          className={`flex justify-end gap-10 items-center col-span-${numberCols}  mt-4`}
+        >
           <button
             type="button"
             className="px-8 py-2.5 border border-gray-300 rounded-lg text-gray-600 font-medium hover:bg-gray-50"

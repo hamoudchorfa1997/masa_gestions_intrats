@@ -4,11 +4,36 @@ import { withAppLayout } from "@/components/layout/withAppLayout";
 import { useTranslation } from "react-i18next";
 import { ChevronRight } from "lucide-react";
 import type { FormConfig } from "@/components/forms/types";
+import { useRouter } from "next/router";
+import { useCreateBesoin } from "@/lib/api/hooks/useBesoins";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import z from "zod";
+const schema = z.object({
+  numero: z.string().min(1, "Le numéro est requis"),
+  campagneAgricole: z.string().min(1, "La campagne agricole est requise"),
+  dateLivraison: z.string().min(1, "La date de livraison est requise"),
+  status: z.enum(["Livré", "En cours", "Annulé"]),
+});
+
+type FormData = z.infer<typeof schema>;
 
 function AddBesoin() {
   const { t } = useTranslation();
   const formRef = useRef<any>(null);
+  const router = useRouter();
+  const createMutation = useCreateBesoin();
 
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<FormData>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      status: "En cours",
+    },
+  });
   const formConfig: FormConfig = {
     numberCols: 2,
     groups: [
@@ -68,31 +93,21 @@ function AddBesoin() {
     submitButtonText: t("common.save"),
     hasResetButton: false,
 
-    onSubmit: (data) => {
-      console.log("AddBesoin payload:", data);
+    onSubmit: async (data) => {
+      try {
+        await createMutation.mutateAsync({
+          ...data,
+          dateLivraison: new Date(data.dateLivraison),
+        });
+        router.push("/besoins");
+      } catch (error) {
+        console.error("Failed to create besoins", error);
+        // You could add a toast notification here
+      }
     },
   };
 
-  return (
-    <FormBuilder ref={formRef} {...formConfig} />
-
-    // {/* <div className="flex justify-end gap-4 mt-12">
-    //   <button
-    //     type="button"
-    //     className="px-8 py-2.5 border border-gray-300 rounded-lg text-gray-600 font-medium hover:bg-gray-50"
-    //   >
-    //     {t("common.cancel")}
-    //   </button>
-
-    //   <button
-    //     type="submit"
-    //     form="form-builder"
-    //     className="bg-[#004d00] text-white px-8 py-2.5 rounded-lg font-medium flex items-center gap-2 hover:bg-[#003300]"
-    //   >
-    //     {t("common.save")} <ChevronRight size={18} />
-    //   </button>
-    // </div> */}
-  );
+  return <FormBuilder ref={formRef} {...formConfig} />;
 }
 
 export default withAppLayout({

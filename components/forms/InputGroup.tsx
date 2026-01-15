@@ -38,7 +38,7 @@ export default function InputGroup({
       <CardContent className="p-4 md:p-6 space-y-4">
         {firstProductField?.headerTitle && (
           <div
-            className={`grid grid-cols-${numberCols} bg-[#f2f7f2] px-6 py-3 border-b rounded-md`}
+            className={`grid grid-cols-2 bg-[#f2f7f2] px-6 py-3 border-b rounded-md`}
           >
             <span className="font-bold text-[#013E01]">
               {firstProductField.headerTitle.left}

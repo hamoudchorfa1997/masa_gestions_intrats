@@ -60,7 +60,8 @@
     "upload": "Upload",
     "download": "Télécharger",
     "save": "Enregistrer",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "en_cours": "En cours"
   },
   "approvisionnement": {
     "demandes": "Demandes d'intrants",
