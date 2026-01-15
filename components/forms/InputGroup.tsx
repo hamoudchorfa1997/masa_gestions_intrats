@@ -14,6 +14,7 @@ interface InputGroupProps {
   setValue: any;
   hidden?: boolean;
   children?: React.ReactNode;
+  numberCols?: number;
 }
 function isProductField(field: FormFieldConfig): field is ProductFieldConfig {
   return field.type === "product";
@@ -64,6 +65,7 @@ export default function InputGroup({
   values,
   setValue,
   children,
+  numberCols = 1,
 }: InputGroupProps) {
   const firstProductField = fields.find(isProductField);
 
@@ -71,7 +73,9 @@ export default function InputGroup({
     <Card className="w-full max-w-3xl mx-auto shadow-sm">
       <CardContent className="p-4 md:p-6 space-y-4">
         {firstProductField?.headerTitle && (
-          <div className="grid grid-cols-2 bg-[#f2f7f2] px-6 py-3 border-b rounded-md">
+          <div
+            className={`grid grid-cols-${numberCols} bg-[#f2f7f2] px-6 py-3 border-b rounded-md`}
+          >
             <span className="font-bold text-[#013E01]">
               {firstProductField.headerTitle.left}
             </span>
