@@ -11,7 +11,8 @@
     "inventaire": "الجرد",
     "rapports": "التقارير والتنبيهات",
     "administration": "الإدارة",
-    "logout": "تسجيل الخروج"
+    "logout": "تسجيل الخروج",
+    "add_besoins": "المتطلبات"
   },
   "auth": {
     "login": "تسجيل الدخول",
@@ -30,6 +31,7 @@
   "showAll": "عرض الكل",
   "hideAll": "إخفاء الكل",
   "search": "بحث",
+  "items": "عنصرًا",
   "beneficiaires": {
     "nni": "الرقم الوطني",
     "fullName": "الاسم الكامل",
@@ -51,6 +53,5 @@
     "total": "المجموع",
     "cancel": "إلغاء",
     "save": "حفظ"
-  },
-  "items": "عنصرًا"
+  }
 }
