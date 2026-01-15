@@ -76,9 +76,8 @@ export type SelectFieldConfig = BaseFieldProps & {
   isClearable?: boolean;
 };
 export type ProductFieldConfig = BaseFieldProps & {
-  type: "product";
+  type: string;
   name: string;
-  label?: string;
 
   headerTitle?: {
     left: string;
@@ -86,7 +85,7 @@ export type ProductFieldConfig = BaseFieldProps & {
   };
 
   product?: {
-    label: string;
+    label?: string;
     unit: string;
     quantityName: string;
   };
@@ -168,6 +167,7 @@ export type FormFieldConfig = (
   | RadioFieldConfig
   | CheckboxFieldConfig
   | ProductFieldConfig
+  | CompoundFieldConfig
 ) & {
   name: string;
   validation?: ValidationRule;
@@ -189,17 +189,22 @@ export type FormFieldConfig = (
     isSubmitting: boolean;
   }) => React.ReactNode;*/
 };
-export type GroupLayout =
-  | "vertical" // un en dessous de l'autre
-  | "horizontal" // côte à côte
-  | "left-right" // gauche / droite (desktop)
-  | "top-bottom"; // haut / bas
+export type CompoundFieldConfig = BaseFieldProps & {
+  type: string;
+
+  header?: string[];
+
+  items: CompoundItem[];
+
+  layout?: "between" | "start"; // alignement
+  separator?: boolean;
+};
 
 export type FormConfig = {
   fields?: FormFieldConfig[];
-  layout?: GroupLayout;
+  numberCols?: number;
   groups?: {
-    icon: React.ReactNode;
+    icon?: React.ReactNode;
     iconColor?: string;
     fields: FormFieldConfig[];
     render?: () => React.ReactNode;
@@ -214,10 +219,26 @@ export type FormConfig = {
 };
 
 export type FormFieldProps<T extends FieldValues> = {
-  field: FormFieldConfig;
+  field: FormFieldConfig & any;
   register: any;
   control: any;
   errors: any;
   watch: any;
   values: T;
 };
+export type CompoundItemType =
+  | "checkbox"
+  | "text"
+  | "number"
+  | "select"
+  | "switch";
+
+export interface CompoundItem {
+  name: string;
+  type: CompoundItemType;
+  label?: string;
+  placeholder?: string;
+  options?: { label: string; value: string }[]; // select
+  disabledWhen?: string; // dépend d’un autre champ
+  width?: string; // ex: "w-24", "flex-1"
+}

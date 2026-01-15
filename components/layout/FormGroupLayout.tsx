@@ -1,28 +1,18 @@
-import { GroupLayout } from "../forms/types";
-
 interface FormGroupLayoutProps {
-  layout?: GroupLayout;
+  numberCols?: number;
   responsive?: boolean;
-  gap?: number;
   children: React.ReactNode;
+  gap?: number;
 }
 export function FormGroupLayout({
-  layout = "vertical",
+  numberCols = 1,
   responsive = true,
-  gap = 6,
   children,
+  gap = 4,
 }: FormGroupLayoutProps) {
   const base = "w-full";
+  const gridCols = `grid grid-cols-${numberCols}`;
   const gapClass = `gap-${gap}`;
 
-  const layouts: Record<GroupLayout, string> = {
-    vertical: "flex flex-col",
-    horizontal: "flex flex-row",
-    "top-bottom": "flex flex-col",
-    "left-right": responsive ? "flex flex-col md:flex-row" : "flex flex-row",
-  };
-
-  return (
-    <div className={`${base} ${layouts[layout]} ${gapClass}`}>{children}</div>
-  );
+  return <div className={`${base} ${gridCols} ${gapClass}`}>{children}</div>;
 }

@@ -13,6 +13,7 @@ import { TextareaField } from "./TextareaField";
 import { useRouter } from "next/router";
 import { FileUpload } from "./FileUpload";
 import { ProductField } from "./ProductField";
+import { CompoundField } from "./CompoundField";
 
 export function FormField<T extends FieldValues>({
   field,
@@ -189,15 +190,14 @@ export function FormField<T extends FieldValues>({
           subFolder={field.subFolder}
         />
       );
-      case "product":
-  return (
-    <ProductField
-      field={field}
-      control={control}
-      register={register}
-    />
-  );
-
+    case "product":
+      return (
+        <ProductField field={field} control={control} register={register} />
+      );
+    case "compound":
+      return (
+        <CompoundField field={field} control={control} register={register} />
+      );
 
     default:
       return (
