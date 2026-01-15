@@ -59,7 +59,7 @@ const data = [
 
 function Beneficiaires() {
   const { t } = useTranslation("common");
-  
+
   const columns = [
     {
       header: t("beneficiaires.nni"),
