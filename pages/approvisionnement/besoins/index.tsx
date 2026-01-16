@@ -9,13 +9,13 @@ import {
   useConsultations,
   useDeleteConsultation,
 } from "@/lib/api/hooks/useConsultations";
-import { useBesoins } from "@/lib/api/hooks/useBesoins";
+import { useBesoins } from "@/lib/api/hooks/useBesoin";
 import { format } from "date-fns";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
 
-function Approvisionnement() {
+function Besoins() {
   const router = useRouter();
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
@@ -81,8 +81,7 @@ function Approvisionnement() {
               : row.original.status === "CANCELLED"
               ? "bg-red-100 text-red-800"
               : "bg-yellow-100 text-yellow-800"
-          }`}
-        >
+          }`}>
           {row.original.status}
         </span>
       ),
@@ -94,18 +93,18 @@ function Approvisionnement() {
         <div className="flex items-center">
           <button
             onClick={() =>
-              router.push(`/approvisionnement/consultations/${row.original._id}`)
+              router.push(
+                `/approvisionnement/consultations/${row.original._id}`
+              )
             }
             className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 mr-2 transition-colors"
-            title="Voir"
-          >
+            title="Voir">
             <Eye className="w-4 h-4" />
           </button>
           <button
             onClick={() => handleDelete(row.original._id)}
             className="bg-red-50 hover:bg-red-100 p-2 rounded-full text-red-500 transition-colors"
-            title="Supprimer"
-          >
+            title="Supprimer">
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
@@ -151,7 +150,8 @@ function Approvisionnement() {
                     <span className="font-medium text-gray-800">
                       {launchedCampaigns.data[0].campaignId &&
                       typeof launchedCampaigns.data[0].campaignId === "object"
-                        ? launchedCampaigns.data[0].campaignId.name
+                        ? // @ts-ignore
+                          launchedCampaigns.data[0].campaignId.name
                         : "Campagne"}
                     </span>
                   </p>
@@ -175,8 +175,7 @@ function Approvisionnement() {
                       }`
                     )
                   }
-                  className="bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-6 py-2 rounded text-sm font-medium transition-colors"
-                >
+                  className="bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-6 py-2 rounded text-sm font-medium transition-colors">
                   Consulter
                 </button>
               </div>
@@ -200,8 +199,8 @@ function Approvisionnement() {
 }
 
 export default withAppLayout({
-  headerTitle: (t) => t("navigation.approvisionnement"),
-})(Approvisionnement);
+  headerTitle: (t) => t("navigation.besoins"),
+})(Besoins);
 
 export async function getStaticProps({ locale }: GetStaticPropsContext) {
   return {

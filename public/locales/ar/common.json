@@ -5,6 +5,8 @@
   "navigation": {
     "dashboard": "لوحة القيادة",
     "approvisionnement": "الإمداد",
+    "besoins": "المتطلبات",
+    "consultations": "المناقصات",
     "beneficiaires": "المستفيدون",
     "fournisseurs": "الموردون",
     "receptions": "الاستلامات",
