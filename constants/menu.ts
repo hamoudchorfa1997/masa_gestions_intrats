@@ -33,6 +33,11 @@ export const NAVBAR_ITEMS: NavItem[] = [
     icon: PiHandCoinsLight,
     children: [
       {
+        id: "capagnes",
+        label: "navigation.capagnes",
+        href: "/approvisionnement/capagnes",
+      },
+      {
         id: "besoins",
         label: "navigation.besoins",
         href: "/approvisionnement/besoins",
