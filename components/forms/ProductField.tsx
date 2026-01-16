@@ -17,7 +17,7 @@ export function ProductField({ field, control, register }: any) {
           className="w-5 h-5 accent-[#335D03]"
         />
         <span className={isSelected ? "font-medium" : "text-gray-400"}>
-          {field.product.label}
+          {field.product?.label}
         </span>
       </div>
 
@@ -30,13 +30,13 @@ export function ProductField({ field, control, register }: any) {
         <input
           type="number"
           disabled={!isSelected}
-          {...register(field.product.quantityName, {
+          {...register(field.product?.quantityName, {
             valueAsNumber: true,
           })}
           className="bg-transparent text-right w-24 font-mono"
         />
         <span className="ml-3 text-gray-400 font-bold uppercase">
-          {field.product.unit}
+          {field.product?.unit}
         </span>
       </div>
     </div>
