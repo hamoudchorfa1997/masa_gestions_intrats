@@ -1,83 +1,78 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { productService } from "../services/product";
+import { campagneService } from "../services/campagnes";
 import { PaginationParams } from "@/types/api";
-import { IProduct } from "@/models";
+import { ICampaign } from "@/models";
 
 // Query keys
-export const productKeys = {
-  all: ["products"] as const,
-  lists: () => [...productKeys.all, "list"] as const,
+export const campagneKeys = {
+  all: ["campagnes"] as const,
+  lists: () => [...campagneKeys.all, "list"] as const,
   list: (params?: PaginationParams) =>
-    [...productKeys.lists(), params] as const,
-  details: () => [...productKeys.all, "detail"] as const,
-  detail: (id: string) => [...productKeys.details(), id] as const,
+    [...campagneKeys.lists(), params] as const,
+  details: () => [...campagneKeys.all, "detail"] as const,
+  detail: (id: string) => [...campagneKeys.details(), id] as const,
 };
 
 // Get all products
-export const useProducts = (params?: PaginationParams) => {
+export const useCampagnes = (params?: PaginationParams) => {
   return useQuery({
-    queryKey: productKeys.list(params),
-    queryFn: () => productService.getAll(params),
+    queryKey: campagneKeys.list(params),
+    queryFn: () => campagneService.getAll(params),
     placeholderData: (previousData) => previousData, // Keep previous data while fetching new data
   });
 };
 
-// Get single product
-export const useProduct = (id: string) => {
+// Get single campagne
+export const useCampagne = (id: string) => {
   return useQuery({
-    queryKey: productKeys.detail(id),
-    queryFn: () => productService.getById(id),
+    queryKey: campagneKeys.detail(id),
+    queryFn: () => campagneService.getById(id),
     enabled: !!id,
   });
 };
 
-// Create product
-export const useCreateProduct = () => {
+// Create campagne
+export const useCreateCampagne = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (product: Partial<IProduct>) =>
-      productService.create(product),
+    mutationFn: (campagne: Partial<ICampaign>) =>
+      campagneService.create(campagne),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: productKeys.lists(),
+        queryKey: campagneKeys.lists(),
       });
     },
   });
 };
 
-// Update product
-export const useUpdateProduct = () => {
+// Update campagne
+export const useUpdateCampagne = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      id,
-      data,
-    }: {
-      id: string;
-      data: Partial<IProduct>;
-    }) => productService.update(id, data),
+    mutationFn: ({ id, data }: { id: string; data: Partial<ICampaign> }) =>
+      campagneService.update(id, data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
-        queryKey: productKeys.lists(),
+        queryKey: campagneKeys.lists(),
       });
       queryClient.invalidateQueries({
-        queryKey: productKeys.detail(variables.id),
+        queryKey: campagneKeys.detail(variables.id),
       });
     },
   });
 };
 
-// Delete product
-export const useDeleteProduct = () => {
+// Delete campagne
+export const useDeleteCampagne = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) => productService.delete(id),
+    mutationFn: (id: string) => campagneService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: productKeys.lists(),
+        queryKey: campagneKeys.lists(),
       });
     },
   });

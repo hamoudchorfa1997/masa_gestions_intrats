@@ -8,6 +8,7 @@ import { useBesoins, useCreateBesoin } from "@/lib/api/hooks/useBesoins";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
+import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
 
 const schema = z.object({
   campagneId: z.string().min(1, "La campagne est requise"),
@@ -32,7 +33,7 @@ function AddBesoin() {
   const formRef = useRef<any>(null);
   const router = useRouter();
   const createMutation = useCreateBesoin();
-
+  const { data: campagnes, isLoading } = useCampagnes();
   const {
     register,
     handleSubmit,
@@ -50,9 +51,12 @@ function AddBesoin() {
         fields: [
           {
             name: "campagneId",
-            type: "text",
+            type: "select",
             label: t("approvisionnement.campaign"),
-            placeholder: t("approvisionnement.enter_campaign_name"),
+            options: (campagnes?.data || []).map((c: any) => ({
+              label: c.name,
+              value: c._id,
+            })),
             isRequired: true,
           },
           {

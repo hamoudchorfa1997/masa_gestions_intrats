@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Besoin from "@/models/Besoin";
 import { PaginatedResponse } from "@/types/api";
-import { Approvisionnement, IBesoin } from "@/models";
+import { IBesoin } from "@/models";
 
 export default async function handler(
   req: NextApiRequest,
@@ -20,48 +20,6 @@ export default async function handler(
   }
 }
 
-// async function handleGet(
-//   req: NextApiRequest,
-//   res: NextApiResponse<PaginatedResponse<IBesoin>>
-// ) {
-//   try {
-//     const { page = 1, limit = 10, search = "" } = req.query;
-
-//     // Build search query
-//     const query = search
-//       ? {
-//           $or: [
-//             { numero: new RegExp(search as string, "i") },
-//             { campagneAgricole: new RegExp(search as string, "i") },
-//             { status: new RegExp(search as string, "i") },
-//           ],
-//         }
-//       : {};
-
-//     const total = await Besoin.countDocuments(query);
-//     const data = await Besoin.find(query)
-//       .limit(Number(limit))
-//       .skip((Number(page) - 1) * Number(limit))
-//       .sort({ createdAt: -1 });
-
-//     return res.status(200).json({
-//       data,
-//       pagination: {
-//         page: Number(page),
-//         limit: Number(limit),
-//         total,
-//         totalPages: Math.ceil(total / Number(limit)),
-//       },
-//     });
-//   } catch (error) {
-//     console.error("Error fetching besoins:", error);
-//     return res.status(500).json({
-//       message: "Internal server error",
-//       data: [],
-//       pagination: { page: 1, limit: 10, total: 0, totalPages: 0 },
-//     } as any);
-//   }
-// }
 async function handleGet(
   req: NextApiRequest,
   res: NextApiResponse<PaginatedResponse<IBesoin>>

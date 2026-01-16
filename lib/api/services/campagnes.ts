@@ -1,10 +1,10 @@
 import apiClient from "../client";
 import { PaginatedResponse, PaginationParams } from "@/types/api";
-import { IProduct } from "@/models";
+import { ICampaign } from "@/models";
 
 export const campagneService = {
   getAll: async (params?: PaginationParams) => {
-    const { data } = await apiClient.get<PaginatedResponse<ICampagne>>(
+    const { data } = await apiClient.get<PaginatedResponse<ICampaign>>(
       "/campagnes",
       { params }
     );
@@ -12,23 +12,26 @@ export const campagneService = {
   },
 
   getById: async (id: string) => {
-    const { data } = await apiClient.get<IProduct>(`/products/${id}`);
+    const { data } = await apiClient.get<ICampaign>(`/campagnes/${id}`);
     return data;
   },
 
-  create: async (product: Partial<IProduct>) => {
-    const { data } = await apiClient.post<IProduct>("/products", product);
+  create: async (campaign: Partial<ICampaign>) => {
+    const { data } = await apiClient.post<ICampaign>("/campagnes", campaign);
     return data;
   },
 
-  update: async (id: string, product: Partial<IProduct>) => {
-    const { data } = await apiClient.put<IProduct>(`/products/${id}`, product);
+  update: async (id: string, campaign: Partial<ICampaign>) => {
+    const { data } = await apiClient.put<ICampaign>(
+      `/campagnes/${id}`,
+      campaign
+    );
     return data;
   },
 
   delete: async (id: string) => {
     const { data } = await apiClient.delete<{ message: string }>(
-      `/products/${id}`
+      `/campagnes/${id}`
     );
     return data;
   },

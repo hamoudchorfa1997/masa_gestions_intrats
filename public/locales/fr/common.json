@@ -17,7 +17,8 @@
     "settings": "Paramètres",
     "logout": "Se déconnecter",
     "add_besoins": "Demande d'expression de besoins",
-    "edit_besoins": "Modifier expression de besoins "
+    "edit_besoins": "Modifier expression de besoins ",
+    "campaigns": "Campagnes"
   },
   "auth": {
     "login": "Se connecter",
@@ -65,7 +66,8 @@
     "download": "Télécharger",
     "save": "Enregistrer",
     "cancel": "Annuler",
-    "en_cours": "En cours"
+    "en_cours": "En cours",
+    "others": "Autres"
   },
   "approvisionnement": {
     "demandes": "Demandes d'intrants",
@@ -77,7 +79,9 @@
     "enter_campaign_name": "Entrez la campagne",
     "enter_quantity": "Entrez la quantité",
     "date_limit": "Entrez la date limite",
-    "justification": "Justification"
+    "justification": "Justification",
+    "unit": "Unité"
   },
-  "loading": "Chargement..."
+  "loading": "Chargement...",
+  "settings": "Paramètres"
 }
