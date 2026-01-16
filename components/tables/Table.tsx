@@ -11,6 +11,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { TableToolbar } from "@/components/tables/TableToolbar";
 import { TablePagination } from "@/components/tables/TablePagination";
+import EmptyStateComponent from "@/components/tables/EmptyStateComponent";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/router";
 declare module "@tanstack/react-table" {
@@ -94,7 +95,7 @@ export function Table<TData>({
   pageSizeOptions = [10, 20, 30, 40, 50],
   initialPageSize = 10,
   emptyStateMessage = "no_results_found",
-  emptyStateComponent,
+  emptyStateComponent = <EmptyStateComponent />,
   loading = false,
   loadingComponent,
   toolbarContent,
