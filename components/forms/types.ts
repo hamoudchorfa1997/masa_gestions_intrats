@@ -3,7 +3,7 @@ import { FieldValues, Path } from "react-hook-form";
 import { Group } from "next/dist/shared/lib/router/utils/route-regex";
 
 export type BaseFieldProps = {
-  label: string;
+  label?: string;
   isRequired?: boolean;
   isDisabled?: boolean;
   isHidden?: boolean;
@@ -77,17 +77,17 @@ export type SelectFieldConfig = BaseFieldProps & {
 };
 export type ProductFieldConfig = BaseFieldProps & {
   type: string;
-  name: string;
+  name?: string;
 
   product?: {
     label?: string;
-    unit: string;
-    quantityName: string;
+    unit?: string;
+    quantityName?: string;
   };
 };
 
 export type FieldCondition = {
-  field: string;
+  field?: string;
   operator:
     | "equals"
     | "notEquals"
@@ -164,7 +164,7 @@ export type FormFieldConfig = (
   | ProductFieldConfig
   | CompoundFieldConfig
 ) & {
-  name: string;
+  name?: string;
   validation?: ValidationRule;
   conditions?: FieldCondition[]; // Legacy support - simple conditions
   visibilityRule?: FieldVisibilityRule; // New complex conditional logic
