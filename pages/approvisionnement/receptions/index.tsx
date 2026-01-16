@@ -3,13 +3,13 @@ import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import React from "react";
 
-function Administration() {
-  return <div>Administration page</div>;
+function Receptions() {
+  return <div>Page Receptions</div>;
 }
 
 export default withAppLayout({
-  headerTitle: (t) => t("navigation.administration"),
-})(Administration);
+  headerTitle: (t) => t("navigations.receptions"),
+})(Receptions);
 
 export async function getStaticProps({ locale }: GetStaticPropsContext) {
   return {

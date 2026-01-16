@@ -36,7 +36,8 @@ function ViewBeneficiaire() {
         <div className="flex gap-3">
           <button
             onClick={() => router.back()}
-            className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200">
+            className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
+          >
             <ArrowLeft className="w-4 h-4" />
             Retour
           </button>
@@ -44,7 +45,8 @@ function ViewBeneficiaire() {
             onClick={() =>
               router.push(`/approvisionnement/beneficiaires/${id}/edit`)
             }
-            className="flex items-center gap-2 px-4 py-2 text-white bg-green-600 rounded-md hover:bg-green-700">
+            className="flex items-center gap-2 px-4 py-2 text-white bg-green-600 rounded-md hover:bg-green-700"
+          >
             <Edit className="w-4 h-4" />
             Modifier
           </button>
@@ -174,7 +176,8 @@ function ViewBeneficiaire() {
                     {beneficiaire.nationalitiesFr.map((nat, index) => (
                       <span
                         key={index}
-                        className="bg-gray-100 px-3 py-1 rounded-full text-sm">
+                        className="bg-gray-100 px-3 py-1 rounded-full text-sm"
+                      >
                         {nat}
                       </span>
                     ))}
@@ -190,7 +193,8 @@ function ViewBeneficiaire() {
                     {beneficiaire.nationalitiesAr.map((nat, index) => (
                       <span
                         key={index}
-                        className="bg-gray-100 px-3 py-1 rounded-full text-sm">
+                        className="bg-gray-100 px-3 py-1 rounded-full text-sm"
+                      >
                         {nat}
                       </span>
                     ))}
@@ -204,7 +208,9 @@ function ViewBeneficiaire() {
         {/* Contact Information */}
         {beneficiaire.phoneNumber && (
           <div className="border-b pb-4">
-            <h2 className="text-lg font-semibold text-gray-700 mb-4">Contact</h2>
+            <h2 className="text-lg font-semibold text-gray-700 mb-4">
+              Contact
+            </h2>
             <div>
               <label className="block text-sm font-medium text-gray-500 mb-1">
                 Numéro de téléphone

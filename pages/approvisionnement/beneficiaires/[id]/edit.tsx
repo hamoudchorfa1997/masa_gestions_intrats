@@ -179,7 +179,6 @@ function EditBeneficiaire() {
   );
 }
 
-
 export default withAppLayout({
   headerTitle: () => "Modifier Bénéficiaire",
 })(EditBeneficiaire);

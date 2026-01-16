@@ -10,7 +10,7 @@ export interface IBesoin extends Document {
   products: IBesoinProduct[];
   deliveryDeadlineAt: Date;
   justification: string;
-  status: "DRAFT" | "SENT" | "APPROVED";
+  status: "DRAFT" | "SENT" | "APPROVED" | "CAAM_SENT" | "CAAM_APPROVED";
   createdBy: mongoose.Types.ObjectId;
   createdAt: Date;
 }
@@ -53,7 +53,7 @@ const BesoinSchema = new Schema<IBesoin>(
     status: {
       type: String,
       required: true,
-      enum: ["DRAFT", "SENT", "APPROVED"],
+      enum: ["DRAFT", "SENT", "APPROVED", "CAAM_SENT", "CAAM_APPROVED"],
       default: "DRAFT",
     },
     createdBy: {

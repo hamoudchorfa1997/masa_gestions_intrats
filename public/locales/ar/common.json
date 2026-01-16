@@ -5,8 +5,12 @@
   "navigation": {
     "dashboard": "لوحة القيادة",
     "approvisionnement": "الإمداد",
+    "capagnes": "الحملات",
+    "besoins": "المتطلبات",
+    "consultations": "المناقصات",
     "beneficiaires": "المستفيدون",
     "fournisseurs": "الموردون",
+    "receptions": "الاستلامات",
     "stockage-logistique": "التخزين واللوجستيات",
     "commercialisation": "التسويق",
     "inventaire": "الجرد",
@@ -59,6 +63,9 @@
     "save": "حفظ"
   },
   "common": {
-    "save": "حفظ"
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "edit": "تعديل",
+    "delete": "حذف"
   }
 }
