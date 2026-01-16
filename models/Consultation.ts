@@ -12,6 +12,7 @@ export interface IConsultation extends Document {
   launchDateAt: Date;
   submissionOpeningDateAt: Date;
   actualOpeningTimeAt: Date;
+  invitedFournisseurs: mongoose.Types.ObjectId[];
   status: string;
   offers: IConsultationOffer[];
 }
@@ -57,6 +58,12 @@ const ConsultationSchema = new Schema<IConsultation>(
     actualOpeningTimeAt: {
       type: Date,
       required: true,
+    },
+    invitedFournisseurs: {
+      type: [Schema.Types.ObjectId],
+      ref: "Fournisseur",
+      required: true,
+      default: [],
     },
     status: {
       type: String,
