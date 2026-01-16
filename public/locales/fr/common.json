@@ -22,7 +22,8 @@
     "logout": "Se déconnecter",
     "add_besoins": "Demande d'expression de besoins",
     "edit_besoins": "Modifier expression de besoins ",
-    "campaigns": "Campagnes"
+    "campaigns": "Campagnes",
+    "add_campaign": " Nouvelle campagne"
   },
   "auth": {
     "login": "Se connecter",
@@ -71,7 +72,8 @@
     "save": "Enregistrer",
     "cancel": "Annuler",
     "en_cours": "En cours",
-    "others": "Autres"
+    "others": "Autres",
+    "add": "Ajouter"
   },
   "approvisionnement": {
     "demandes": "Demandes d'intrants",
@@ -86,6 +88,35 @@
     "justification": "Justification",
     "unit": "Unité"
   },
+  "campaign": {
+    "name": "Nom",
+    "start_date": "Date de début",
+    "end_date": "Date de fin",
+    "status": "Statut",
+    "settings": "Paramètres",
+    "open": "Ouverte",
+    "closed": "Fermée",
+    "unit_price": "Prix unitaire",
+    "subsidy_rate": "Taux de subvention",
+    "dose_per_ha": "Dose par ha",
+    "campagnes": "Campagnes"
+  },
+  "besoins": {
+    "products": "Produits",
+    "deliveryDeadline": "Date limite livraison",
+    "status": "Statut",
+    "DRAFT": "Brouillon",
+    "SENT": "Envoyé",
+    "APPROVED": "Approuvé",
+    "CAAM_SENT": "Envoyé à la CAAM"
+  },
+  "actions": {
+    "actions": "Actions",
+    "view": "Voir",
+    "edit": "Modifier",
+    "delete": "Supprimer"
+  },
+
   "loading": "Chargement...",
   "settings": "Paramètres"
 }

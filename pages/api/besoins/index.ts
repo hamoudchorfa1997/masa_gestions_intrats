@@ -3,6 +3,7 @@ import dbConnect from "@/lib/db";
 import Besoin from "@/models/Besoin";
 import { PaginatedResponse } from "@/types/api";
 import { IBesoin } from "@/models";
+import { containsCSSVariable } from "framer-motion";
 
 export default async function handler(
   req: NextApiRequest,
@@ -27,17 +28,22 @@ async function handleGet(
   try {
     const { page = 1, limit = 10, search = "" } = req.query;
 
-    const query = search
+    const matchStage = search
       ? {
           $or: [
-            { status: new RegExp(search as string, "i") },
-            { justification: new RegExp(search as string, "i") },
+            { "campaign.name": { $regex: search as string, $options: "i" } },
+            {
+              "products.product.name": {
+                $regex: search as string,
+                $options: "i",
+              },
+            },
+            { status: { $regex: search as string, $options: "i" } },
           ],
         }
       : {};
 
-    const total = await Besoin.countDocuments(query);
-    const data = await Besoin.aggregate([
+    const pipeline: any = [
       {
         $lookup: {
           from: "campaigns",
@@ -47,27 +53,49 @@ async function handleGet(
         },
       },
       { $unwind: "$campaign" },
+
       {
-        $match: search
-          ? {
-              $or: [
-                { "campaign.name": { $regex: search, $options: "i" } },
-                { status: { $regex: search, $options: "i" } },
-              ],
-            }
-          : {},
+        $lookup: {
+          from: "products",
+          localField: "products.productId",
+          foreignField: "_id",
+          as: "productsData",
+        },
       },
+      {
+        $addFields: {
+          products: {
+            $map: {
+              input: "$products",
+              as: "p",
+              in: {
+                quantity: "$$p.quantity",
+                product: {
+                  $arrayElemAt: [
+                    {
+                      $filter: {
+                        input: "$productsData",
+                        as: "pd",
+                        cond: { $eq: ["$$pd._id", "$$p.productId"] },
+                      },
+                    },
+                    0,
+                  ],
+                },
+              },
+            },
+          },
+        },
+      },
+
+      { $match: matchStage },
       { $sort: { createdAt: -1 } },
       { $skip: (Number(page) - 1) * Number(limit) },
       { $limit: Number(limit) },
-    ]);
+    ];
 
-    // const data = await Besoin.find(query)
-    //   .populate("campaignId")
-    //   .populate("createdBy")
-    //   .limit(Number(limit))
-    //   .skip((Number(page) - 1) * Number(limit))
-    //   .sort({ createdAt: -1 });
+    const data = await Besoin.aggregate(pipeline);
+    const total = await Besoin.countDocuments();
 
     return res.status(200).json({
       data,

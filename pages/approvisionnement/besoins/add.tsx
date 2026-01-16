@@ -87,7 +87,6 @@ function AddBesoin() {
 
     onSubmit: async (data: any) => {
       try {
-        // rawData.products contient entries pour chaque produit présenté (selected, productId, quantity)
         const selectedProducts = (data.products ?? [])
           .filter(
             (p: any) => p && (p.selected === true || Number(p.quantity) > 0)

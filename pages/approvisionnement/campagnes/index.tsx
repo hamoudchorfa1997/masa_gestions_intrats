@@ -41,11 +41,11 @@ function Campagne() {
 
   const columns = [
     {
-      header: "Nom",
+      header: t("campaign.name"),
       accessorKey: "name",
     },
     {
-      header: "Date de début",
+      header: t("campaign.start_date"),
       accessorKey: "startDateAt",
       cell: ({ row }: any) =>
         row.original.startDateAt
@@ -53,7 +53,7 @@ function Campagne() {
           : "-",
     },
     {
-      header: "Date de fin",
+      header: t("campaign.end_date"),
       accessorKey: "endDateAt",
       cell: ({ row }: any) =>
         row.original.endDateAt
@@ -61,7 +61,7 @@ function Campagne() {
           : "-",
     },
     {
-      header: "Statut",
+      header: t("campaign.status"),
       accessorKey: "status",
       cell: ({ row }: any) => {
         const status = row.original.status;
@@ -73,20 +73,28 @@ function Campagne() {
                 : "bg-red-100 text-red-800"
             }`}
           >
-            {status === "OPEN" ? "Ouverte" : "Fermée"}
+            {status === "OPEN" ? t("campaign.open") : t("campaign.closed")}
           </span>
         );
       },
     },
     {
-      header: "Résumé",
+      header: t("campaign.settings"),
       cell: ({ row }: any) => (
         <div className="text-xs text-gray-600">
           {row.original.settings.slice(0, 2).map((s: any, i: number) => (
             <div key={i}>
-              <DollarSign className="inline-block w-4 h-4 mr-1" /> {s.unitPrice}{" "}
-              | <TreesIcon className="inline-block w-4 h-4 mr-1" />{" "}
-              {s.dosePerHa} | <Goal className="inline-block w-4 h-4 mr-1" />{" "}
+              <span title={t("campaign.unit_price")}>
+                <DollarSign className="inline-block w-4 h-4 mr-1" />
+              </span>{" "}
+              {s.unitPrice} |{" "}
+              <span title="Dose par hectare">
+                <TreesIcon className="inline-block w-4 h-4 mr-1" />
+              </span>{" "}
+              {s.dosePerHa} |{" "}
+              <span title={t("campaign.subsidy_rate")}>
+                <Goal className="inline-block w-4 h-4 mr-1" />
+              </span>{" "}
               {s.subsidyRate}%
             </div>
           ))}
@@ -99,7 +107,7 @@ function Campagne() {
       ),
     },
     {
-      header: "Actions",
+      header: t("actions.actions"),
       accessorKey: "actions",
       cell: ({ row }: any) => (
         <div className="flex items-center gap-2">
@@ -139,10 +147,12 @@ function Campagne() {
         data={data?.data || []}
         loading={isLoading}
         addNewRowButton={true}
-        addNewRowButtonHref="/campagnes/add"
-        addNewRowButtonText="Ajouter"
+        addNewRowButtonHref="/approvisionnement/campagnes/add"
+        addNewRowButtonText={t("common.add")}
         isSearchable={true}
         onSearchChange={setSearch}
+        searchValue={search}
+        useBackendSearch={true}
         pageSizeOptions={[5, 10, 20, 50]}
         pagination={paginationData}
         onPageChange={setPage}

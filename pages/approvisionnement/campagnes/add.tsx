@@ -38,17 +38,17 @@ function AddCampaign() {
   const router = useRouter();
   const createMutation = useCreateCampagne();
 
-  const { register } = useForm<FormData>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      status: "OPEN",
-      settings: [],
-    },
-  });
   const { data: products, isLoading: productsLoading } = useProducts();
 
+  // Transform products to options format
+  const productOptions =
+    products?.data?.map((product: any) => ({
+      label: product.name,
+      value: product._id,
+    })) || [];
+
   const formConfig: FormConfig = {
-    numberCols: 2,
+    numberCols: 1,
 
     groups: [
       {
@@ -62,7 +62,7 @@ function AddCampaign() {
           {
             name: "status",
             type: "select",
-            label: t("common.status"),
+            label: t("campaign.status"),
             options: [
               { label: "Ouverte", value: "OPEN" },
               { label: "Fermée", value: "CLOSED" },
@@ -87,37 +87,39 @@ function AddCampaign() {
           {
             type: "compound",
             name: "settings",
+            label: t("campaign.settings"),
             header: [
               t("approvisionnement.product"),
               t("campaign.unit_price"),
               t("campaign.subsidy_rate"),
               t("campaign.dose_per_ha"),
             ],
+
             items: [
               {
-                name: "settings.0.productId",
+                name: "settings.productId",
                 type: "select",
-                options:
-                  products &&
-                  products.data.map((p) => ({
-                    label: p.name,
-                    value: p.id,
-                  })),
+                placeholder: "Sélectionner un produit",
+                options: productOptions,
               },
               {
-                name: "unitPrice",
+                name: "settings.unitPrice",
                 type: "number",
+                placeholder: "Prix unitaire",
               },
               {
-                name: "subsidyRate",
+                name: "settings.subsidyRate",
                 type: "number",
+                placeholder: "Taux %",
               },
               {
-                name: "dosePerHa",
+                name: "settings.dosePerHa",
                 type: "number",
+                placeholder: "Dose/ha",
               },
             ],
-            label: t("campaign.settings"),
+
+            isRequired: true,
           },
         ],
       },
@@ -132,9 +134,9 @@ function AddCampaign() {
           .filter((s: any) => s?.productId)
           .map((s: any) => ({
             productId: s.productId,
-            unitPrice: Number(s.unitPrice),
-            subsidyRate: Number(s.subsidyRate),
-            dosePerHa: Number(s.dosePerHa),
+            unitPrice: Number(s.unitPrice) || 0,
+            subsidyRate: Number(s.subsidyRate) || 0,
+            dosePerHa: Number(s.dosePerHa) || 0,
           }));
 
         await createMutation.mutateAsync({
@@ -145,17 +147,21 @@ function AddCampaign() {
           settings,
         });
 
-        router.push("/campaigns");
+        router.push("/approvisionnement/campagnes");
       } catch (error) {
         console.error("Failed to create campaign", error);
       }
     },
   };
 
+  if (productsLoading) {
+    return <div>Chargement des produits...</div>;
+  }
+
   return <FormBuilder ref={formRef} {...formConfig} />;
 }
 export default withAppLayout({
-  headerTitle: (t) => t("navigation.add_besoins"),
+  headerTitle: (t) => t("navigation.add_campaign"),
 })(AddCampaign);
 
 export async function getStaticProps({ locale }: any) {
