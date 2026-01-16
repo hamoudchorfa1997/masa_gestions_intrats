@@ -5,13 +5,19 @@
   "navigation": {
     "dashboard": "لوحة القيادة",
     "approvisionnement": "الإمداد",
+    "besoins": "المتطلبات",
+    "consultations": "المناقصات",
     "beneficiaires": "المستفيدون",
     "fournisseurs": "الموردون",
+    "receptions": "الاستلامات",
     "stockage-logistique": "التخزين واللوجستيات",
     "commercialisation": "التسويق",
     "inventaire": "الجرد",
     "rapports": "التقارير والتنبيهات",
     "administration": "الإدارة",
+    "profile": "الملف الشخصي",
+    "utilisateurs": "المستخدمون",
+    "settings": "الإعدادات",
     "logout": "تسجيل الخروج",
     "add_besoins": "المتطلبات"
   },
@@ -54,5 +60,11 @@
     "total": "المجموع",
     "cancel": "إلغاء",
     "save": "حفظ"
+  },
+  "common": {
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "edit": "تعديل",
+    "delete": "حذف"
   }
 }

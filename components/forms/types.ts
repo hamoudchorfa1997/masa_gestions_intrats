@@ -79,11 +79,6 @@ export type ProductFieldConfig = BaseFieldProps & {
   type: string;
   name: string;
 
-  headerTitle?: {
-    left: string;
-    right: string;
-  };
-
   product?: {
     label?: string;
     unit: string;
@@ -203,10 +198,12 @@ export type CompoundFieldConfig = BaseFieldProps & {
 export type FormConfig = {
   fields?: FormFieldConfig[];
   numberCols?: number;
+  groupsContainerClassName?: string;
   groups?: {
     icon?: React.ReactNode;
     iconColor?: string;
     fields: FormFieldConfig[];
+    useDb?: boolean;
     render?: () => React.ReactNode;
   }[];
   onSubmit: (data: any) => void;

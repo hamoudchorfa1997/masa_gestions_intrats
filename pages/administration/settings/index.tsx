@@ -5,20 +5,16 @@ import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import React, { useState } from "react";
 
-// mock approvisionnement data
-// Mock data removed in favor of real API
-
 import {
-  useApprovisionnements,
-  useDeleteApprovisionnement,
-} from "@/lib/api/hooks/useApprovisionnements";
-import { format } from "date-fns";
+  useProducts,
+  useDeleteProduct,
+} from "@/lib/api/hooks/useProduct";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
 import { useDebounce } from "use-debounce";
 
-function Approvisionnement() {
+function Settings() {
   const router = useRouter();
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
@@ -30,50 +26,31 @@ function Approvisionnement() {
     setPage(1);
   }, [debouncedSearch]);
 
-  const { data, isLoading } = useApprovisionnements({
+  const { data, isLoading } = useProducts({
     page,
     limit: pageSize,
     search: debouncedSearch,
   });
 
-  const deleteMutation = useDeleteApprovisionnement();
+  const deleteMutation = useDeleteProduct();
 
   const handleDelete = async (id: string) => {
-    if (confirm("Êtes-vous sûr de vouloir supprimer cet approvisionnement ?")) {
+    if (confirm("Êtes-vous sûr de vouloir supprimer ce produit ?")) {
       await deleteMutation.mutateAsync(id);
     }
   };
 
   const columns = [
     {
-      header: "Numéro",
-      accessorKey: "numero",
+      header: "Nom",
+      accessorKey: "name",
     },
     {
-      header: "Campagne Agricole",
-      accessorKey: "campagneAgricole",
-    },
-    {
-      header: "Date de Livraison",
-      accessorKey: "dateLivraison",
-      cell: ({ row }: any) =>
-        row.original.dateLivraison
-          ? format(new Date(row.original.dateLivraison), "dd/MM/yyyy")
-          : "-",
-    },
-    {
-      header: "Statut",
-      accessorKey: "status",
+      header: "Unité",
+      accessorKey: "unit",
       cell: ({ row }: any) => (
-        <span
-          className={`px-2 py-1 rounded-full text-xs font-medium ${
-            row.original.status === "Livré"
-              ? "bg-green-100 text-green-800"
-              : row.original.status === "Annulé"
-              ? "bg-red-100 text-red-800"
-              : "bg-yellow-100 text-yellow-800"
-          }`}>
-          {row.original.status}
+        <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+          {row.original.unit}
         </span>
       ),
     },
@@ -84,7 +61,7 @@ function Approvisionnement() {
         <div className="flex items-center">
           <button
             onClick={() =>
-              router.push(`/approvisionnement/${row.original._id}`)
+              router.push(`/administration/settings/${row.original._id}`)
             }
             className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 mr-2 transition-colors"
             title="Voir">
@@ -118,7 +95,7 @@ function Approvisionnement() {
         data={data?.data || []}
         loading={isLoading}
         addNewRowButton={true}
-        addNewRowButtonHref="/approvisionnement/add"
+        addNewRowButtonHref="/administration/settings/add"
         addNewRowButtonText="Ajouter"
         isSearchable={true}
         onSearchChange={setSearch}
@@ -132,8 +109,8 @@ function Approvisionnement() {
 }
 
 export default withAppLayout({
-  headerTitle: (t) => t("navigation.approvisionnement"),
-})(Approvisionnement);
+  headerTitle: (t) => t("navigation.administration"),
+})(Settings);
 
 export async function getStaticProps({ locale }: GetStaticPropsContext) {
   return {

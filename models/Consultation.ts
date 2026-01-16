@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 interface IConsultationOffer {
-  beneficiaireName: string;
+  fournisseurName: string;
   techScore: number;
   finScore: number;
   hasDocs: boolean;
@@ -12,13 +12,14 @@ export interface IConsultation extends Document {
   launchDateAt: Date;
   submissionOpeningDateAt: Date;
   actualOpeningTimeAt: Date;
+  invitedFournisseurs: mongoose.Types.ObjectId[];
   status: string;
   offers: IConsultationOffer[];
 }
 
 const ConsultationOfferSchema = new Schema<IConsultationOffer>(
   {
-    beneficiaireName: {
+    fournisseurName: {
       type: String,
       required: true,
     },
@@ -57,6 +58,12 @@ const ConsultationSchema = new Schema<IConsultation>(
     actualOpeningTimeAt: {
       type: Date,
       required: true,
+    },
+    invitedFournisseurs: {
+      type: [Schema.Types.ObjectId],
+      ref: "Fournisseur",
+      required: true,
+      default: [],
     },
     status: {
       type: String,

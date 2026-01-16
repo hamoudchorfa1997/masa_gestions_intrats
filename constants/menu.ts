@@ -6,7 +6,21 @@ import { GrDocumentPerformance } from "react-icons/gr";
 import { TbReportAnalytics } from "react-icons/tb";
 import { IoSettingsOutline } from "react-icons/io5";
 
-export const NAVBAR_ITEMS = [
+export interface ChildItem {
+  id: string;
+  label: string;
+  href: string;
+}
+
+export interface NavItem {
+  id: string;
+  label: string;
+  icon: React.ComponentType;
+  href?: string;
+  children?: ChildItem[];
+}
+
+export const NAVBAR_ITEMS: NavItem[] = [
   {
     id: "dashboard",
     label: "navigation.dashboard",
@@ -17,8 +31,17 @@ export const NAVBAR_ITEMS = [
     id: "approvisionnement",
     label: "navigation.approvisionnement",
     icon: PiHandCoinsLight,
-    href: "/approvisionnement",
     children: [
+      {
+        id: "besoins",
+        label: "navigation.besoins",
+        href: "/approvisionnement/besoins",
+      },
+      {
+        id: "consultations",
+        label: "navigation.consultations",
+        href: "/approvisionnement/consultations",
+      },
       {
         id: "beneficiaires",
         label: "navigation.beneficiaires",
@@ -28,6 +51,11 @@ export const NAVBAR_ITEMS = [
         id: "fournisseurs",
         label: "navigation.fournisseurs",
         href: "/approvisionnement/fournisseurs",
+      },
+      {
+        id: "receptions",
+        label: "navigation.receptions",
+        href: "/approvisionnement/receptions",
       },
     ],
   },
@@ -59,6 +87,22 @@ export const NAVBAR_ITEMS = [
     id: "administration",
     label: "navigation.administration",
     icon: IoSettingsOutline,
-    href: "/administration",
+    children: [
+      {
+        id: "settings",
+        label: "navigation.settings",
+        href: "/administration/settings",
+      },
+      {
+        id: "utilisateurs",
+        label: "navigation.utilisateurs",
+        href: "/administration/utilisateurs",
+      },
+      {
+        id: "roles-permissions",
+        label: "navigation.roles-permissions",
+        href: "/administration/roles-permissions",
+      },
+    ],
   },
 ];

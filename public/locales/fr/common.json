@@ -5,15 +5,22 @@
   "navigation": {
     "dashboard": "Tableau de bord",
     "approvisionnement": "Approvisionnement",
+    "besoins": "Besoins",
+    "consultations": "Consultations",
     "beneficiaires": "Bénéficiaires",
     "fournisseurs": "Fournisseurs",
+    "receptions": "Réceptions",
     "stockage-logistique": "Stockage et Logistique",
     "commercialisation": "Commercialisation",
     "inventaire": "Inventaire",
     "rapports": "Reporting & Alertes",
     "administration": "Administration",
+    "profile": "Profil",
+    "utilisateurs": "Utilisateurs",
+    "settings": "Paramètres",
     "logout": "Se déconnecter",
-    "add_besoins": "Demande d'expression de besoins"
+    "add_besoins": "Demande d'expression de besoins",
+    "edit_besoins": "Modifier expression de besoins "
   },
   "auth": {
     "login": "Se connecter",
@@ -60,7 +67,8 @@
     "upload": "Upload",
     "download": "Télécharger",
     "save": "Enregistrer",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "en_cours": "En cours"
   },
   "approvisionnement": {
     "demandes": "Demandes d'intrants",
@@ -73,5 +81,6 @@
     "enter_quantity": "Entrez la quantité",
     "date_limit": "Entrez la date limite",
     "justification": "Justification"
-  }
+  },
+  "loading": "Chargement..."
 }
