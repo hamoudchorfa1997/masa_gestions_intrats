@@ -69,13 +69,13 @@ function AddBesoin() {
           },
         ],
       },
-      // {
-      //   fields: [
-      //     {
-      //       type: "product", // sera géré par ProductField
-      //     },
-      //   ],
-      // },
+      {
+        fields: [
+          {
+            type: "product",
+          },
+        ],
+      },
     ],
 
     submitButtonText: t("common.save"),

@@ -141,7 +141,7 @@ export function TableToolbar<TData>({
               onChange={(e) => onSearchChange?.(e.target.value)}
               className={`w-full ${
                 locale === "ar" ? "pr-10" : "pl-10"
-              }  py-2 text-sm rounded-md focus:outline-none`}
+              } py-2 text-sm text-gray-900 placeholder-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
             />
           </div>
         )}

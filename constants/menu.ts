@@ -16,7 +16,7 @@ export interface NavItem {
   id: string;
   label: string;
   icon: React.ComponentType;
-  href: string;
+  href?: string;
   children?: ChildItem[];
 }
 
@@ -31,8 +31,22 @@ export const NAVBAR_ITEMS: NavItem[] = [
     id: "approvisionnement",
     label: "navigation.approvisionnement",
     icon: PiHandCoinsLight,
-    href: "/approvisionnement",
     children: [
+      {
+        id: "capagnes",
+        label: "navigation.capagnes",
+        href: "/approvisionnement/capagnes",
+      },
+      {
+        id: "besoins",
+        label: "navigation.besoins",
+        href: "/approvisionnement/besoins",
+      },
+      {
+        id: "consultations",
+        label: "navigation.consultations",
+        href: "/approvisionnement/consultations",
+      },
       {
         id: "beneficiaires",
         label: "navigation.beneficiaires",
@@ -78,23 +92,17 @@ export const NAVBAR_ITEMS: NavItem[] = [
     id: "administration",
     label: "navigation.administration",
     icon: IoSettingsOutline,
-    href: "/administration",
     children: [
       {
         id: "settings",
         label: "navigation.settings",
         href: "/administration/settings",
       },
-      {
-        id: "utilisateurs",
-        label: "navigation.utilisateurs",
-        href: "/administration/utilisateurs",
-      },
-      {
-        id: "roles-permissions",
-        label: "navigation.roles-permissions",
-        href: "/administration/roles-permissions",
-      },
+      // {
+      //   id: "utilisateurs",
+      //   label: "navigation.utilisateurs",
+      //   href: "/administration/utilisateurs",
+      // },
     ],
   },
 ];

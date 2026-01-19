@@ -5,6 +5,9 @@
   "navigation": {
     "dashboard": "Tableau de bord",
     "approvisionnement": "Approvisionnement",
+    "capagnes": "Campagnes",
+    "besoins": "Besoins",
+    "consultations": "Consultations",
     "beneficiaires": "Bénéficiaires",
     "fournisseurs": "Fournisseurs",
     "receptions": "Réceptions",

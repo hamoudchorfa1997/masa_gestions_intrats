@@ -5,10 +5,7 @@ import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import React, { useState } from "react";
 
-import {
-  useProducts,
-  useDeleteProduct,
-} from "@/lib/api/hooks/useProduct";
+import { useProducts, useDeleteProduct } from "@/lib/api/hooks/useProduct";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
@@ -93,7 +90,9 @@ function Settings() {
         addNewRowButtonHref="/administration/settings/add"
         addNewRowButtonText="Ajouter"
         isSearchable={true}
+        searchValue={search}
         onSearchChange={setSearch}
+        useBackendSearch={true}
         pageSizeOptions={[5, 10, 20, 50]}
         pagination={paginationData}
         onPageChange={setPage}
