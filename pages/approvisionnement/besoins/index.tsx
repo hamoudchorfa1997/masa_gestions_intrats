@@ -1,6 +1,6 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
 import { Table } from "@/components/tables";
-import { Eye } from "lucide-react";
+import { Edit2Icon, Eye } from "lucide-react";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useState } from "react";
@@ -89,13 +89,14 @@ function Besoins() {
         <div className="flex gap-2">
           <button
             onClick={() =>
-              router.push(`/approvisionnement/besoins/${row.original._id}`)
+              router.push(`/approvisionnement/besoins/${row.original._id}/edit`)
             }
-            className="text-blue-600 hover:text-blue-800"
-            title={t("viewDetails")}
+            className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 transition-colors"
+            title="Voir"
           >
-            <Eye size={16} />
+            <Edit2Icon className="w-4 h-4" />
           </button>
+
           <button
             onClick={() => handleDelete(row.original._id)}
             className="text-red-600 hover:text-red-800"

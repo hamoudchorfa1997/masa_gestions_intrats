@@ -6,20 +6,22 @@ import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useRouter } from "next/router";
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 function ViewApprovisionnement() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { id } = router.query;
   const { data: approvisionnement, isLoading } = useApprovisionnement(
     id as string
   );
 
   if (isLoading) {
-    return <div className="p-8 text-center">Chargement...</div>;
+    return <div className="p-8 text-center">{t("common.loading")}</div>;
   }
 
   if (!approvisionnement) {
-    return <div className="p-8 text-center">Approvisionnement non trouvé</div>;
+    return <div className="p-8 text-center">{t("common.not_found")}</div>;
   }
 
   return (
@@ -28,14 +30,16 @@ function ViewApprovisionnement() {
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <button
             onClick={() => router.back()}
-            className="p-1 hover:bg-gray-100 rounded-full">
+            className="p-1 hover:bg-gray-100 rounded-full"
+          >
             <ArrowLeft className="w-6 h-6" />
           </button>
-          Détails Approvisionnement
+          {t("actions.view")}
         </h1>
         <button
           onClick={() => router.push(`/approvisionnement/${id}/edit`)}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+        >
           <Edit className="w-4 h-4" />
           Modifier
         </button>
@@ -74,7 +78,8 @@ function ViewApprovisionnement() {
                 : approvisionnement.status === "Annulé"
                 ? "bg-red-100 text-red-800"
                 : "bg-yellow-100 text-yellow-800"
-            }`}>
+            }`}
+          >
             {approvisionnement.status}
           </span>
         </div>
