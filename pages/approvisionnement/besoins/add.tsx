@@ -67,7 +67,7 @@ function AddBesoin() {
           },
           {
             name: "justification",
-            type: "file",
+            type: "media",
             label: t("approvisionnement.justification"),
             isRequired: true,
           },
