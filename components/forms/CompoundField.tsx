@@ -156,7 +156,7 @@ export function CompoundField({ field, control, register, setValue }: any) {
         className="mt-2 flex items-center gap-2 px-4 py-2 bg-[#335D03] text-white rounded hover:bg-[#4a7d05] transition-colors w-fit"
       >
         <Plus size={18} />
-        {t("common.action.add")}
+        {t("actions.add")}
       </button>
 
       {field.separator && <div className="border-b mt-3" />}

@@ -85,7 +85,8 @@
     "actions": "إجراءات",
     "view": "عرض",
     "edit": "تعديل",
-    "delete": "حذف"
+    "delete": "حذف",
+    "add": "إضافة"
   },
   "besoins": {
     "products": "منتجات",

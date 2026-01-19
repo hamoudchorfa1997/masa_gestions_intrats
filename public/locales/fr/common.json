@@ -114,9 +114,9 @@
     "actions": "Actions",
     "view": "Voir",
     "edit": "Modifier",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "add": "Ajouter"
   },
-
   "loading": "Chargement...",
   "settings": "Paramètres"
 }
