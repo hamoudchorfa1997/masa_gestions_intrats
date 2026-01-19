@@ -11,7 +11,7 @@ import z from "zod";
 import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
 
 const schema = z.object({
-  campagneId: z.string().min(1, "La campagne est requise"),
+  campaignId: z.string().min(1, "La campagne est requise"),
   products: z
     .array(
       z.object({
@@ -50,7 +50,7 @@ function AddBesoin() {
       {
         fields: [
           {
-            name: "campagneId",
+            name: "campaignId",
             type: "select",
             label: t("approvisionnement.campaign"),
             options: (campagnes?.data || []).map((c: any) => ({
@@ -66,8 +66,18 @@ function AddBesoin() {
             isRequired: true,
           },
           {
+            name: "status",
+            type: "select",
+            label: t("approvisionnement.status"),
+            isRequired: true,
+            options: ["DRAFT", "SENT", "APPROVED"].map((s) => ({
+              label: t(`approvisionnement.${s.toLowerCase()}`),
+              value: s,
+            })),
+          },
+          {
             name: "justification",
-            type: "media",
+            type: "file",
             label: t("approvisionnement.justification"),
             isRequired: true,
           },
@@ -76,6 +86,7 @@ function AddBesoin() {
       {
         fields: [
           {
+            name: "products",
             type: "product",
           },
         ],
@@ -85,33 +96,75 @@ function AddBesoin() {
     submitButtonText: t("common.save"),
     hasResetButton: false,
 
+    // onSubmit: async (data: any) => {
+    //   try {
+    //     const selectedProducts = (data.products ?? [])
+    //       .filter(
+    //         (p: any) => p && (p.selected === true || Number(p.quantity) > 0)
+    //       )
+    //       .map((p: any) => ({
+    //         productId: p.productId,
+    //         quantity: Number(p.quantity) || 0,
+    //       }));
+
+    //     const payload = {
+    //       campaignId: data.campagneId,
+    //       products: selectedProducts,
+    //       deliveryDeadlineAt: new Date(data.deliveryDeadlineAt),
+    //       justification: data.justification,
+    //       status: data.status ?? "DRAFT",
+    //     };
+
+    //     await createMutation.mutateAsync({
+    //       ...data,
+    //       dateLivraison: new Date(data.dateLivraison),
+    //     });
+    //     router.push("/besoins");
+    //   } catch (error) {
+    //     console.error("Failed to create besoins", error);
+    //     // You could add a toast notification here
+    //   }
+    // },
     onSubmit: async (data: any) => {
       try {
-        const selectedProducts = (data.products ?? [])
+        console.log("Données reçues du formulaire:", data); // DEBUG : vérifiez la console F12
+
+        // // On s'assure que data.products est bien traité comme un tableau
+        // const rawProducts = Array.isArray(data.products)
+        //   ? data.products
+        //   : Object.values(data.products || {});
+        // console.log("Produits bruts extraits:", rawProducts); // DEBUG : vérifiez la console F12
+        const selectedProducts = data.products
           .filter(
-            (p: any) => p && (p.selected === true || Number(p.quantity) > 0)
+            (p: any) => p && p.selected === true && Number(p.quantity) > 0
           )
           .map((p: any) => ({
             productId: p.productId,
-            quantity: Number(p.quantity) || 0,
+            quantity: Number(p.quantity),
           }));
+        console.log("Produits sélectionnés après filtrage:", selectedProducts); // DEBUG : vérifiez la console F12
+        if (selectedProducts.length === 0) {
+          alert(
+            "Veuillez sélectionner au moins un produit avec une quantité supérieure à 0."
+          );
+          return;
+        }
 
         const payload = {
-          campaignId: data.campagneId,
+          campaignId: data.campaignId,
           products: selectedProducts,
           deliveryDeadlineAt: new Date(data.deliveryDeadlineAt),
           justification: data.justification,
           status: data.status ?? "DRAFT",
         };
+        console.log("Payload:", payload);
 
-        await createMutation.mutateAsync({
-          ...data,
-          dateLivraison: new Date(data.dateLivraison),
-        });
-        router.push("/besoins");
+        await createMutation.mutateAsync(payload);
+
+        router.push("/approvisionnement/besoins");
       } catch (error) {
-        console.error("Failed to create besoins", error);
-        // You could add a toast notification here
+        console.error("Erreur détaillée:", error);
+        alert("Erreur: " + (error as Error).message);
       }
     },
   };

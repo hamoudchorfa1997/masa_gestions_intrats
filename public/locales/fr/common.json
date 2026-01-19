@@ -67,6 +67,7 @@
   "items": "éléments",
   "common": {
     "choose_file": "Choisir fichier",
+    "no_file": "Aucun fichier",
     "upload": "Upload",
     "download": "Télécharger",
     "save": "Enregistrer",
@@ -86,7 +87,11 @@
     "enter_quantity": "Entrez la quantité",
     "date_limit": "Entrez la date limite",
     "justification": "Justification",
-    "unit": "Unité"
+    "unit": "Unité",
+    "status": "Statut",
+    "draft": "Brouillon",
+    "sent": "Envoyé",
+    "approved": "Approuvé"
   },
   "campaign": {
     "name": "Nom",
