@@ -5,107 +5,103 @@ import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useState } from "react";
 
-import {
-  useConsultations,
-  useDeleteConsultation,
-} from "@/lib/api/hooks/useConsultations";
-import { useBesoins } from "@/lib/api/hooks/useBesoin";
+import { useBesoins, useDeleteBesoin } from "@/lib/api/hooks/useBesoin";
 import { format } from "date-fns";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
+import { useDebounce } from "use-debounce";
+import React from "react";
+
+import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
+import { useProducts } from "@/lib/api/hooks/useProduct";
+import { useTranslation } from "react-i18next";
 
 function Besoins() {
   const router = useRouter();
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
-
-  const { data, isLoading } = useConsultations({
-    page,
-    limit: pageSize,
-  });
+  const { t } = useTranslation();
+  const [search, setSearch] = useState("");
+  const [debouncedSearch] = useDebounce(search, 500);
+  // Reset page when search changes
+  React.useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch]);
 
   // Fetch launched campaigns (besoins with CAAM_SENT status)
-  const { data: launchedCampaigns } = useBesoins({
-    status: "CAAM_SENT",
-    limit: 1,
+  const { data: besoins, isLoading } = useBesoins({
+    page,
+    limit: pageSize,
+    search: debouncedSearch,
   });
-
-  const deleteMutation = useDeleteConsultation();
-
+  const { data: campaigns, isLoading: isLoadingCampaigns } = useCampagnes();
+  const { data: products, isLoading: isLoadingProducts } = useProducts();
+  const deleteMutation = useDeleteBesoin();
+  console.log("Besoins data:", besoins);
+  console.log("Campaign:", campaigns);
   const handleDelete = async (id: string) => {
-    if (confirm("Êtes-vous sûr de vouloir supprimer cette consultation ?")) {
+    if (confirm("Êtes-vous sûr de vouloir supprimer ce besoin ?")) {
       await deleteMutation.mutateAsync(id);
     }
   };
 
   const columns = [
     {
-      header: "Campagne Agricole",
-      accessorKey: "besoinsId",
+      header: t("campaign.campagnes"),
+      accessorKey: "campaign.name",
+      cell: ({ row }: any) => row.original.campaign?.name ?? "-",
+    },
+    {
+      header: t("besoins.products"),
+      accessorKey: "products",
       cell: ({ row }: any) => {
-        const besoin = row.original.besoinsId;
-        if (besoin && typeof besoin === "object") {
-          const campaign = besoin.campaignId;
-          if (campaign && typeof campaign === "object") {
-            return campaign.name || "-";
-          }
-        }
-        return "-";
+        const products = row.original.products;
+        if (!products?.length) return "-";
+
+        return (
+          <ul className="list-disc ml-4">
+            {products.map((p: any, i: number) => (
+              <li key={i}>
+                {p.product?.name} : {p.quantity}
+              </li>
+            ))}
+          </ul>
+        );
       },
     },
     {
-      header: "Date de Lancement",
-      accessorKey: "launchDateAt",
+      header: t("besoins.deliveryDeadline"),
+      accessorKey: "deliveryDeadlineAt",
       cell: ({ row }: any) =>
-        row.original.launchDateAt
-          ? format(new Date(row.original.launchDateAt), "dd/MM/yyyy")
+        row.original.deliveryDeadlineAt
+          ? format(new Date(row.original.deliveryDeadlineAt), "dd/MM/yyyy")
           : "-",
     },
     {
-      header: "Date d'Ouverture",
-      accessorKey: "submissionOpeningDateAt",
-      cell: ({ row }: any) =>
-        row.original.submissionOpeningDateAt
-          ? format(new Date(row.original.submissionOpeningDateAt), "dd/MM/yyyy")
-          : "-",
-    },
-    {
-      header: "Statut",
+      header: t("besoins.status"),
       accessorKey: "status",
-      cell: ({ row }: any) => (
-        <span
-          className={`px-2 py-1 rounded-full text-xs font-medium ${
-            row.original.status === "CLOSED"
-              ? "bg-green-100 text-green-800"
-              : row.original.status === "CANCELLED"
-              ? "bg-red-100 text-red-800"
-              : "bg-yellow-100 text-yellow-800"
-          }`}>
-          {row.original.status}
-        </span>
-      ),
     },
     {
-      header: "Actions",
-      accessorKey: "actions",
+      header: t("actions.actions"),
+      accessorKey: "_id",
       cell: ({ row }: any) => (
-        <div className="flex items-center">
+        <div className="flex gap-2">
           <button
             onClick={() =>
-              router.push(
-                `/approvisionnement/consultations/${row.original._id}`
-              )
+              router.push(`/approvisionnement/besoins/${row.original._id}`)
             }
-            className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 mr-2 transition-colors"
-            title="Voir">
-            <Eye className="w-4 h-4" />
+            className="text-blue-600 hover:text-blue-800"
+            title={t("viewDetails")}
+          >
+            <Eye size={16} />
           </button>
           <button
             onClick={() => handleDelete(row.original._id)}
-            className="bg-red-50 hover:bg-red-100 p-2 rounded-full text-red-500 transition-colors"
-            title="Supprimer">
-            <Trash2 className="w-4 h-4" />
+            className="text-red-600 hover:text-red-800"
+            title={t("delete")}
+          >
+            <Trash2 size={16} />
           </button>
         </div>
       ),
@@ -114,85 +110,31 @@ function Besoins() {
 
   const paginationData = useMemo(
     () => ({
-      page: data?.pagination.page || 1,
-      pageSize: data?.pagination.limit || 10,
-      total: data?.pagination.total || 0,
-      totalPages: data?.pagination.totalPages || 0,
+      page: besoins?.pagination.page || 1,
+      pageSize: besoins?.pagination.limit || 10,
+      total: besoins?.pagination.total || 0,
+      totalPages: besoins?.pagination.totalPages || 0,
     }),
-    [data]
+    [besoins]
   );
 
   return (
     <div>
-      {/* Campaign Banner - Nouvelle demande */}
-      {launchedCampaigns?.data && launchedCampaigns.data.length > 0 && (
-        <div className="mb-6">
-          {/* Title - outside the card, matching layout color */}
-          <h2 className="text-primary font-semibold text-lg mb-3">
-            Nouvelle demande
-          </h2>
-
-          <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden relative">
-            {/* NEW Badge - Slanted ribbon */}
-            <div className="absolute -left-8 top-4 z-10">
-              <div className="bg-[#de5b5b] text-white text-xs font-bold px-10 py-1 -rotate-45 shadow-md">
-                NEW
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="pl-16 pr-6 py-4">
-              <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <p className="text-gray-600 text-sm">
-                    <span className="text-gray-500">Campagne Agricole</span>
-                    <span className="mx-2">:</span>
-                    <span className="font-medium text-gray-800">
-                      {launchedCampaigns.data[0].campaignId &&
-                      typeof launchedCampaigns.data[0].campaignId === "object"
-                        ? // @ts-ignore
-                          launchedCampaigns.data[0].campaignId.name
-                        : "Campagne"}
-                    </span>
-                  </p>
-                  <p className="text-gray-600 text-sm">
-                    <span className="text-gray-500">Date de livraison</span>
-                    <span className="mx-2">:</span>
-                    <span className="font-medium text-gray-800">
-                      {format(
-                        new Date(launchedCampaigns.data[0].deliveryDeadlineAt),
-                        "dd-MM-yyyy"
-                      )}
-                    </span>
-                  </p>
-                </div>
-
-                <button
-                  onClick={() =>
-                    router.push(
-                      `/approvisionnement/besoins/${
-                        (launchedCampaigns.data[0] as any)._id
-                      }`
-                    )
-                  }
-                  className="bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-6 py-2 rounded text-sm font-medium transition-colors">
-                  Consulter
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       <Table
         columns={columns}
-        data={data?.data || []}
+        data={besoins?.data || []}
         loading={isLoading}
+        isSearchable={true}
+        onSearchChange={setSearch}
+        searchValue={search}
+        useBackendSearch={true}
+        addNewRowButton={true}
+        addNewRowButtonHref="/approvisionnement/besoins/add"
+        addNewRowButtonText={t("common.add")}
         pageSizeOptions={[5, 10, 20, 50]}
         pagination={paginationData}
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
-        isSearchable={false}
       />
     </div>
   );

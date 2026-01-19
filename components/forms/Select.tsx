@@ -17,7 +17,7 @@ interface SelectOption {
 }
 
 interface SelectProps<T extends FieldValues> {
-  label: string;
+  label?: string;
   name: Path<T>;
   register: UseFormRegister<T>;
   options: SelectOption[];

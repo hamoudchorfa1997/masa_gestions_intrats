@@ -20,7 +20,9 @@
     "utilisateurs": "المستخدمون",
     "settings": "الإعدادات",
     "logout": "تسجيل الخروج",
-    "add_besoins": "المتطلبات"
+    "add_besoins": "المتطلبات",
+    "campaigns": "الحملات",
+    "add_campaign": " حملة جديدة"
   },
   "auth": {
     "login": "تسجيل الدخول",
@@ -62,10 +64,37 @@
     "cancel": "إلغاء",
     "save": "حفظ"
   },
+  "campaign": {
+    "name": "الاسم",
+    "start_date": "تاريخ البدء",
+    "end_date": "تاريخ الانتهاء",
+    "status": "الحالة",
+    "settings": "الإعدادات",
+    "open": "مفتوحة",
+    "closed": "مغلقة",
+    "campagnes": "الحملات"
+  },
   "common": {
     "save": "حفظ",
     "cancel": "إلغاء",
     "edit": "تعديل",
-    "delete": "حذف"
+    "delete": "حذف",
+    "add": "إضافة"
+  },
+  "actions": {
+    "actions": "إجراءات",
+    "view": "عرض",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "add": "إضافة"
+  },
+  "besoins": {
+    "products": "منتجات",
+    "deliveryDeadline": "الموعد النهائي للتسليم",
+    "status": "الحالة",
+    "DRAFT": "مسودة",
+    "SENT": "مرسل",
+    "APPROVED": "معتمد",
+    "CAAM_SENT": "مرسل إلى CAAM"
   }
 }

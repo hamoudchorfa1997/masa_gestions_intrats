@@ -36,19 +36,6 @@ export default function InputGroup({
   return (
     <Card className="w-full max-w-3xl mx-auto shadow-sm">
       <CardContent className="p-4 md:p-6 space-y-4">
-        {/* {firstProductField?.headerTitle && (
-          <div
-            className={`grid grid-cols-2 bg-[#f2f7f2] px-6 py-3 border-b rounded-md`}
-          >
-            <span className="font-bold text-[#013E01]">
-              {firstProductField.headerTitle.left}
-            </span>
-            <span className="font-bold text-[#013E01] text-center">
-              {firstProductField.headerTitle.right}
-            </span>
-          </div>
-        )} */}
-
         <div className="space-y-2">
           {fields.map((f, id) => (
             <FormField
