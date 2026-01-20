@@ -2,13 +2,12 @@ import { withAppLayout } from "@/components/layout/withAppLayout";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useTranslation } from "next-i18next";
-import React, { useState } from "react";
 import { ArrowRight, FileSpreadsheet } from "lucide-react";
 import { FormBuilder, FormConfig } from "@/components/forms";
 
 function AddBeneficiaires() {
   const { t } = useTranslation("common");
- 
+
   const formConfig: FormConfig = {
     numberCols: 2,
     groups: [
@@ -31,7 +30,6 @@ function AddBeneficiaires() {
             isRequired: true,
             minLength: 10,
             maxLength: 10,
-
           },
           {
             name: "telephone",
@@ -48,28 +46,8 @@ function AddBeneficiaires() {
       {
         fields: [
           {
-            name: "ureaSelected",
+            name: "allowedProducts",
             type: "product",
-            headerTitle: {
-              left: t("approvisionnement.product"),
-              right: t("approvisionnement.quantity"),
-            },
-            label: "Urée",
-            product: {
-              label: "Urée",
-              unit: "Kg",
-              quantityName: "ureaQuantity",
-            },
-          },
-          {
-            name: "dapSelected",
-            type: "product",
-            label: "DAP",
-            product: {
-              label: "DAP",
-              unit: "Kg",
-              quantityName: "dapQuantity",
-            },
           },
         ],
       },
@@ -81,8 +59,6 @@ function AddBeneficiaires() {
     hasResetButton: true,
     resetButtonText: "Annuler",
   };
-
-
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -120,9 +96,7 @@ function AddBeneficiaires() {
             </div>
           </div>
 
-          <FormBuilder
-            {...formConfig}
-          />
+          <FormBuilder {...formConfig} />
         </div>
       </div>
     </div>
