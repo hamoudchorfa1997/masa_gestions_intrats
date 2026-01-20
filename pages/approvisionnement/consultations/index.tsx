@@ -1,6 +1,6 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
 import { Table } from "@/components/tables";
-import { Eye } from "lucide-react";
+import { Eye, Plus } from "lucide-react";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useState } from "react";
@@ -122,18 +122,31 @@ function Consultations() {
       header: "Actions",
       accessorKey: "actions",
       cell: ({ row }: any) => (
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
           <button
             onClick={() =>
               router.push(
                 `/approvisionnement/consultations/${row.original._id}`,
               )
             }
-            className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 mr-2 transition-colors"
+            className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 transition-colors"
             title="Voir"
           >
             <Eye className="w-4 h-4" />
           </button>
+          {row.original.status === "OPEN" && (
+            <button
+              onClick={() =>
+                router.push(
+                  `/approvisionnement/consultations/${row.original._id}/add-offer`,
+                )
+              }
+              className="bg-green-50 hover:bg-green-100 p-2 rounded-full text-green-600 transition-colors"
+              title="Ajouter une offre"
+            >
+              <Plus className="w-4 h-4" />
+            </button>
+          )}
           <button
             onClick={() => handleDeleteClick(row.original._id)}
             className="bg-red-50 hover:bg-red-100 p-2 rounded-full text-red-500 transition-colors"
@@ -219,16 +232,19 @@ function Consultations() {
         </div>
       )}
 
-      <Table
-        columns={columns}
-        data={data?.data || []}
-        loading={isLoading}
-        pageSizeOptions={[5, 10, 20, 50]}
-        pagination={paginationData}
-        onPageChange={setPage}
-        onPageSizeChange={setPageSize}
-        isSearchable={false}
-      />
+      <div className="[&_*]:overflow-visible [&_.overflow-x-auto]:overflow-visible">
+        <Table
+          columns={columns}
+          data={data?.data || []}
+          loading={isLoading}
+          pageSizeOptions={[5, 10, 20, 50]}
+          pagination={paginationData}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          isSearchable={false}
+          containerClassName="min-h-0 rounded-lg shadow-sm border border-gray-100 overflow-hidden"
+        />
+      </div>
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

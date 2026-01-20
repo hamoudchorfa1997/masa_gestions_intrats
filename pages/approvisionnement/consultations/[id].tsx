@@ -264,6 +264,141 @@ function ConsultationDetails() {
               </div>
             </div>
           )}
+
+          {/* Offers List */}
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-gray-900">
+                Offres Reçues
+              </h2>
+              {consultation.status === "OPEN" && (
+                <Button
+                  onClick={() =>
+                    router.push(
+                      `/approvisionnement/consultations/${consultation._id}/add-offer`
+                    )
+                  }
+                  className="bg-[#2E7D32] hover:bg-[#1B5E20]"
+                >
+                  + Ajouter une offre
+                </Button>
+              )}
+            </div>
+            {consultation.offers &&
+            Array.isArray(consultation.offers) &&
+            consultation.offers.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse">
+                  <thead>
+                    <tr className="bg-gradient-to-r from-blue-600 to-blue-500 text-white">
+                      <th className="text-left px-4 py-3 text-sm font-medium">
+                        Fournisseur
+                      </th>
+                      <th className="text-left px-4 py-3 text-sm font-medium">
+                        Score Technique
+                      </th>
+                      <th className="text-left px-4 py-3 text-sm font-medium">
+                        Score Financier
+                      </th>
+                      <th className="text-left px-4 py-3 text-sm font-medium">
+                        Score Total
+                      </th>
+                      <th className="text-left px-4 py-3 text-sm font-medium">
+                        Documents
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {consultation.offers.map((offer: any, index: number) => {
+                      const totalScore = Math.round(
+                        (offer.techScore + offer.finScore) / 2
+                      );
+                      return (
+                        <tr
+                          key={index}
+                          className={
+                            index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                          }
+                        >
+                          <td className="px-4 py-3 text-sm font-medium text-gray-900 border-b border-gray-200">
+                            {offer.fournisseurName || "N/A"}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
+                            <div className="flex items-center gap-2">
+                              <span>{offer.techScore}%</span>
+                              <div className="w-20 bg-gray-200 rounded-full h-2">
+                                <div
+                                  className="bg-blue-500 h-2 rounded-full"
+                                  style={{
+                                    width: `${offer.techScore}%`,
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
+                            <div className="flex items-center gap-2">
+                              <span>{offer.finScore}%</span>
+                              <div className="w-20 bg-gray-200 rounded-full h-2">
+                                <div
+                                  className="bg-green-500 h-2 rounded-full"
+                                  style={{
+                                    width: `${offer.finScore}%`,
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-sm border-b border-gray-200">
+                            <span
+                              className={`font-semibold ${
+                                totalScore >= 80
+                                  ? "text-green-600"
+                                  : totalScore >= 60
+                                  ? "text-yellow-600"
+                                  : "text-red-600"
+                              }`}
+                            >
+                              {totalScore}%
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-sm border-b border-gray-200">
+                            {offer.hasDocs ? (
+                              <span className="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-medium">
+                                ✓ Fournis
+                              </span>
+                            ) : (
+                              <span className="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-medium">
+                                ✗ Manquants
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="text-center py-8 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+                <p className="text-gray-500 mb-4">
+                  Aucune offre n'a encore été soumise pour cette consultation
+                </p>
+                {consultation.status === "OPEN" && (
+                  <Button
+                    onClick={() =>
+                      router.push(
+                        `/approvisionnement/consultations/${consultation._id}/add-offer`
+                      )
+                    }
+                    className="bg-[#2E7D32] hover:bg-[#1B5E20]"
+                  >
+                    + Ajouter la première offre
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
