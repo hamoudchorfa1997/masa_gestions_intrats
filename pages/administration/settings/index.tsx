@@ -56,7 +56,7 @@ function Settings() {
       accessorKey: "actions",
       cell: ({ row }: any) => (
         <div className="flex items-center">
-            edit
+            
           <button
             onClick={() =>
               router.push(`/administration/settings/${row.original._id}`)
