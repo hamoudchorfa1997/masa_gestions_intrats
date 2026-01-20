@@ -113,14 +113,21 @@
     "DRAFT": "Brouillon",
     "SENT": "Envoyé",
     "APPROVED": "Approuvé",
-    "CAAM_SENT": "Envoyé à la CAAM"
+    "CAAM_SENT": "Envoyé à la CAAM",
+    "confirm_delete": "Êtes-vous sûr de vouloir supprimer ce besoin ?"
   },
   "actions": {
     "actions": "Actions",
     "view": "Voir",
     "edit": "Modifier",
     "delete": "Supprimer",
-    "add": "Ajouter"
+    "add": "Ajouter",
+    "loading_creation": "Création en cours...",
+    "loading_update": "Mise à jour en cours...",
+    "record_created": "Création réussie",
+    "creation_error": "Erreur lors de la création",
+    "update_error": "Erreur lors de la mise à jour",
+    "delete_error": "Erreur lors de la suppression"
   },
   "loading": "Chargement...",
   "settings": "Paramètres"

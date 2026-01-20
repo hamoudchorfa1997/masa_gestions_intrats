@@ -12,6 +12,7 @@ import {
 } from "@/lib/api/hooks/useBesoins";
 import { useProducts } from "@/lib/api/hooks/useProduct";
 import { useEditDefaultValues } from "@/hooks/useEditDefaultvalues";
+import toast from "react-hot-toast";
 
 function EditBesoin() {
   const { t } = useTranslation();
@@ -86,6 +87,7 @@ function EditBesoin() {
           {
             name: "justification",
             type: "file",
+            accept: "image/*,application/pdf,video/*",
             label: t("approvisionnement.justification"),
             isRequired: true,
           },
@@ -125,10 +127,17 @@ function EditBesoin() {
           status: data.status,
         };
 
-        await updateMutation.mutateAsync({
-          id: id as string,
-          data: payload,
-        });
+        toast.promise(
+          updateMutation.mutateAsync({
+            id: id as string,
+            data: payload,
+          }),
+          {
+            loading: t("actions.loading_update"),
+            success: t("actions.record_created"),
+            error: t("actions.update_error"),
+          }
+        );
 
         router.push("/approvisionnement/besoins");
       } catch (err) {

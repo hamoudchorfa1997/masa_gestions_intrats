@@ -88,7 +88,13 @@
     "view": "عرض",
     "edit": "تعديل",
     "delete": "حذف",
-    "add": "إضافة"
+    "add": "إضافة",
+    "loading_creation": "جاري الإنشاء ",
+    "loading_update": "جاري التحديث ",
+    "record_created": "تم الإنشاء  بنجاح",
+    "creation_error": "خطأ أثناء الإنشاء ",
+    "update_error": "خطأ أثناء التحديث ",
+    "delete_error": "خطأ أثناء الحذف "
   },
   "besoins": {
     "products": "منتجات",
@@ -100,7 +106,8 @@
     "CAAM_SENT": "مرسل إلى CAAM",
     "draft": "مسودة",
     "sent": "مرسل",
-    "approved": "معتمد"
+    "approved": "معتمد",
+    "caam_sent": "مرسل إلى CAAM"
   },
   "approvisionnement": {
     "status": "الحالة"

@@ -1,28 +1,45 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
-import { useApprovisionnement } from "@/lib/api/hooks/useApprovisionnements";
+import { useBesoin } from "@/lib/api/hooks/useBesoins";
 import { format } from "date-fns";
 import { ArrowLeft, Edit } from "lucide-react";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useRouter } from "next/router";
-import React from "react";
 import { useTranslation } from "react-i18next";
+import { FilePreview } from "@/components/common/FilePreview";
 
-function ViewApprovisionnement() {
+function ViewBesoin() {
   const router = useRouter();
   const { t } = useTranslation();
   const { id } = router.query;
-  const { data: approvisionnement, isLoading } = useApprovisionnement(
-    id as string
-  );
-
+  const { data: besoin, isLoading } = useBesoin(id as string);
+  console.log("Besoin data:", besoin);
   if (isLoading) {
     return <div className="p-8 text-center">{t("common.loading")}</div>;
   }
 
-  if (!approvisionnement) {
+  if (!besoin) {
     return <div className="p-8 text-center">{t("common.not_found")}</div>;
   }
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "APPROVED":
+      case "CAAM_APPROVED":
+        return "bg-green-100 text-green-800";
+      case "SENT":
+      case "CAAM_SENT":
+        return "bg-blue-100 text-blue-800";
+      case "DRAFT":
+        return "bg-yellow-100 text-yellow-800";
+      default:
+        return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    return t(`approvisionnement.${status.toLowerCase()}`) || status;
+  };
 
   return (
     <div className="bg-white p-6 rounded-lg shadow-sm">
@@ -34,54 +51,129 @@ function ViewApprovisionnement() {
           >
             <ArrowLeft className="w-6 h-6" />
           </button>
-          {t("actions.view")}
+          {t("navigation.view_besoins")}
         </h1>
         <button
-          onClick={() => router.push(`/approvisionnement/${id}/edit`)}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+          onClick={() => router.push(`/approvisionnement/besoins/${id}/edit`)}
+          className="flex items-center gap-2 px-4 py-2 bg-[#335D03] text-white rounded-md hover:bg-[#4a7d05]"
         >
           <Edit className="w-4 h-4" />
-          Modifier
+          {t("actions.edit")}
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-gray-50 p-4 rounded-lg">
-          <h3 className="text-sm font-medium text-gray-500 mb-1">Numéro</h3>
-          <p className="text-lg font-medium">{approvisionnement.numero}</p>
-        </div>
-
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <div className="bg-gray-50 p-4 rounded-lg">
           <h3 className="text-sm font-medium text-gray-500 mb-1">
-            Campagne Agricole
+            {t("approvisionnement.campaign")}
           </h3>
           <p className="text-lg font-medium">
-            {approvisionnement.campagneAgricole}
+            {typeof besoin.campaignId === "object" && besoin.campaignId?.name
+              ? besoin.campaignId.name
+              : "N/A"}
           </p>
         </div>
 
         <div className="bg-gray-50 p-4 rounded-lg">
           <h3 className="text-sm font-medium text-gray-500 mb-1">
-            Date de Livraison
+            {t("approvisionnement.date_limit")}
           </h3>
           <p className="text-lg font-medium">
-            {format(new Date(approvisionnement.dateLivraison), "dd/MM/yyyy")}
+            {besoin.deliveryDeadlineAt
+              ? format(new Date(besoin.deliveryDeadlineAt), "dd/MM/yyyy")
+              : "-"}
           </p>
         </div>
 
         <div className="bg-gray-50 p-4 rounded-lg">
-          <h3 className="text-sm font-medium text-gray-500 mb-1">Statut</h3>
+          <h3 className="text-sm font-medium text-gray-500 mb-1">
+            {t("approvisionnement.status")}
+          </h3>
           <span
-            className={`px-3 py-1 rounded-full text-sm font-medium ${
-              approvisionnement.status === "Livré"
-                ? "bg-green-100 text-green-800"
-                : approvisionnement.status === "Annulé"
-                ? "bg-red-100 text-red-800"
-                : "bg-yellow-100 text-yellow-800"
-            }`}
+            className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(
+              besoin.status
+            )}`}
           >
-            {approvisionnement.status}
+            {getStatusLabel(besoin.status)}
           </span>
+        </div>
+
+        <div className="bg-gray-50 p-4 rounded-lg">
+          <h3 className="text-sm font-medium text-gray-500 mb-1">
+            {t("common.created_at")}
+          </h3>
+          <p className="text-lg font-medium">
+            {besoin.createdAt
+              ? format(new Date(besoin.createdAt), "dd/MM/yyyy HH:mm")
+              : "-"}
+          </p>
+        </div>
+
+        <div className="bg-gray-50 p-4 rounded-lg md:col-span-2">
+          <h3 className="text-sm font-medium text-gray-500 mb-2">
+            {t("approvisionnement.justification")}
+          </h3>
+          <FilePreview
+            fileUrl={besoin.justification}
+            fileName={`Justification_${besoin._id}`}
+            showDownload={true}
+          />
+        </div>
+      </div>
+
+      {/* Products Section */}
+      <div className="mt-6">
+        <h2 className="text-xl font-bold mb-4">
+          {t("approvisionnement.products")}
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-[#f2f7f2]">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-bold text-[#013E01] uppercase tracking-wider">
+                  {t("approvisionnement.product")}
+                </th>
+                <th className="px-6 py-3 text-center text-xs font-bold text-[#013E01] uppercase tracking-wider">
+                  {t("approvisionnement.quantity")}
+                </th>
+                <th className="px-6 py-3 text-center text-xs font-bold text-[#013E01] uppercase tracking-wider">
+                  {t("approvisionnement.unit")}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {besoin.products && besoin.products.length > 0 ? (
+                besoin.products.map((product: any, index: number) => (
+                  <tr key={index}>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      {typeof product.productId === "object" &&
+                      product.productId?.name
+                        ? product.productId.name
+                        : "N/A"}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-center">
+                      {product.quantity}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-center">
+                      {typeof product.productId === "object" &&
+                      product.productId?.unit
+                        ? product.productId.unit
+                        : "-"}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    colSpan={3}
+                    className="px-6 py-4 text-center text-gray-500"
+                  >
+                    {t("common.no_data")}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -89,8 +181,8 @@ function ViewApprovisionnement() {
 }
 
 export default withAppLayout({
-  headerTitle: (t) => t("navigation.approvisionnement"),
-})(ViewApprovisionnement);
+  headerTitle: (t) => t("navigation.besoins"),
+})(ViewBesoin);
 
 export async function getServerSideProps({ locale }: GetStaticPropsContext) {
   return {

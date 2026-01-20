@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { User } from "@/types/users";
 import { useRouter } from "next/router";
-import { Toaster } from "@/components/ui/toaster";
+import { Toaster } from "react-hot-toast";
+// import { Toaster } from "@/components/ui/toaster";
+
 import OfflineIndicator from "@/components/layout/OfflineIndicator";
 import { useTranslation } from "next-i18next";
 import Image from "next/image";
@@ -55,11 +57,13 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     <div
       className="h-screen bg-gray-100 overflow-hidden"
       dir={dir}
-      suppressHydrationWarning>
-      <Toaster />
+      suppressHydrationWarning
+    >
+      <Toaster position="top-center" reverseOrder={false} />
       <OfflineIndicator />
       <div
-        className={`absolute top-0 left-0 right-0 overflow-hidden h-64 w-full`}>
+        className={`absolute top-0 left-0 right-0 overflow-hidden h-64 w-full`}
+      >
         <div className="relative w-full h-full">
           <Image
             src="/images/background-default.png"
@@ -86,7 +90,8 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         <div className="flex-grow flex flex-col z-10 w-full h-full overflow-hidden">
           <Header />
           <main
-            className={`relative z-20  bg-white/70 flex-grow px-6 py-8 md:py-12 lg:py-16 rounded-xl shadow-lg overflow-hidden`}>
+            className={`relative z-20  bg-white/70 flex-grow px-6 py-8 md:py-12 lg:py-16 rounded-xl shadow-lg overflow-hidden`}
+          >
             <div className={`relative z-20 w-full top-0 sm:-top-4`}>
               <h2 className="text-primary text-xl sm:text-4xl font-semibold">
                 {title}

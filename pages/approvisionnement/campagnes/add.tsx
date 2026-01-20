@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
 import { useProducts } from "@/lib/api/hooks/useProduct";
+import toast from "react-hot-toast";
 
 const schema = z.object({
   name: z.string().min(1, "Le nom de la campagne est requis"),
@@ -139,13 +140,20 @@ function AddCampaign() {
             dosePerHa: Number(s.dosePerHa) || 0,
           }));
 
-        await createMutation.mutateAsync({
-          name: data.name,
-          startDateAt: new Date(data.startDateAt),
-          endDateAt: new Date(data.endDateAt),
-          status: data.status,
-          settings,
-        });
+        toast.promise(
+          createMutation.mutateAsync({
+            name: data.name,
+            startDateAt: new Date(data.startDateAt),
+            endDateAt: new Date(data.endDateAt),
+            status: data.status,
+            settings,
+          }),
+          {
+            loading: t("actions.loading_creation"),
+            success: t("actions.record_created"),
+            error: t("actions.creation_error"),
+          }
+        );
 
         router.push("/approvisionnement/campagnes");
       } catch (error) {
