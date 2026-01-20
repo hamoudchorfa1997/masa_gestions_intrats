@@ -75,6 +75,8 @@
     "campagnes": "الحملات"
   },
   "common": {
+    "choose_file": "اختر ملف",
+    "no_file": "لا يوجد ملف",
     "save": "حفظ",
     "cancel": "إلغاء",
     "edit": "تعديل",
@@ -95,6 +97,12 @@
     "DRAFT": "مسودة",
     "SENT": "مرسل",
     "APPROVED": "معتمد",
-    "CAAM_SENT": "مرسل إلى CAAM"
+    "CAAM_SENT": "مرسل إلى CAAM",
+    "draft": "مسودة",
+    "sent": "مرسل",
+    "approved": "معتمد"
+  },
+  "approvisionnement": {
+    "status": "الحالة"
   }
 }

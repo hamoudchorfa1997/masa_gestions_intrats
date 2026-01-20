@@ -1,248 +1,133 @@
-// import { useFormContext } from "react-hook-form";
-// import { useTranslation } from "react-i18next";
-
-// export function FileUpload({ name }: { name: string }) {
-//   const { register, watch } = useFormContext();
-//   const { t } = useTranslation();
-//   // Surveiller le fichier sélectionné pour mettre à jour le texte dynamiquement
-//   const fileList = watch(name);
-//   const fileName = fileList?.[0]?.name || "No file chosen";
-
-//   return (
-//     <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white h-11">
-//       {/* Bouton de sélection (Input masqué lié au label) */}
-//       <label
-//         htmlFor={name}
-//         className="bg-gray-50 px-4 h-full flex items-center text-gray-600 text-sm font-medium border-r border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors"
-//       >
-//         {t("common.choose_file")}
-//       </label>
-
-//       <input
-//         id={name}
-//         type="file"
-//         {...register(name)}
-//         className="hidden" // On cache l'input réel
-//       />
-
-//       {/* Affichage du nom du fichier */}
-//       <div className="flex-grow px-4 text-gray-400 text-sm truncate bg-white">
-//         {fileName}
-//       </div>
-
-//       {/* Bouton Upload (Action décorative ou fonctionnelle) */}
-//       <button
-//         type="button"
-//         className="bg-gray-50 px-4 h-full flex items-center text-gray-600 text-sm font-medium border-l border-gray-200 hover:bg-gray-100 transition-colors"
-//       >
-//         {t("common.upload")}
-//       </button>
-//     </div>
-//   );
-// }
+import { Controller, useFormContext } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import { useRef, useState } from "react";
 
 type FileUploadProps = {
-  /** obligatoire */
   name: string;
-
-  /** UI / meta */
   label?: string;
-  className?: string;
-
-  /** HTML input */
   accept?: string;
-  multiple?: boolean;
   required?: boolean;
   disabled?: boolean;
-
-  /** RHF / validation (acceptées mais non utilisées ici) */
+  className?: string;
   control?: any;
-  error?: any;
-
-  /** règles métier (future-proof) */
+  multiple?: boolean;
   maxFiles?: number;
   maxSizeMB?: number;
+  // upload config
   resourceType?: string;
   subFolder?: string;
+  error?: any;
 };
-
-import { useFormContext, Controller } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 
 export function FileUpload({
   name,
   label,
   accept,
-  multiple = false,
   required,
-  disabled = false,
+  disabled,
   className = "",
-
-  // props acceptées mais non utilisées pour l'instant
-  control,
-  error,
+  resourceType = "default",
+  subFolder,
+  control = useFormContext().control,
+  multiple,
   maxFiles,
   maxSizeMB,
-  resourceType,
-  subFolder,
+  error,
 }: FileUploadProps) {
   const { t } = useTranslation();
-  
-  // Try to use FormContext first, fallback to control prop
-  let formContext;
-  try {
-    formContext = useFormContext();
-  } catch {
-    formContext = null;
-  }
+  // const { control } = useFormContext();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
 
-  const { register, watch } = formContext || {};
+  const uploadToS3 = async (file: File): Promise<string> => {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("resourceType", resourceType);
+    if (subFolder) formData.append("subFolder", subFolder);
 
-  // If we have control prop, use Controller, otherwise use register
-  if (control) {
-    return (
-      <Controller
-        name={name}
-        control={control}
-        render={({ field: { onChange, value } }) => {
-          const fileName =
-            value && value.length > 0
-              ? multiple
-                ? `${value.length} ${t("common.files_selected")}`
-                : value[0]?.name || value.name
-              : t("common.no_file");
+    const res = await fetch("/api/upload/presigned-url", {
+      method: "POST",
+      body: formData,
+    });
 
-          return (
-            <div className={`flex flex-col gap-1 ${className}`}>
-              {/* Label */}
-              {label && (
-                <label className="text-sm font-medium text-gray-700">
-                  {t(label)}
-                  {required && <span className="text-red-500 ml-1">*</span>}
-                </label>
-              )}
+    if (!res.ok) {
+      throw new Error("Upload failed");
+    }
 
-              <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white h-11">
-                {/* Choose file */}
-                <label
-                  htmlFor={name}
-                  className={`bg-gray-50 px-4 h-full flex items-center text-gray-600 text-sm font-medium border-r border-gray-200 cursor-pointer
-                  ${disabled ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-100"}`}
-                >
-                  {t("common.choose_file")}
-                </label>
-
-                <input
-                  id={name}
-                  type="file"
-                  accept={accept}
-                  multiple={multiple}
-                  disabled={disabled}
-                  onChange={(e) => onChange(e.target.files)}
-                  className="hidden"
-                />
-
-                {/* File name */}
-                <div className="flex-grow px-4 text-gray-400 text-sm truncate">
-                  {fileName}
-                </div>
-
-                {/* Upload button (decorative) */}
-                <button
-                  type="button"
-                  disabled={disabled}
-                  className={`bg-gray-50 px-4 h-full flex items-center text-gray-600 text-sm font-medium border-l border-gray-200
-                  ${disabled ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-100"}`}
-                >
-                  {t("common.upload")}
-                </button>
-              </div>
-
-              {/* Error message */}
-              {error && (
-                <p className="text-sm text-red-600">{t(error.message || error)}</p>
-              )}
-            </div>
-          );
-        }}
-      />
-    );
-  }
-
-  // Fallback to register if available
-  if (!register || !watch) {
-    return (
-      <div className={`flex flex-col gap-1 ${className}`}>
-        {label && (
-          <label className="text-sm font-medium text-gray-700">
-            {t(label)}
-            {required && <span className="text-red-500 ml-1">*</span>}
-          </label>
-        )}
-        <div className="text-red-500 text-sm">Form context not available</div>
-      </div>
-    );
-  }
-
-  const files: FileList | undefined = watch(name);
-
-  const fileName =
-    files && files.length > 0
-      ? multiple
-        ? `${files.length} ${t("common.files_selected")}`
-        : files[0].name
-      : t("common.no_file");
+    const data = await res.json();
+    return data.fileUrl; //  path stocké en DB
+  };
 
   return (
-    <div className={`flex flex-col gap-1 ${className}`}>
-      {/* Label */}
-      {label && (
-        <label className="text-sm font-medium text-gray-700">
-          {t(label)}
-          {required && <span className="text-red-500 ml-1">*</span>}
-        </label>
-      )}
+    <Controller
+      name={name}
+      control={control}
+      render={({ field: { value, onChange } }) => {
+        const fileName =
+          typeof value === "string"
+            ? value.split("/").pop()
+            : t("common.no_file");
 
-      <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white h-11">
-        {/* Choose file */}
-        <label
-          htmlFor={name}
-          className={`bg-gray-50 px-4 h-full flex items-center text-gray-600 text-sm font-medium border-r border-gray-200 cursor-pointer
-          ${disabled ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-100"}`}
-        >
-          {t("common.choose_file")}
-        </label>
+        return (
+          <div className={`flex flex-col gap-1 ${className}`}>
+            {label && (
+              <label className="text-sm font-medium text-gray-700">
+                {t(label)}
+                {required && <span className="text-red-500 ml-1">*</span>}
+              </label>
+            )}
 
-        <input
-          id={name}
-          type="file"
-          accept={accept}
-          multiple={multiple}
-          disabled={disabled}
-          {...register(name)}
-          className="hidden"
-        />
+            <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white h-11">
+              {/* Choose file */}
+              <label
+                onClick={() => inputRef.current?.click()}
+                className={`bg-gray-50 px-4 h-full flex items-center text-gray-600 text-sm font-medium border-r border-gray-200 cursor-pointer
+                ${
+                  disabled || uploading
+                    ? "opacity-50 cursor-not-allowed"
+                    : "hover:bg-gray-100"
+                }`}
+              >
+                {uploading ? t("common.uploading") : t("common.choose_file")}
+              </label>
 
-        {/* File name */}
-        <div className="flex-grow px-4 text-gray-400 text-sm truncate">
-          {fileName}
-        </div>
+              <input
+                ref={inputRef}
+                type="file"
+                accept={accept}
+                disabled={disabled || uploading}
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
 
-        {/* Upload button (decorative) */}
-        <button
-          type="button"
-          disabled={disabled}
-          className={`bg-gray-50 px-4 h-full flex items-center text-gray-600 text-sm font-medium border-l border-gray-200
-          ${disabled ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-100"}`}
-        >
-          {t("common.upload")}
-        </button>
-      </div>
+                  try {
+                    setUploading(true);
+                    const fileUrl = await uploadToS3(file);
+                    onChange(fileUrl); // valeur finale du form
+                  } catch (err) {
+                    console.error(err);
+                    alert(t("upload_failed") || "Échec de l’upload");
+                  } finally {
+                    setUploading(false);
+                    e.target.value = "";
+                  }
+                }}
+              />
 
-      {/* Error message */}
-      {error && (
-        <p className="text-sm text-red-600">{t(error.message || error)}</p>
-      )}
-    </div>
+              {/* File name */}
+              <div className="flex-grow px-4 text-gray-400 text-sm truncate">
+                {fileName}
+              </div>
+
+              {/* Upload button décoratif */}
+              <div className="bg-gray-50 px-4 h-full flex items-center text-gray-600 text-sm font-medium border-l border-gray-200">
+                {t("common.upload")}
+              </div>
+            </div>
+          </div>
+        );
+      }}
+    />
   );
 }

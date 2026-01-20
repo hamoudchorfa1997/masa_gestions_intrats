@@ -1,6 +1,6 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
 import { Table } from "@/components/tables";
-import { DollarSign, Eye, Goal, TreesIcon } from "lucide-react";
+import { DollarSign, Edit2Icon, Eye, Goal, TreesIcon } from "lucide-react";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import React, { use, useState } from "react";
@@ -12,6 +12,7 @@ import { useRouter } from "next/router";
 import { useMemo } from "react";
 import { useDebounce } from "use-debounce";
 import { useTranslation } from "react-i18next";
+import Edit from "../[id]-exemple/edit";
 
 function Campagne() {
   const router = useRouter();
@@ -120,7 +121,7 @@ function Campagne() {
             className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 transition-colors"
             title="Voir"
           >
-            <Eye className="w-4 h-4" />
+            <Edit2Icon className="w-4 h-4" />
           </button>
           <button
             onClick={() => handleDelete(row.original._id)}

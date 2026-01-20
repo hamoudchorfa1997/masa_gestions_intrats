@@ -3,7 +3,6 @@ import dbConnect from "@/lib/db";
 import Besoin from "@/models/Besoin";
 import { PaginatedResponse } from "@/types/api";
 import { IBesoin } from "@/models";
-import { containsCSSVariable } from "framer-motion";
 
 export default async function handler(
   req: NextApiRequest,
