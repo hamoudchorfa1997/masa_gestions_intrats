@@ -1,6 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Besoin from "@/models/Besoin";
+import Product from "@/models/Product";
+import Campaign from "@/models/Campaign";
 
 export default async function handler(
   req: NextApiRequest,
@@ -28,16 +30,30 @@ export default async function handler(
 
 async function handleGet(id: string, res: NextApiResponse) {
   try {
-    const besoins = await Besoin.findById(id);
+    console.log("Fetching besoin with ID:", id);
+    
+    // Ensure models are registered
+    const _ = Product;
+    const __ = Campaign;
+    
+    const besoin = await Besoin.findById(id)
+      .populate("campaignId")
+      .populate("products.productId")
+      .lean();
 
-    if (!besoins) {
+    if (!besoin) {
+      console.log("Besoin not found");
       return res.status(404).json({ message: "Besoin non trouvé" });
     }
 
-    return res.status(200).json(besoins);
+    console.log("Besoin found successfully");
+    return res.status(200).json(besoin);
   } catch (error) {
     console.error("Error fetching besoin:", error);
-    return res.status(500).json({ message: "Internal server error" });
+    return res.status(500).json({ 
+      message: "Internal server error",
+      error: error instanceof Error ? error.message : String(error)
+    });
   }
 }
 

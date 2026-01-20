@@ -1,10 +1,10 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Consultation from "@/models/Consultation";
-// Import models used in populate to ensure they're registered
-import "@/models/Besoin";
-import "@/models/Fournisseur";
-import "@/models/Campaign";
+import Besoin from "@/models/Besoin";
+import Campaign from "@/models/Campaign";
+import Product from "@/models/Product";
+import Fournisseur from "@/models/Fournisseur";
 
 export default async function handler(
   req: NextApiRequest,
@@ -32,23 +32,69 @@ export default async function handler(
 
 async function handleGet(id: string, res: NextApiResponse) {
   try {
-    const consultation = await Consultation.findById(id)
-      .populate({
-        path: "besoinsId",
-        populate: {
-          path: "campaignId",
-        },
-      })
-      .populate("invitedFournisseurs");
+    console.log("Fetching consultation with id:", id);
+    
+    // First, get the consultation without populate
+    const consultation: any = await Consultation.findById(id).lean();
 
     if (!consultation) {
+      console.log("Consultation not found");
       return res.status(404).json({ message: "Consultation non trouvée" });
     }
 
+    console.log("Consultation found:", consultation);
+
+    // Ensure invitedFournisseurs exists
+    if (!consultation.invitedFournisseurs) {
+      consultation.invitedFournisseurs = [];
+    }
+
+    // Try to populate besoinsId if it exists
+    if (consultation.besoinsId) {
+      try {
+        console.log("Populating besoinsId:", consultation.besoinsId);
+        const besoin = await Besoin.findById(consultation.besoinsId)
+          .populate("campaignId")
+          .populate("products.productId")
+          .lean();
+
+        if (besoin) {
+          console.log("Besoin found and populated");
+          consultation.besoinsId = besoin;
+        } else {
+          console.log("Besoin not found");
+        }
+      } catch (populateError) {
+        console.error("Error populating besoinsId:", populateError);
+        // Continue without populate if it fails
+      }
+    }
+
+    // Try to populate invitedFournisseurs if they exist
+    if (consultation.invitedFournisseurs && Array.isArray(consultation.invitedFournisseurs) && consultation.invitedFournisseurs.length > 0) {
+      try {
+        console.log("Populating invitedFournisseurs");
+        const fournisseurs = await Fournisseur.find({
+          _id: { $in: consultation.invitedFournisseurs }
+        }).lean();
+
+        if (fournisseurs && fournisseurs.length > 0) {
+          consultation.invitedFournisseurs = fournisseurs;
+        }
+      } catch (populateError) {
+        console.error("Error populating invitedFournisseurs:", populateError);
+        // Continue without populate if it fails
+      }
+    }
+
+    console.log("Returning consultation");
     return res.status(200).json(consultation);
   } catch (error) {
     console.error("Error fetching consultation:", error);
-    return res.status(500).json({ message: "Internal server error" });
+    return res.status(500).json({ 
+      message: "Internal server error",
+      error: error instanceof Error ? error.message : String(error)
+    });
   }
 }
 
