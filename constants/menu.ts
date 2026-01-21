@@ -49,6 +49,11 @@ export const NAVBAR_ITEMS: NavItem[] = [
         href: "/approvisionnement/consultations",
       },
       {
+        id: "lettres-de-credit",
+        label: "navigation.lettres_de_credit",
+        href: "/approvisionnement/lettre-credit",
+      },
+      {
         id: "beneficiaires",
         label: "navigation.beneficiaires",
         href: "/approvisionnement/beneficiaires",
