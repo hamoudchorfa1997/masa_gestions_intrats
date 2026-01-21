@@ -81,11 +81,9 @@ const BeneficiaireSchema = new Schema<IBeneficiaire>(
     },
     authUUID: {
       type: String,
-      required: true,
     },
     image: {
       type: String,
-      required: true,
     },
     phoneNumber: {
       type: String,

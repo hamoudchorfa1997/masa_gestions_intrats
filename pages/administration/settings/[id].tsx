@@ -86,12 +86,14 @@ import { useRouter } from "next/router";
 import type { FormConfig } from "@/components/forms/types";
 import { useProduct, useUpdateProduct } from "@/lib/api/hooks/useProduct";
 import { useEditDefaultValues } from "@/hooks/useEditDefaultvalues";
+import { useTranslation } from "react-i18next";
 
 function EditProduct() {
   const router = useRouter();
   const { id } = router.query;
   const formRef = useRef<any>(null);
   const updateMutation = useUpdateProduct();
+  const {t} = useTranslation();
 
   const { data: product, isLoading } = useProduct(id as string);
   const isEditMode = Boolean(id);
@@ -102,6 +104,7 @@ function EditProduct() {
     mapper: (product: any) => ({
       name: product.name,
       unit: product.unit,
+      capacityHa:product.capacityHa
     }),
   });
 
@@ -111,14 +114,14 @@ function EditProduct() {
       {
         name: "name",
         type: "text",
-        label: "Nom",
+        label: t("name"),
         placeholder: "Ex: Engrais NPK",
         isRequired: true,
       },
       {
         name: "unit",
         type: "select",
-        label: "Unité",
+        label: t("unit"),
         isRequired: true,
         options: [
           { value: "kg", label: "Kilogramme (kg)" },
@@ -126,8 +129,14 @@ function EditProduct() {
           { value: "littre", label: "Litre (l)" },
         ],
       },
+      {
+        name: "capacityHa",
+        type: "number",
+        label: t("capacite Poduit Par Hictar"),
+        isRequired: true,
+      },
     ],
-    submitButtonText: "Mettre à jour",
+    submitButtonText: t("actions.edit"),
     onSubmit: async (data) => {
       try {
         await updateMutation.mutateAsync({
@@ -159,15 +168,16 @@ function EditProduct() {
 
   return (
     <div className="p-8 max-w-[1200px] mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Modifier le produit</h1>
+      <h1 className="text-2xl font-bold mb-6">{t("Modifier le produit")}</h1>
       <FormBuilder ref={formRef} {...formConfig} />
     </div>
   );
 }
 
 export default withAppLayout({
-  headerTitle: () => "Modifier un produit",
+  headerTitle: (t) => t("Modifier un produit"),
 })(EditProduct);
+
 
 export const getServerSideProps = async ({
   locale,

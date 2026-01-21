@@ -10,6 +10,7 @@ import { Trash2 } from "lucide-react";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
 import { useDebounce } from "use-debounce";
+import { useTranslation } from "react-i18next";
 
 function Settings() {
   const router = useRouter();
@@ -17,6 +18,8 @@ function Settings() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 500);
+
+  const { t } = useTranslation();
 
   // Reset page when search changes
   React.useEffect(() => {
@@ -39,20 +42,24 @@ function Settings() {
 
   const columns = [
     {
-      header: "Nom",
+      header: t('name'),
       accessorKey: "name",
     },
     {
-      header: "Unité",
+      header: t('unit'),
       accessorKey: "unit",
       cell: ({ row }: any) => (
         <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-          {row.original.unit}
+           {t(row.original.unit)} 
         </span>
       ),
     },
     {
-      header: "Actions",
+      header: t('capacite Poduit Par Hictar'),
+      accessorKey: "capacityHa",
+    },
+    {
+      header: "",
       accessorKey: "actions",
       cell: ({ row }: any) => (
         <div className="flex items-center">
@@ -62,7 +69,7 @@ function Settings() {
               router.push(`/administration/settings/${row.original._id}`)
             }
             className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-500 transition-colors"
-            title="Modifier">
+            title={t("common.edit")}>
             <Pencil className="w-4 h-4" />
           </button>
         </div>
@@ -88,7 +95,7 @@ function Settings() {
         loading={isLoading}
         addNewRowButton={true}
         addNewRowButtonHref="/administration/settings/add"
-        addNewRowButtonText="Ajouter"
+        addNewRowButtonText= {t("common.add")}
         isSearchable={true}
         searchValue={search}
         onSearchChange={setSearch}
