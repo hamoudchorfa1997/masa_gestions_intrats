@@ -77,7 +77,8 @@
     "add": "Ajouter",
     "previewable": "Fichier prévisualisable",
     "no_data": "Aucune donnée",
-    "loading": "Chargement..."
+    "loading": "Chargement...",
+    "not_found": "Introuvable"
   },
   "approvisionnement": {
     "products": "Produits",
