@@ -3,10 +3,15 @@ import dbConnect from "@/lib/db";
 import Consultation from "@/models/Consultation";
 import Besoin from "@/models/Besoin";
 // Import models used in populate to ensure they're registered
-import "@/models/Fournisseur";
-import "@/models/Campaign";
+import Fournisseur from "@/models/Fournisseur";
+import Campaign from "@/models/Campaign";
 import { PaginatedResponse } from "@/types/api";
 import { IConsultation } from "@/models/Consultation";
+
+// Ensure models are registered for populate
+void Fournisseur;
+void Campaign;
+void Besoin;
 
 export default async function handler(
   req: NextApiRequest,
