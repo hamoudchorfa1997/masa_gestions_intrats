@@ -86,7 +86,12 @@
     "no_data": "لا توجد بيانات",
     "previewable": "ملف قابل للمعاينة",
     "loading": "جار التحميل...",
-    "not_found": "الحملة غير موجودة"
+    "not_found": "الحملة غير موجودة",
+    "actions": {
+      "loading_creation": "",
+      "record_created": "",
+      "creation_error": ""
+    }
   },
   "actions": {
     "actions": "إجراءات",
