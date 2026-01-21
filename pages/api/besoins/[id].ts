@@ -1,10 +1,12 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Besoin from "@/models/Besoin";
+import Product from "@/models/Product";
+import Campaign from "@/models/Campaign";
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   await dbConnect();
 
@@ -28,29 +30,53 @@ export default async function handler(
 
 async function handleGet(id: string, res: NextApiResponse) {
   try {
-    const besoins = await Besoin.findById(id);
+    const besoins = await Besoin.findById(id)
+      .populate("campaignId")
+      .populate("products.productId")
+      .lean();
 
-    if (!besoins) {
+    if (!besoin) {
+      console.log("Besoin not found");
       return res.status(404).json({ message: "Besoin non trouvé" });
     }
 
-    return res.status(200).json(besoins);
+    console.log("Besoin found successfully");
+    return res.status(200).json(besoin);
   } catch (error) {
     console.error("Error fetching besoin:", error);
-    return res.status(500).json({ message: "Internal server error" });
+    return res.status(500).json({
+      message: "Internal server error",
+      error: error instanceof Error ? error.message : String(error),
+    });
   }
 }
 
 async function handlePut(
   id: string,
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   try {
+    const existingBesoin = await Besoin.findById(id);
+
+    if (!existingBesoin) {
+      return res.status(404).json({ message: "Besoin non trouvé" });
+    }
+
+    // Blocage métier
+    if (existingBesoin.status === "CAAM_SENT") {
+      return res.status(403).json({
+        message:
+          "Ce besoin a été envoyé à la CAAM et ne peut plus être modifié",
+      });
+    }
     const besoin = await Besoin.findByIdAndUpdate(id, req.body, {
       new: true,
       runValidators: true,
-    });
+    })
+      .populate("campaignId")
+      .populate("products.productId")
+      .lean();
 
     if (!besoin) {
       return res.status(404).json({ message: "Besoin non trouvé" });
