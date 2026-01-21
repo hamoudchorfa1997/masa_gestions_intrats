@@ -1,26 +1,31 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface ILetterOfCredit extends Document {
-  contractId: mongoose.Types.ObjectId;
-  bankName: string;
+  consultationId: mongoose.Types.ObjectId;
+  bankName?: string;
   openedAt: Date;
   confirmedAt: Date;
-  loadingDeadlineAt: Date;
-  declaredQuantity: number;
   isValidatedByCdd: boolean;
+  chargedQuantity: [
+    {
+      productId: mongoose.Types.ObjectId;
+      quantity: number;
+    }
+  ];
   validatedAt: Date;
+  documents?: string[];
 }
 
 const LetterOfCreditSchema = new Schema<ILetterOfCredit>(
   {
-    contractId: {
+    consultationId: {
       type: Schema.Types.ObjectId,
-      ref: "Contract",
+      ref: "Consultation",
       required: true,
     },
     bankName: {
       type: String,
-      required: true,
+      required: false,
     },
     openedAt: {
       type: Date,
@@ -28,14 +33,6 @@ const LetterOfCreditSchema = new Schema<ILetterOfCredit>(
     },
     confirmedAt: {
       type: Date,
-      required: true,
-    },
-    loadingDeadlineAt: {
-      type: Date,
-      required: true,
-    },
-    declaredQuantity: {
-      type: Number,
       required: true,
     },
     isValidatedByCdd: {
@@ -46,6 +43,24 @@ const LetterOfCreditSchema = new Schema<ILetterOfCredit>(
     validatedAt: {
       type: Date,
       required: true,
+    },
+    chargedQuantity: [
+      {
+        productId: {
+          type: Schema.Types.ObjectId,
+          ref: "Product",
+          required: true,
+        },
+        quantity: {
+          type: Number,
+          required: true,
+        },
+      },
+    ],
+    documents: {
+      type: [String],
+      required: false,
+      default: [],
     },
   },
   {

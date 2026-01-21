@@ -5,7 +5,7 @@ import { useTranslation } from "next-i18next";
 import { ArrowRight, FileSpreadsheet } from "lucide-react";
 import { FormBuilder, FormConfig } from "@/components/forms";
 import { useCreateBeneficiaire } from "@/lib/api/hooks/useBeneficiaire";
-import { toast } from "@/hooks/use-toast";
+import toast from "react-hot-toast";
 import { useRouter } from "next/router";
 
 function AddBeneficiaires() {
@@ -69,30 +69,24 @@ function AddBeneficiaires() {
           })) || [];
 
       try {
-        await createBeneficiaire.mutateAsync({
+        const payload = {
           nni: data.nni,
           phoneNumber: data.phoneNumber,
           dateAdded: data.dateAdded,
           products: filtredProducts,
           campaignId: data.campaignId,
+        };
+
+        toast.promise(createBeneficiaire.mutateAsync(payload), {
+          loading: t("actions.loading_creation"),
+          success: t("actions.record_created"),
+          error: t("actions.creation_error"),
         });
 
-        toast({
-          title: "Succès",
-          description: "Bénéficiaire ajouté avec succès",
-          
-        });
-
-        // Rediriger vers la liste des bénéficiaires
-        router.push("/approvisionnement/beneficiaires");
-      } catch (error: any) {
-        toast({
-          title: "Erreur",
-          description:
-            error.response?.data?.message ||
-            "Erreur lors de l'ajout du bénéficiaire",
-          variant: "destructive",
-        });
+        await router.push("/approvisionnement/beneficiaires");
+      } catch (error) {
+        console.error("Erreur détaillée:", error);
+        alert("Erreur: " + (error as Error).message);
       }
     },
     submitButtonText: "Enregistrer",
