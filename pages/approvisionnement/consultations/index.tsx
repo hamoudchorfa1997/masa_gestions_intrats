@@ -1,6 +1,6 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
 import { Table } from "@/components/tables";
-import { Eye } from "lucide-react";
+import { Eye, Plus } from "lucide-react";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useState } from "react";
@@ -14,11 +14,25 @@ import { format } from "date-fns";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { toast } from "@/hooks/use-toast";
 
 function Consultations() {
   const router = useRouter();
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [consultationToDelete, setConsultationToDelete] = useState<
+    string | null
+  >(null);
 
   const { data, isLoading } = useConsultations({
     page,
@@ -33,10 +47,29 @@ function Consultations() {
 
   const deleteMutation = useDeleteConsultation();
 
-  const handleDelete = async (id: string) => {
-    if (confirm("Êtes-vous sûr de vouloir supprimer cette consultation ?")) {
-      await deleteMutation.mutateAsync(id);
+  const handleDeleteClick = (id: string) => {
+    setConsultationToDelete(id);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (consultationToDelete) {
+      try {
+        await deleteMutation.mutateAsync(consultationToDelete);
+        toast({
+          title: "Succès",
+          description: "Consultation supprimée avec succès",
+        });
+      } catch (error) {
+        toast({
+          title: "Erreur",
+          description: "Erreur lors de la suppression",
+          variant: "destructive",
+        });
+      }
     }
+    setDeleteDialogOpen(false);
+    setConsultationToDelete(null);
   };
 
   const columns = [
@@ -79,8 +112,8 @@ function Consultations() {
             row.original.status === "CLOSED"
               ? "bg-green-100 text-green-800"
               : row.original.status === "CANCELLED"
-              ? "bg-red-100 text-red-800"
-              : "bg-yellow-100 text-yellow-800"
+                ? "bg-red-100 text-red-800"
+                : "bg-yellow-100 text-yellow-800"
           }`}>
           {row.original.status}
         </span>
@@ -90,19 +123,31 @@ function Consultations() {
       header: "Actions",
       accessorKey: "actions",
       cell: ({ row }: any) => (
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
           <button
             onClick={() =>
               router.push(
-                `/approvisionnement/consultations/${row.original._id}`
+                `/approvisionnement/consultations/${row.original._id}`,
               )
             }
-            className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 mr-2 transition-colors"
+            className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 transition-colors"
             title="Voir">
             <Eye className="w-4 h-4" />
           </button>
+          {row.original.status === "OPEN" && (
+            <button
+              onClick={() =>
+                router.push(
+                  `/approvisionnement/consultations/${row.original._id}/add-offer`,
+                )
+              }
+              className="bg-green-50 hover:bg-green-100 p-2 rounded-full text-green-600 transition-colors"
+              title="Ajouter une offre">
+              <Plus className="w-4 h-4" />
+            </button>
+          )}
           <button
-            onClick={() => handleDelete(row.original._id)}
+            onClick={() => handleDeleteClick(row.original._id)}
             className="bg-red-50 hover:bg-red-100 p-2 rounded-full text-red-500 transition-colors"
             title="Supprimer">
             <Trash2 className="w-4 h-4" />
@@ -119,7 +164,7 @@ function Consultations() {
       total: data?.pagination.total || 0,
       totalPages: data?.pagination.totalPages || 0,
     }),
-    [data]
+    [data],
   );
 
   return (
@@ -161,7 +206,7 @@ function Consultations() {
                     <span className="font-medium text-gray-800">
                       {format(
                         new Date(launchedCampaigns.data[0].deliveryDeadlineAt),
-                        "dd-MM-yyyy"
+                        "dd-MM-yyyy",
                       )}
                     </span>
                   </p>
@@ -170,9 +215,9 @@ function Consultations() {
                 <button
                   onClick={() =>
                     router.push(
-                      `/approvisionnement/besoins/${
+                      `/approvisionnement/consultation-details/${
                         (launchedCampaigns.data[0] as any)._id
-                      }`
+                      }`,
                     )
                   }
                   className="bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-6 py-2 rounded text-sm font-medium transition-colors">
@@ -184,16 +229,45 @@ function Consultations() {
         </div>
       )}
 
-      <Table
-        columns={columns}
-        data={data?.data || []}
-        loading={isLoading}
-        pageSizeOptions={[5, 10, 20, 50]}
-        pagination={paginationData}
-        onPageChange={setPage}
-        onPageSizeChange={setPageSize}
-        isSearchable={false}
-      />
+      <div className="[&_*]:overflow-visible [&_.overflow-x-auto]:overflow-visible">
+        <Table
+          columns={columns}
+          data={data?.data || []}
+          loading={isLoading}
+          pageSizeOptions={[5, 10, 20, 50]}
+          pagination={paginationData}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          isSearchable={false}
+          containerClassName="min-h-0 rounded-lg shadow-sm border border-gray-100 overflow-hidden"
+        />
+      </div>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirmer la suppression</DialogTitle>
+            <DialogDescription>
+              Êtes-vous sûr de vouloir supprimer cette consultation ? Cette
+              action est irréversible.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDeleteDialogOpen(false)}>
+              Annuler
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleConfirmDelete}
+              className="bg-red-600 hover:bg-red-700">
+              Supprimer
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

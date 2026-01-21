@@ -75,9 +75,14 @@
     "en_cours": "En cours",
     "others": "Autres",
     "add": "Ajouter",
-    "edit": "Modifier"
+    "edit": "Modifier",
+    "previewable": "Fichier prévisualisable",
+    "no_data": "Aucune donnée",
+    "loading": "Chargement...",
+    "not_found": "Introuvable"
   },
   "approvisionnement": {
+    "products": "Produits",
     "demandes": "Demandes d'intrants",
     "product": "Produit",
     "quantity": "Quantité",
@@ -92,6 +97,8 @@
     "status": "Statut",
     "draft": "Brouillon",
     "sent": "Envoyé",
+    "caam_sent": "Envoyé à la CAAM",
+    "caam_approved": "Approuvé par la CAAM",
     "approved": "Approuvé"
   },
   "campaign": {
@@ -105,7 +112,8 @@
     "unit_price": "Prix unitaire",
     "subsidy_rate": "Taux de subvention",
     "dose_per_ha": "Dose par ha",
-    "campagnes": "Campagnes"
+    "campagnes": "Campagnes",
+    "not_found": "Campagne introuvable"
   },
   "besoins": {
     "products": "Produits",
@@ -114,14 +122,25 @@
     "DRAFT": "Brouillon",
     "SENT": "Envoyé",
     "APPROVED": "Approuvé",
-    "CAAM_SENT": "Envoyé à la CAAM"
+    "CAAM_SENT": "Envoyé à la CAAM",
+    "confirm_delete": "Êtes-vous sûr de vouloir supprimer ce besoin ?",
+    "created_at": "Créé le"
   },
   "actions": {
     "actions": "Actions",
     "view": "Voir",
     "edit": "Modifier",
     "delete": "Supprimer",
-    "add": "Ajouter"
+    "preview": "Aperçu",
+    "download": "Télécharger",
+    "details": "Détails",
+    "add": "Ajouter",
+    "loading_creation": "Création en cours...",
+    "loading_update": "Mise à jour en cours...",
+    "record_created": "Création réussie",
+    "creation_error": "Erreur lors de la création",
+    "update_error": "Erreur lors de la mise à jour",
+    "delete_error": "Erreur lors de la suppression"
   },
   "loading": "Chargement...",
   "settings": "Paramètres",

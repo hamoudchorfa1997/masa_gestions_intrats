@@ -4,22 +4,28 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useTranslation } from "next-i18next";
 import { ArrowRight, FileSpreadsheet } from "lucide-react";
 import { FormBuilder, FormConfig } from "@/components/forms";
+import { useCreateBeneficiaire } from "@/lib/api/hooks/useBeneficiaire";
+import toast from "react-hot-toast";
+import { useRouter } from "next/router";
 
 function AddBeneficiaires() {
   const { t } = useTranslation("common");
+  const router = useRouter();
+  const createBeneficiaire = useCreateBeneficiaire();
 
+ 
   const formConfig: FormConfig = {
     numberCols: 2,
     groups: [
       {
         fields: [
           {
-            name: "centre",
+            name: "campaignId",
             type: "select",
-            label: "Centre",
+            label: "Campagne",
             options: [
-              { label: "Centre 1", value: "centre1" },
-              { label: "Centre 2", value: "centre2" },
+              { label: "Campagne 1", value: "6967bd6352da06db79093c9d" },
+              { label: "Campagne 2", value: "696a6bb981f3e9d4413cd342" },
             ],
             isRequired: true,
           },
@@ -32,12 +38,12 @@ function AddBeneficiaires() {
             maxLength: 10,
           },
           {
-            name: "telephone",
+            name: "phoneNumber",
             type: "text",
             label: "Téléphone",
           },
           {
-            name: "date",
+            name: "dateAdded",
             type: "date",
             label: "Date",
           },
@@ -52,8 +58,36 @@ function AddBeneficiaires() {
         ],
       },
     ],
-    onSubmit: (data: any) => {
-      console.log("Form data submitted:", data);
+    onSubmit: async (data: any) => {
+
+      const filtredProducts =
+        data.products
+          ?.filter((p: any) => p.selected)
+          .map((p: any) => ({
+            productId: p.productId,
+            quantity: p.quantity,
+          })) || [];
+
+      try {
+        const payload = {
+          nni: data.nni,
+          phoneNumber: data.phoneNumber,
+          dateAdded: data.dateAdded,
+          products: filtredProducts,
+          campaignId: data.campaignId,
+        };
+
+        toast.promise(createBeneficiaire.mutateAsync(payload), {
+          loading: t("actions.loading_creation"),
+          success: t("actions.record_created"),
+          error: t("actions.creation_error"),
+        });
+
+        await router.push("/approvisionnement/beneficiaires");
+      } catch (error) {
+        console.error("Erreur détaillée:", error);
+        alert("Erreur: " + (error as Error).message);
+      }
     },
     submitButtonText: "Enregistrer",
     hasResetButton: true,
@@ -63,7 +97,7 @@ function AddBeneficiaires() {
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-xl font-semibold mb-6">Liste des bénéficiaires</h1>
+        <h1 className="text-xl font-semibold mb-6">Ajouter un bénéficiaire</h1>
 
         <div className="bg-white rounded-lg shadow-sm">
           {/* Section Upload Excel */}

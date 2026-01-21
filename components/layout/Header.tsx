@@ -37,7 +37,7 @@ const Header: React.FC = () => {
   };
 
   return (
-    <header className="shadow-sm sticky top-0 z-50">
+    <header className="shadow-sm sticky top-0 z-10">
       <div className="relative">
         <div className="relative -top-4 flex items-center justify-end py-4">
           <div className="relative">
@@ -62,7 +62,8 @@ const Header: React.FC = () => {
           {/* Mobile Menu Toggle */}
           <button
             className="md:hidden text-primary"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
             {isMobileMenuOpen ? (
               <X className="w-6 h-6" />
             ) : (
@@ -79,7 +80,8 @@ const Header: React.FC = () => {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="md:hidden bg-white border-t border-gray-200 shadow-lg overflow-hidden">
+            className="md:hidden bg-white border-t border-gray-200 shadow-lg overflow-hidden"
+          >
             <nav className="container mx-auto py-4 px-4">
               <ul className="flex flex-col gap-3 pb-2">
                 <li className="pt-2 border-t border-gray-200">
@@ -88,13 +90,15 @@ const Header: React.FC = () => {
                       {session?.user ? (
                         <button
                           onClick={() => signOut()}
-                          className="w-full bg-white border-2 border-teal-800 text-teal-800 hover:bg-teal-800 hover:text-white rounded-full px-6 py-2 text-sm font-medium">
+                          className="w-full bg-white border-2 border-teal-800 text-teal-800 hover:bg-teal-800 hover:text-white rounded-full px-6 py-2 text-sm font-medium"
+                        >
                           {t("auth.logout")}
                         </button>
                       ) : (
                         <Link
                           href="/auth/login"
-                          onClick={() => setIsMobileMenuOpen(false)}>
+                          onClick={() => setIsMobileMenuOpen(false)}
+                        >
                           <button className="w-full bg-white border-2 border-teal-800 text-teal-800 hover:bg-teal-800 hover:text-white rounded-full px-6 py-2 text-sm font-medium">
                             {t("auth.connection")}
                           </button>

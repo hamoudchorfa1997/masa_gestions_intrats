@@ -62,7 +62,7 @@ const ConsultationSchema = new Schema<IConsultation>(
     invitedFournisseurs: {
       type: [Schema.Types.ObjectId],
       ref: "Fournisseur",
-      required: true,
+      required: false,
       default: [],
     },
     status: {

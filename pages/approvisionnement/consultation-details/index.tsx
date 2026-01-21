@@ -79,8 +79,8 @@ function Besoins() {
             row.original.status === "CLOSED"
               ? "bg-green-100 text-green-800"
               : row.original.status === "CANCELLED"
-              ? "bg-red-100 text-red-800"
-              : "bg-yellow-100 text-yellow-800"
+                ? "bg-red-100 text-red-800"
+                : "bg-yellow-100 text-yellow-800"
           }`}>
           {row.original.status}
         </span>
@@ -94,7 +94,7 @@ function Besoins() {
           <button
             onClick={() =>
               router.push(
-                `/approvisionnement/consultations/${row.original._id}`
+                `/approvisionnement/consultations/${row.original._id}`,
               )
             }
             className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 mr-2 transition-colors"
@@ -119,7 +119,7 @@ function Besoins() {
       total: data?.pagination.total || 0,
       totalPages: data?.pagination.totalPages || 0,
     }),
-    [data]
+    [data],
   );
 
   return (
@@ -161,7 +161,7 @@ function Besoins() {
                     <span className="font-medium text-gray-800">
                       {format(
                         new Date(launchedCampaigns.data[0].deliveryDeadlineAt),
-                        "dd-MM-yyyy"
+                        "dd-MM-yyyy",
                       )}
                     </span>
                   </p>
@@ -170,9 +170,9 @@ function Besoins() {
                 <button
                   onClick={() =>
                     router.push(
-                      `/approvisionnement/besoins/${
+                      `/approvisionnement/consultation-details/${
                         (launchedCampaigns.data[0] as any)._id
-                      }`
+                      }`,
                     )
                   }
                   className="bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-6 py-2 rounded text-sm font-medium transition-colors">

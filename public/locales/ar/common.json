@@ -72,7 +72,8 @@
     "settings": "الإعدادات",
     "open": "مفتوحة",
     "closed": "مغلقة",
-    "campagnes": "الحملات"
+    "campagnes": "الحملات",
+    "not_found": "الحملة غير موجودة"
   },
   "common": {
     "choose_file": "اختر ملف",
@@ -81,14 +82,32 @@
     "cancel": "إلغاء",
     "edit": "تعديل",
     "delete": "حذف",
-    "add": "إضافة"
+    "add": "إضافة",
+    "no_data": "لا توجد بيانات",
+    "previewable": "ملف قابل للمعاينة",
+    "loading": "جار التحميل...",
+    "not_found": "الحملة غير موجودة",
+    "actions": {
+      "loading_creation": "",
+      "record_created": "",
+      "creation_error": ""
+    }
   },
   "actions": {
     "actions": "إجراءات",
     "view": "عرض",
+    "details": "التفاصيل",
     "edit": "تعديل",
     "delete": "حذف",
-    "add": "إضافة"
+    "add": "إضافة",
+    "preview": "معاينة",
+    "download": "تحميل",
+    "loading_creation": "جاري الإنشاء ",
+    "loading_update": "جاري التحديث ",
+    "record_created": "تم الإنشاء  بنجاح",
+    "creation_error": "خطأ أثناء الإنشاء ",
+    "update_error": "خطأ أثناء التحديث ",
+    "delete_error": "خطأ أثناء الحذف "
   },
   "besoins": {
     "products": "منتجات",
@@ -100,10 +119,29 @@
     "CAAM_SENT": "مرسل إلى CAAM",
     "draft": "مسودة",
     "sent": "مرسل",
-    "approved": "معتمد"
+    "approved": "معتمد",
+    "caam_sent": "مرسل إلى CAAM",
+    "created_at": "تم الإنشاء في"
   },
   "approvisionnement": {
-    "status": "الحالة"
+    "products": "المنتجات",
+    "demandes": "طلبات المدخلات",
+    "product": "المنتج",
+    "quantity": "الكمية",
+    "fournisseurs": "الموردون",
+    "bons_commande": "أوامر الشراء",
+    "campaign": "الحملة",
+    "enter_campaign_name": "أدخل الحملة",
+    "enter_quantity": "أدخل الكمية",
+    "date_limit": "أدخل الموعد النهائي",
+    "justification": "التبرير",
+    "unit": "الوحدة",
+    "status": "الحالة",
+    "draft": "مسودة",
+    "sent": "مرسل",
+    "caam_sent": "مرسل إلى CAAM",
+    "caam_approved": "معتمد من CAAM",
+    "approved": "معتمد"
   },
   "name": "الإسم",
   "unit": "الوحدة",

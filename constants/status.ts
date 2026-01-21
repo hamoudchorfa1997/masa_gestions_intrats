@@ -1,0 +1,6 @@
+export const BESOIN_STATUS = {
+  DRAFT: "DRAFT",
+  SENT: "SENT",
+  CAAM_SENT: "CAAM_SENT",
+  CAAM_APPROVED: "CAAM_APPROVED",
+} as const;
