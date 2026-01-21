@@ -4,7 +4,7 @@ import Campaign from "@/models/Campaign";
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   await dbConnect();
 
@@ -44,7 +44,7 @@ async function handleGet(id: string, res: NextApiResponse) {
 async function handlePut(
   id: string,
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   try {
     const campagne = await Campaign.findByIdAndUpdate(id, req.body, {
