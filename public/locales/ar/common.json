@@ -72,7 +72,8 @@
     "settings": "الإعدادات",
     "open": "مفتوحة",
     "closed": "مغلقة",
-    "campagnes": "الحملات"
+    "campagnes": "الحملات",
+    "not_found": "الحملة غير موجودة"
   },
   "common": {
     "choose_file": "اختر ملف",
