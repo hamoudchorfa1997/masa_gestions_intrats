@@ -96,44 +96,9 @@ function AddBesoin() {
     submitButtonText: t("common.save"),
     hasResetButton: false,
 
-    // onSubmit: async (data: any) => {
-    //   try {
-    //     const selectedProducts = (data.products ?? [])
-    //       .filter(
-    //         (p: any) => p && (p.selected === true || Number(p.quantity) > 0)
-    //       )
-    //       .map((p: any) => ({
-    //         productId: p.productId,
-    //         quantity: Number(p.quantity) || 0,
-    //       }));
-
-    //     const payload = {
-    //       campaignId: data.campagneId,
-    //       products: selectedProducts,
-    //       deliveryDeadlineAt: new Date(data.deliveryDeadlineAt),
-    //       justification: data.justification,
-    //       status: data.status ?? "DRAFT",
-    //     };
-
-    //     await createMutation.mutateAsync({
-    //       ...data,
-    //       dateLivraison: new Date(data.dateLivraison),
-    //     });
-    //     router.push("/besoins");
-    //   } catch (error) {
-    //     console.error("Failed to create besoins", error);
-    //     // You could add a toast notification here
-    //   }
-    // },
     onSubmit: async (data: any) => {
       try {
-        console.log("Données reçues du formulaire:", data); // DEBUG : vérifiez la console F12
-
-        // // On s'assure que data.products est bien traité comme un tableau
-        // const rawProducts = Array.isArray(data.products)
-        //   ? data.products
-        //   : Object.values(data.products || {});
-        // console.log("Produits bruts extraits:", rawProducts); // DEBUG : vérifiez la console F12
+        console.log("Données reçues du formulaire:", data);
         const selectedProducts = data.products
           .filter(
             (p: any) => p && p.selected === true && Number(p.quantity) > 0
