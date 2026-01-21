@@ -123,6 +123,21 @@
     "caam_sent": "مرسل إلى CAAM",
     "created_at": "تم الإنشاء في"
   },
+  "consultation": {
+    "status": {
+      "OPEN": "مفتوحة",
+      "AWARDED": "ممنوحة",
+      "INVITED_SUPPLIERS": "الموردون المدعوون",
+      "ASSIGNED_SUPPLIER": "المورد المعين",
+      "CREDIT_REQUESTED": "تم طلب الاعتماد",
+      "TRANSMITTED_TO_CDD": "تم الإرسال إلى CDD",
+      "CDD_CONFIRMED": "تم التأكيد من قبل CDD",
+      "IN_TRANSIT": "في الطريق",
+      "ARRIVED_AT_PORT": "وصلت إلى الميناء",
+      "RECEIVED": "تم الاستلام",
+      "CLOSED": "مغلقة"
+    }
+  },
   "approvisionnement": {
     "products": "المنتجات",
     "demandes": "طلبات المدخلات",

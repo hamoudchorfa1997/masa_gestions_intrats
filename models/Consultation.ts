@@ -1,3 +1,4 @@
+import { CONSULTATION_STATUS } from "@/constants/status";
 import mongoose, { Schema, Document } from "mongoose";
 
 interface IConsultationOffer {
@@ -37,7 +38,7 @@ const ConsultationOfferSchema = new Schema<IConsultationOffer>(
       default: false,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const ConsultationSchema = new Schema<IConsultation>(
@@ -67,8 +68,11 @@ const ConsultationSchema = new Schema<IConsultation>(
     },
     status: {
       type: String,
+      enum: Object.values(CONSULTATION_STATUS),
+      default: CONSULTATION_STATUS.OPEN,
       required: true,
     },
+
     offers: {
       type: [ConsultationOfferSchema],
       required: true,
@@ -77,7 +81,7 @@ const ConsultationSchema = new Schema<IConsultation>(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 export default mongoose.models.Consultation ||
