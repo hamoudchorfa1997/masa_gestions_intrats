@@ -77,7 +77,8 @@
     "add": "Ajouter",
     "previewable": "Fichier prévisualisable",
     "no_data": "Aucune donnée",
-    "loading": "Chargement..."
+    "loading": "Chargement...",
+    "not_found": "Introuvable"
   },
   "approvisionnement": {
     "products": "Produits",
@@ -110,7 +111,8 @@
     "unit_price": "Prix unitaire",
     "subsidy_rate": "Taux de subvention",
     "dose_per_ha": "Dose par ha",
-    "campagnes": "Campagnes"
+    "campagnes": "Campagnes",
+    "not_found": "Campagne introuvable"
   },
   "besoins": {
     "products": "Produits",

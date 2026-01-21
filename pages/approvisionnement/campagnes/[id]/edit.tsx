@@ -8,6 +8,7 @@ import { useCampagne, useUpdateCampagne } from "@/lib/api/hooks/useCampagnes";
 import { useProducts } from "@/lib/api/hooks/useProduct";
 import { useEditDefaultValues } from "@/hooks/useEditDefaultvalues";
 import toast from "react-hot-toast";
+import { Skeleton } from "@/components/ui/skeleton";
 function EditCampaign() {
   const { t } = useTranslation();
   const formRef = useRef<any>(null);
@@ -169,11 +170,15 @@ function EditCampaign() {
   };
 
   if (campaignLoading || productsLoading) {
-    return <div className="p-8 text-center">Chargement...</div>;
+    return (
+      <div className="p-8 text-center">
+        <Skeleton />
+      </div>
+    );
   }
 
   if (!campaign) {
-    return <div className="p-8 text-center">Campagne introuvable</div>;
+    return <div className="p-8 text-center">{t("campaign.not_found")}</div>;
   }
 
   return <FormBuilder ref={formRef} {...formConfig} />;

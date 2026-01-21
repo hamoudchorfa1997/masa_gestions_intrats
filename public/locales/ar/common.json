@@ -72,7 +72,8 @@
     "settings": "الإعدادات",
     "open": "مفتوحة",
     "closed": "مغلقة",
-    "campagnes": "الحملات"
+    "campagnes": "الحملات",
+    "not_found": "الحملة غير موجودة"
   },
   "common": {
     "choose_file": "اختر ملف",
@@ -84,7 +85,8 @@
     "add": "إضافة",
     "no_data": "لا توجد بيانات",
     "previewable": "ملف قابل للمعاينة",
-    "loading": "جار التحميل..."
+    "loading": "جار التحميل...",
+    "not_found": "الحملة غير موجودة"
   },
   "actions": {
     "actions": "إجراءات",
