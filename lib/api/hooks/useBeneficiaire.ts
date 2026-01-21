@@ -33,11 +33,11 @@ export const useBeneficiaire = (id: string) => {
 };
 
 // Create approvisionnement
-export const useCreateApprovisionnement = () => {
+export const useCreateBeneficiaire = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (beneficiaire: Partial<IBeneficiaire>) =>
+    mutationFn: (beneficiaire: Partial<IBeneficiaire & any>) =>
       beneficiairesService.create(beneficiaire),
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -48,7 +48,7 @@ export const useCreateApprovisionnement = () => {
 };
 
 // Update approvisionnement
-export const useUpdateApprovisionnement = () => {
+export const useUpdateBeneficiaire = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -71,7 +71,7 @@ export const useUpdateApprovisionnement = () => {
 };
 
 // Delete approvisionnement
-export const useDeleteApprovisionnement = () => {
+export const useDeleteBeneficiaire = () => {
   const queryClient = useQueryClient();
 
   return useMutation({

@@ -15,6 +15,41 @@ export interface IBeneficiaireCampaign extends Document {
 
 const BeneficiaireCampaignSchema = new Schema<IBeneficiaireCampaign>(
   {
+    beneficiaireId: {
+      type: Schema.Types.ObjectId,
+      ref: "Beneficiaire",
+      required: true,
+    },
+    campaignId: {
+      type: Schema.Types.ObjectId,
+      ref: "Campaign",
+      required: true,
+    },
+    productsAllocated: [
+      {
+        productId: {
+          type: Schema.Types.ObjectId,
+          ref: "Product",
+          required: true,
+        },
+        quantity: {
+          type: Number,
+          required: true,
+          min: 0,
+        },
+      },
+    ],
+    telephone: {
+      type: String,
+    },
+    dateAdded: {
+      type: Date,
+      required: true,
+    },
+    centreId: {
+      type: Schema.Types.ObjectId,
+      ref: "Centre",
+    },
   },
   {
     timestamps: true,

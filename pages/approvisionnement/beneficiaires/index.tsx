@@ -39,25 +39,14 @@ function Beneficiaires() {
     {
       header: t("beneficiaires.fullName"),
       accessorKey: "nomComplet",
-      cell: ({ row }: any) => row.original.nameFr + " " + row.original.prenomFr,
+      cell: ({ row }: any) =>
+        row.original.nameFr + " " + row.original.fatherNameFr,
     },
     {
       header: t("beneficiaires.phone"),
       accessorKey: "phoneNumber",
     },
-    {
-      header: t("beneficiaires.allocatedQuantity"),
-      accessorKey: "quantiteAllouee",
-      cell: ({ row }: any) => (
-        <span className="bg-gray-200 px-3 py-1 rounded text-sm">
-          {row.original.quantiteAllouee} ({t("beneficiaires.unit")})
-        </span>
-      ),
-    },
-    {
-      header: t("beneficiaires.center"),
-      accessorKey: "centre",
-    },
+    
   ];
 
   const paginationData = useMemo(
