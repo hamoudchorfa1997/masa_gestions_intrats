@@ -16,6 +16,7 @@ import React from "react";
 import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
 import { useProducts } from "@/lib/api/hooks/useProduct";
 import { useTranslation } from "react-i18next";
+import { BESOIN_STATUS } from "@/constants/status";
 
 function Besoins() {
   const router = useRouter();
@@ -36,16 +37,17 @@ function Besoins() {
     search: debouncedSearch,
   });
   const { data: campaigns, isLoading: isLoadingCampaigns } = useCampagnes();
-  const { data: products, isLoading: isLoadingProducts } = useProducts();
+
   const deleteMutation = useDeleteBesoin();
   console.log("Besoins data:", besoins);
   console.log("Campaign:", campaigns);
-  const handleDelete = async (id: string) => {
-    if (confirm("Êtes-vous sûr de vouloir supprimer ce besoin ?")) {
+  const handleDelete = async (id: string, isLocked: boolean) => {
+    if (isLocked) return;
+
+    if (confirm(t("besoins.confirm_delete"))) {
       await deleteMutation.mutateAsync(id);
     }
   };
-
   const columns = [
     {
       header: t("campaign.campagnes"),
@@ -81,34 +83,76 @@ function Besoins() {
     {
       header: t("besoins.status"),
       accessorKey: "status",
+      cell: ({ row }: any) => {
+        const status = row.original.status?.toLowerCase();
+        return t(`approvisionnement.${status}`);
+      },
     },
+
     {
       header: t("actions.actions"),
       accessorKey: "_id",
-      cell: ({ row }: any) => (
-        <div className="flex gap-2">
-          <button
-            onClick={() =>
-              router.push(`/approvisionnement/besoins/${row.original._id}/edit`)
-            }
-            className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 transition-colors"
-            title="Voir"
-          >
-            <Edit2Icon className="w-4 h-4" />
-          </button>
+      cell: ({ row }: any) => {
+        console.log("STATUS:", row.original.status);
+        const isLocked = row.original.status === BESOIN_STATUS.CAAM_SENT;
 
-          <button
-            onClick={() => handleDelete(row.original._id)}
-            className="text-red-600 hover:text-red-800"
-            title={t("delete")}
-          >
-            <Trash2 size={16} />
-          </button>
-        </div>
-      ),
+        return (
+          <div className="flex gap-2">
+            {/* EDIT */}
+            <button
+              disabled={isLocked}
+              onClick={() =>
+                router.push(
+                  `/approvisionnement/besoins/${row.original._id}/edit`
+                )
+              }
+              className={`p-2 rounded-full transition-colors ${
+                isLocked
+                  ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                  : "bg-gray-100 hover:bg-gray-200 text-gray-600"
+              }`}
+              title={
+                isLocked
+                  ? t("besoins.edit_disabled_caam_sent")
+                  : t("actions.edit")
+              }
+            >
+              <Edit2Icon className="w-4 h-4" />
+            </button>
+
+            {/* VIEW */}
+            <button
+              onClick={() =>
+                router.push(`/approvisionnement/besoins/${row.original._id}`)
+              }
+              className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 transition-colors"
+              title={t("actions.view")}
+            >
+              <Eye className="w-4 h-4" />
+            </button>
+
+            {/* DELETE */}
+            <button
+              disabled={isLocked}
+              onClick={() => handleDelete(row.original._id, isLocked)}
+              className={`p-2 rounded-full transition-colors ${
+                isLocked
+                  ? "text-gray-400 cursor-not-allowed"
+                  : "text-red-600 hover:text-red-800"
+              }`}
+              title={
+                isLocked
+                  ? t("besoins.delete_disabled_caam_sent")
+                  : t("actions.delete")
+              }
+            >
+              <Trash2 size={16} />
+            </button>
+          </div>
+        );
+      },
     },
   ];
-
   const paginationData = useMemo(
     () => ({
       page: besoins?.pagination.page || 1,

@@ -1,6 +1,6 @@
 import { Campaign } from "./campaign";
 import { Product } from "./product";
-
+import { BESOIN_STATUS } from "@/constants/status";
 export type Besoin = {
   _id: string;
   campaignId: Campaign;
@@ -10,7 +10,7 @@ export type Besoin = {
   };
   deliveryDeadlineAt: string;
   justification: string;
-  status: "DRAFT" | "SENT" | "APPROVED";
+  status: (typeof BESOIN_STATUS)[keyof typeof BESOIN_STATUS];
   createdBy: string;
   createdAt: string;
 };

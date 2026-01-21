@@ -12,6 +12,8 @@ import {
 } from "@/lib/api/hooks/useBesoins";
 import { useProducts } from "@/lib/api/hooks/useProduct";
 import { useEditDefaultValues } from "@/hooks/useEditDefaultvalues";
+import toast from "react-hot-toast";
+import { BESOIN_STATUS } from "@/constants/status";
 
 function EditBesoin() {
   const { t } = useTranslation();
@@ -78,7 +80,7 @@ function EditBesoin() {
             type: "select",
             label: t("approvisionnement.status"),
             isRequired: true,
-            options: ["DRAFT", "SENT", "APPROVED"].map((s) => ({
+            options: Object.values(BESOIN_STATUS).map((s) => ({
               label: t(`approvisionnement.${s.toLowerCase()}`),
               value: s,
             })),
@@ -86,6 +88,7 @@ function EditBesoin() {
           {
             name: "justification",
             type: "file",
+            accept: "image/*,application/pdf,video/*",
             label: t("approvisionnement.justification"),
             isRequired: true,
           },
@@ -125,10 +128,17 @@ function EditBesoin() {
           status: data.status,
         };
 
-        await updateMutation.mutateAsync({
-          id: id as string,
-          data: payload,
-        });
+        toast.promise(
+          updateMutation.mutateAsync({
+            id: id as string,
+            data: payload,
+          }),
+          {
+            loading: t("actions.loading_update"),
+            success: t("actions.record_created"),
+            error: t("actions.update_error"),
+          }
+        );
 
         router.push("/approvisionnement/besoins");
       } catch (err) {

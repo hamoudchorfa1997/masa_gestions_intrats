@@ -9,6 +9,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
 import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
+import toast from "react-hot-toast";
+import { BESOIN_STATUS } from "@/constants/status";
 
 const schema = z.object({
   campaignId: z.string().min(1, "La campagne est requise"),
@@ -41,7 +43,7 @@ function AddBesoin() {
   } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
-      status: "DRAFT",
+      status: BESOIN_STATUS.DRAFT,
     },
   });
   const formConfig: FormConfig = {
@@ -70,7 +72,7 @@ function AddBesoin() {
             type: "select",
             label: t("approvisionnement.status"),
             isRequired: true,
-            options: ["DRAFT", "SENT", "APPROVED"].map((s) => ({
+            options: Object.values(BESOIN_STATUS).map((s) => ({
               label: t(`approvisionnement.${s.toLowerCase()}`),
               value: s,
             })),
@@ -78,6 +80,7 @@ function AddBesoin() {
           {
             name: "justification",
             type: "file",
+            accept: "image/*,application/pdf,video/*",
             label: t("approvisionnement.justification"),
             isRequired: true,
           },
@@ -123,10 +126,12 @@ function AddBesoin() {
           status: data.status ?? "DRAFT",
         };
         console.log("Payload:", payload);
-
-        await createMutation.mutateAsync(payload);
-
-        router.push("/approvisionnement/besoins");
+        toast.promise(createMutation.mutateAsync(payload), {
+          loading: t("actions.loading_creation"),
+          success: t("actions.record_created"),
+          error: t("actions.creation_error"),
+        });
+        await router.push("/approvisionnement/besoins");
       } catch (error) {
         console.error("Erreur détaillée:", error);
         alert("Erreur: " + (error as Error).message);

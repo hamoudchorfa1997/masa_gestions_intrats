@@ -7,6 +7,8 @@ import { useRouter } from "next/router";
 import { useCampagne, useUpdateCampagne } from "@/lib/api/hooks/useCampagnes";
 import { useProducts } from "@/lib/api/hooks/useProduct";
 import { useEditDefaultValues } from "@/hooks/useEditDefaultvalues";
+import toast from "react-hot-toast";
+import { Skeleton } from "@/components/ui/skeleton";
 function EditCampaign() {
   const { t } = useTranslation();
   const formRef = useRef<any>(null);
@@ -142,16 +144,23 @@ function EditCampaign() {
             dosePerHa: Number(s.dosePerHa) || 0,
           }));
 
-        await updateMutation.mutateAsync({
-          id: id as string,
-          data: {
-            name: data.name,
-            startDateAt: new Date(data.startDateAt),
-            endDateAt: new Date(data.endDateAt),
-            status: data.status,
-            settings,
-          },
-        });
+        toast.promise(
+          updateMutation.mutateAsync({
+            id: id as string,
+            data: {
+              name: data.name,
+              startDateAt: new Date(data.startDateAt),
+              endDateAt: new Date(data.endDateAt),
+              status: data.status,
+              settings,
+            },
+          }),
+          {
+            loading: t("actions.loading_update"),
+            success: t("actions.record_created"),
+            error: t("actions.update_error"),
+          }
+        );
 
         router.push("/approvisionnement/campagnes");
       } catch (error) {
@@ -161,11 +170,15 @@ function EditCampaign() {
   };
 
   if (campaignLoading || productsLoading) {
-    return <div className="p-8 text-center">Chargement...</div>;
+    return (
+      <div className="p-8 text-center">
+        <Skeleton />
+      </div>
+    );
   }
 
   if (!campaign) {
-    return <div className="p-8 text-center">Campagne introuvable</div>;
+    return <div className="p-8 text-center">{t("campaign.not_found")}</div>;
   }
 
   return <FormBuilder ref={formRef} {...formConfig} />;
