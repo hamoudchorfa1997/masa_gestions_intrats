@@ -192,11 +192,21 @@ export function FormField<T extends FieldValues>({
       );
     case "product":
       return (
-        <ProductField field={field} control={control} register={register} />
+        <ProductField
+          field={field}
+          control={control}
+          register={register}
+          setValue={setValue}
+        />
       );
     case "compound":
       return (
-        <CompoundField field={field} control={control} register={register} />
+        <CompoundField
+          field={field}
+          control={control}
+          register={register}
+          setValue={setValue}
+        />
       );
 
     default:

@@ -5,6 +5,7 @@
   "navigation": {
     "dashboard": "Tableau de bord",
     "approvisionnement": "Approvisionnement",
+    "capagnes": "Campagnes",
     "besoins": "Besoins",
     "consultations": "Consultations",
     "beneficiaires": "Bénéficiaires",
@@ -20,7 +21,9 @@
     "settings": "Paramètres",
     "logout": "Se déconnecter",
     "add_besoins": "Demande d'expression de besoins",
-    "edit_besoins": "Modifier expression de besoins "
+    "edit_besoins": "Modifier expression de besoins ",
+    "campaigns": "Campagnes",
+    "add_campaign": " Nouvelle campagne"
   },
   "auth": {
     "login": "Se connecter",
@@ -64,11 +67,14 @@
   "items": "éléments",
   "common": {
     "choose_file": "Choisir fichier",
+    "no_file": "Aucun fichier",
     "upload": "Upload",
     "download": "Télécharger",
     "save": "Enregistrer",
     "cancel": "Annuler",
-    "en_cours": "En cours"
+    "en_cours": "En cours",
+    "others": "Autres",
+    "add": "Ajouter"
   },
   "approvisionnement": {
     "demandes": "Demandes d'intrants",
@@ -80,7 +86,42 @@
     "enter_campaign_name": "Entrez la campagne",
     "enter_quantity": "Entrez la quantité",
     "date_limit": "Entrez la date limite",
-    "justification": "Justification"
+    "justification": "Justification",
+    "unit": "Unité",
+    "status": "Statut",
+    "draft": "Brouillon",
+    "sent": "Envoyé",
+    "approved": "Approuvé"
   },
-  "loading": "Chargement..."
+  "campaign": {
+    "name": "Nom",
+    "start_date": "Date de début",
+    "end_date": "Date de fin",
+    "status": "Statut",
+    "settings": "Paramètres",
+    "open": "Ouverte",
+    "closed": "Fermée",
+    "unit_price": "Prix unitaire",
+    "subsidy_rate": "Taux de subvention",
+    "dose_per_ha": "Dose par ha",
+    "campagnes": "Campagnes"
+  },
+  "besoins": {
+    "products": "Produits",
+    "deliveryDeadline": "Date limite livraison",
+    "status": "Statut",
+    "DRAFT": "Brouillon",
+    "SENT": "Envoyé",
+    "APPROVED": "Approuvé",
+    "CAAM_SENT": "Envoyé à la CAAM"
+  },
+  "actions": {
+    "actions": "Actions",
+    "view": "Voir",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "add": "Ajouter"
+  },
+  "loading": "Chargement...",
+  "settings": "Paramètres"
 }

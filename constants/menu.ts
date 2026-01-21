@@ -33,6 +33,12 @@ export const NAVBAR_ITEMS: NavItem[] = [
     icon: PiHandCoinsLight,
     children: [
       {
+        id: "campagnes",
+        label: "navigation.campaigns",
+        href: "/approvisionnement/campagnes",
+      },
+
+      {
         id: "besoins",
         label: "navigation.besoins",
         href: "/approvisionnement/besoins",
@@ -93,16 +99,11 @@ export const NAVBAR_ITEMS: NavItem[] = [
         label: "navigation.settings",
         href: "/administration/settings",
       },
-      {
-        id: "utilisateurs",
-        label: "navigation.utilisateurs",
-        href: "/administration/utilisateurs",
-      },
-      {
-        id: "roles-permissions",
-        label: "navigation.roles-permissions",
-        href: "/administration/roles-permissions",
-      },
+      // {
+      //   id: "utilisateurs",
+      //   label: "navigation.utilisateurs",
+      //   href: "/administration/utilisateurs",
+      // },
     ],
   },
 ];

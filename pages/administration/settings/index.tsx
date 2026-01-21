@@ -1,14 +1,11 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
 import { Table } from "@/components/tables";
-import { Eye } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import React, { useState } from "react";
 
-import {
-  useProducts,
-  useDeleteProduct,
-} from "@/lib/api/hooks/useProduct";
+import { useProducts, useDeleteProduct } from "@/lib/api/hooks/useProduct";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
@@ -59,19 +56,14 @@ function Settings() {
       accessorKey: "actions",
       cell: ({ row }: any) => (
         <div className="flex items-center">
+            
           <button
             onClick={() =>
               router.push(`/administration/settings/${row.original._id}`)
             }
-            className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 mr-2 transition-colors"
-            title="Voir">
-            <Eye className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => handleDelete(row.original._id)}
-            className="bg-red-50 hover:bg-red-100 p-2 rounded-full text-red-500 transition-colors"
-            title="Supprimer">
-            <Trash2 className="w-4 h-4" />
+            className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-500 transition-colors"
+            title="Modifier">
+            <Pencil className="w-4 h-4" />
           </button>
         </div>
       ),
@@ -98,7 +90,9 @@ function Settings() {
         addNewRowButtonHref="/administration/settings/add"
         addNewRowButtonText="Ajouter"
         isSearchable={true}
+        searchValue={search}
         onSearchChange={setSearch}
+        useBackendSearch={true}
         pageSizeOptions={[5, 10, 20, 50]}
         pagination={paginationData}
         onPageChange={setPage}

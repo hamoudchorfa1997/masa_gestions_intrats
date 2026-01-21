@@ -67,10 +67,10 @@ export const Sidebar = () => {
   return (
     <div className="w-72 flex-shrink-0 bg-white rounded-md shadow-sm flex flex-col h-full">
       {/* Logo section */}
-      <div className="flex flex-col items-center gap-6 mb-8 pt-20 px-4 flex-shrink-0">
-        <Image src="/images/logo.png" alt="App Logo" width={100} height={100} />
+      <div className="flex flex-col items-center gap-6 mb-8 pt-10 px-4 flex-shrink-0">
+        <Image src="/images/logo.png" alt="App Logo" width={80} height={80} />
         {mounted && (
-          <span className="text-base sm:text-lg text-center font-semibold">
+          <span className="text-base sm:text-base text-center font-semibold">
             {t("app.title")}
           </span>
         )}

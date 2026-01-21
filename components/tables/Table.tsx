@@ -11,6 +11,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { TableToolbar } from "@/components/tables/TableToolbar";
 import { TablePagination } from "@/components/tables/TablePagination";
+import EmptyStateComponent from "@/components/tables/EmptyStateComponent";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/router";
 declare module "@tanstack/react-table" {
@@ -94,7 +95,7 @@ export function Table<TData>({
   pageSizeOptions = [10, 20, 30, 40, 50],
   initialPageSize = 10,
   emptyStateMessage = "no_results_found",
-  emptyStateComponent,
+  emptyStateComponent = <EmptyStateComponent />,
   loading = false,
   loadingComponent,
   toolbarContent,
@@ -206,7 +207,8 @@ export function Table<TData>({
           addNewRowButton={addNewRowButton}
           addNewRowButtonHref={addNewRowButtonHref}
           addNewRowButtonText={addNewRowButtonText}
-          onAddNewRow={onAddNewRow}>
+          onAddNewRow={onAddNewRow}
+        >
           {toolbarContent}
         </TableToolbar>
       )}
@@ -216,7 +218,8 @@ export function Table<TData>({
         <table
           className={`w-full text-sm ${
             locale === "ar" ? "text-right" : "text-left"
-          }`}>
+          }`}
+        >
           <thead className="bg-[#F4F4F4] text-gray-600 font-medium">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
@@ -227,7 +230,8 @@ export function Table<TData>({
                       className={`px-6 py-3 whitespace-nowrap ${
                         // @ts-ignore
                         header.column.columnDef.meta?.headerClassName || ""
-                      }`}>
+                      }`}
+                    >
                       {header.isPlaceholder
                         ? null
                         : flexRender(
@@ -246,7 +250,8 @@ export function Table<TData>({
                 <tr>
                   <td
                     colSpan={table.getVisibleFlatColumns().length}
-                    className="p-4 text-center">
+                    className="p-4 text-center"
+                  >
                     {loadingComponent}
                   </td>
                 </tr>
@@ -268,7 +273,8 @@ export function Table<TData>({
                   className={`hover:bg-gray-50 transition-colors ${
                     onRowClick ? "cursor-pointer" : ""
                   }`}
-                  onClick={() => onRowClick?.(row.original)}>
+                  onClick={() => onRowClick?.(row.original)}
+                >
                   {row.getVisibleCells().map((cell) => {
                     return (
                       <td
@@ -276,7 +282,8 @@ export function Table<TData>({
                         className={`px-6 py-4 align-middle ${
                           // @ts-ignore
                           cell.column.columnDef.meta?.cellClassName || ""
-                        }`}>
+                        }`}
+                      >
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext()
@@ -290,7 +297,8 @@ export function Table<TData>({
               <tr>
                 <td
                   colSpan={table.getVisibleFlatColumns().length}
-                  className="p-8 text-center text-gray-500">
+                  className="p-8 text-center text-gray-500"
+                >
                   {emptyStateComponent || t(emptyStateMessage)}
                 </td>
               </tr>

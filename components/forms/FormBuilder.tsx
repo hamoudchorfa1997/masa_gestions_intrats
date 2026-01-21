@@ -9,7 +9,9 @@ import { Button } from "../ui/button";
 
 import { useTranslation } from "react-i18next";
 import { FormGroupLayout } from "../layout/FormGroupLayout";
-import { ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useRouter } from "next/router";
+import { useRouter as useNavigate } from "next/navigation";
 
 const generateZodSchema = (fields: FormFieldConfig[]) => {
   const schema: Record<string, any> = {};
@@ -70,8 +72,8 @@ const generateZodSchema = (fields: FormFieldConfig[]) => {
           typeof field.isRequired === "string"
             ? field.isRequired
             : typeof validation?.isRequired === "string"
-            ? validation.isRequired
-            : "Ce champ est requis";
+              ? validation.isRequired
+              : "Ce champ est requis";
         fieldSchema = fieldSchema.nonempty(message);
       } else {
         fieldSchema = fieldSchema.optional();
@@ -100,8 +102,8 @@ const generateZodSchema = (fields: FormFieldConfig[]) => {
           typeof field.isRequired === "string"
             ? field.isRequired
             : typeof validation?.isRequired === "string"
-            ? validation.isRequired
-            : "Ce champ est requis";
+              ? validation.isRequired
+              : "Ce champ est requis";
 
         fieldSchema = fieldSchema.refine(
           (value: any) => {
@@ -124,7 +126,7 @@ const generateZodSchema = (fields: FormFieldConfig[]) => {
               return value && value.length > 0;
             }
           },
-          { message }
+          { message },
         );
       } else {
         fieldSchema = fieldSchema.optional();
@@ -371,7 +373,9 @@ const generateZodSchema = (fields: FormFieldConfig[]) => {
       }
     }
 
-    schema[field.name] = fieldSchema;
+    if (field.name) {
+      schema[field.name] = fieldSchema;
+    }
   });
 
   return z.object(schema);
@@ -391,10 +395,10 @@ export const FormBuilder = forwardRef(
       resetButtonText = "common.cancel",
       hasResetButton = false,
     }: FormConfig,
-    ref
+    ref,
   ) => {
     // const schema = generateZodSchema(fields || []);
-
+    const { locale } = useRouter();
     const allFields = [
       ...(fields || []),
       ...(groups?.flatMap((group) => group.fields) || []),
@@ -431,12 +435,13 @@ export const FormBuilder = forwardRef(
     const filteredErrors = groups
       ? Object.fromEntries(
           Object.entries(errors).filter(([key]) =>
-            currentStepFields.includes(key)
-          )
+            currentStepFields.includes(key),
+          ),
         )
       : errors; // If no groups, pass all errors
 
     const { t } = useTranslation();
+    const router = useNavigate();
     const onFormSubmit = async (data: any) => {
       try {
         await onSubmit(data);
@@ -447,6 +452,7 @@ export const FormBuilder = forwardRef(
 
     const handleReset = () => {
       reset(defaultValues);
+      router.back();
     };
 
     return (
@@ -499,12 +505,16 @@ export const FormBuilder = forwardRef(
             disabled={isSubmitting}
             className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center">
             {isSubmitting ? t("en_cours") : t(submitButtonText)}{" "}
-            <ChevronRight size={18} />
+            {locale === "ar" ? (
+              <ChevronLeft size={18} className="ml-2" />
+            ) : (
+              <ChevronRight size={18} />
+            )}
           </Button>
         </div>
       </form>
     );
-  }
+  },
 );
 
 FormBuilder.displayName = "FormBuilder";
