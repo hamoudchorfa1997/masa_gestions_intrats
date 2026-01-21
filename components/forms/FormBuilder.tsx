@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { FormGroupLayout } from "../layout/FormGroupLayout";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRouter } from "next/router";
+import { useRouter as useNavigate } from "next/navigation";
 
 const generateZodSchema = (fields: FormFieldConfig[]) => {
   const schema: Record<string, any> = {};
@@ -71,8 +72,8 @@ const generateZodSchema = (fields: FormFieldConfig[]) => {
           typeof field.isRequired === "string"
             ? field.isRequired
             : typeof validation?.isRequired === "string"
-            ? validation.isRequired
-            : "Ce champ est requis";
+              ? validation.isRequired
+              : "Ce champ est requis";
         fieldSchema = fieldSchema.nonempty(message);
       } else {
         fieldSchema = fieldSchema.optional();
@@ -101,8 +102,8 @@ const generateZodSchema = (fields: FormFieldConfig[]) => {
           typeof field.isRequired === "string"
             ? field.isRequired
             : typeof validation?.isRequired === "string"
-            ? validation.isRequired
-            : "Ce champ est requis";
+              ? validation.isRequired
+              : "Ce champ est requis";
 
         fieldSchema = fieldSchema.refine(
           (value: any) => {
@@ -125,7 +126,7 @@ const generateZodSchema = (fields: FormFieldConfig[]) => {
               return value && value.length > 0;
             }
           },
-          { message }
+          { message },
         );
       } else {
         fieldSchema = fieldSchema.optional();
@@ -394,7 +395,7 @@ export const FormBuilder = forwardRef(
       resetButtonText = "common.cancel",
       hasResetButton = false,
     }: FormConfig,
-    ref
+    ref,
   ) => {
     // const schema = generateZodSchema(fields || []);
     const { locale } = useRouter();
@@ -434,12 +435,13 @@ export const FormBuilder = forwardRef(
     const filteredErrors = groups
       ? Object.fromEntries(
           Object.entries(errors).filter(([key]) =>
-            currentStepFields.includes(key)
-          )
+            currentStepFields.includes(key),
+          ),
         )
       : errors; // If no groups, pass all errors
 
     const { t } = useTranslation();
+    const router = useNavigate();
     const onFormSubmit = async (data: any) => {
       try {
         await onSubmit(data);
@@ -450,13 +452,13 @@ export const FormBuilder = forwardRef(
 
     const handleReset = () => {
       reset(defaultValues);
+      router.back();
     };
 
     return (
       <form
         onSubmit={handleSubmit(onFormSubmit)}
-        className={`space-y-4 ${className}`}
-      >
+        className={`space-y-4 ${className}`}>
         {fields?.map((field) => (
           <FormField
             key={field.name}
@@ -473,8 +475,7 @@ export const FormBuilder = forwardRef(
         <div
           className={`w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-${
             numberCols || 1
-          } gap-4 ${groupsContainerClassName}`}
-        >
+          } gap-4 ${groupsContainerClassName}`}>
           {groups?.map((group, index) => (
             <InputGroup
               key={index}
@@ -487,16 +488,14 @@ export const FormBuilder = forwardRef(
               watch={watch}
               values={watchedValues}
               setValue={setValue}
-              numberCols={numberCols}
-            >
+              numberCols={numberCols}>
               {group.render && group.render()}
             </InputGroup>
           ))}
         </div>
 
         <div
-          className={`flex justify-end gap-10 items-center col-span-${numberCols}  mt-4`}
-        >
+          className={`flex justify-end gap-10 items-center col-span-${numberCols}  mt-4`}>
           <Button variant="outline" type="button" onClick={handleReset}>
             {resetButtonText ? t(resetButtonText) : t("common.cancel")}
           </Button>
@@ -504,8 +503,7 @@ export const FormBuilder = forwardRef(
             type="submit"
             key="submit-button"
             disabled={isSubmitting}
-            className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
-          >
+            className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center">
             {isSubmitting ? t("en_cours") : t(submitButtonText)}{" "}
             {locale === "ar" ? (
               <ChevronLeft size={18} className="ml-2" />
@@ -516,7 +514,7 @@ export const FormBuilder = forwardRef(
         </div>
       </form>
     );
-  }
+  },
 );
 
 FormBuilder.displayName = "FormBuilder";

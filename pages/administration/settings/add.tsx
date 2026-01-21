@@ -36,7 +36,7 @@ function AddProduct() {
     onSubmit: async (data) => {
       try {
         await createMutation.mutateAsync(data);
-        router.push("administration/settings ");
+        router.push("/administration/settings ");
       } catch (error) {
         console.error("Failed to create product", error);
       }
