@@ -1,10 +1,9 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 interface IConsultationOffer {
-  fournisseurName: string;
-  techScore: number;
-  finScore: number;
-  hasDocs: boolean;
+  fournisseurId: mongoose.Types.ObjectId;
+  documents: string[];
+  isSelected: boolean;
 }
 
 export interface IConsultation extends Document {
@@ -15,23 +14,22 @@ export interface IConsultation extends Document {
   invitedFournisseurs: mongoose.Types.ObjectId[];
   status: string;
   offers: IConsultationOffer[];
+  selectedFournisseurId?: mongoose.Types.ObjectId;
 }
 
 const ConsultationOfferSchema = new Schema<IConsultationOffer>(
   {
-    fournisseurName: {
-      type: String,
+    fournisseurId: {
+      type: Schema.Types.ObjectId,
+      ref: "Fournisseur",
       required: true,
     },
-    techScore: {
-      type: Number,
+    documents: {
+      type: [String],
       required: true,
+      default: [],
     },
-    finScore: {
-      type: Number,
-      required: true,
-    },
-    hasDocs: {
+    isSelected: {
       type: Boolean,
       required: true,
       default: false,
@@ -73,6 +71,11 @@ const ConsultationSchema = new Schema<IConsultation>(
       type: [ConsultationOfferSchema],
       required: true,
       default: [],
+    },
+    selectedFournisseurId: {
+      type: Schema.Types.ObjectId,
+      ref: "Fournisseur",
+      required: false,
     },
   },
   {

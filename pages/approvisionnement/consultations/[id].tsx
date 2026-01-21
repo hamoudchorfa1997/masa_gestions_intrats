@@ -1,17 +1,45 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
-import { useConsultation } from "@/lib/api/hooks/useConsultations";
+import { useConsultation, useAttribuerConsultation } from "@/lib/api/hooks/useConsultations";
 import { GetServerSidePropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useRouter } from "next/router";
 import { format } from "date-fns";
-import { ArrowLeft, Calendar, Users, Clock, FileText } from "lucide-react";
+import { ArrowLeft, Calendar, Users, Clock, FileText, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AttribuerConsultationModal } from "@/components/forms/AttribuerConsultationModal";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 function ConsultationDetails() {
   const router = useRouter();
   const { id } = router.query;
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const { toast } = useToast();
 
   const { data: consultation, isLoading } = useConsultation(id as string);
+  const attribuerMutation = useAttribuerConsultation();
+
+  const handleConfirmAttribution = async (fournisseurId: string) => {
+    if (id) {
+      try {
+        await attribuerMutation.mutateAsync({
+          id: id as string,
+          fournisseurId,
+        });
+        setIsModalOpen(false);
+        toast({
+          title: "Succès",
+          description: "Consultation attribuée avec succès!",
+        });
+      } catch (error: any) {
+        toast({
+          title: "Erreur",
+          description: error?.response?.data?.message || "Erreur lors de l'attribution de la consultation",
+          variant: "destructive",
+        });
+      }
+    }
+  };
 
   if (isLoading) {
     return (
@@ -80,7 +108,20 @@ function ConsultationDetails() {
           <ArrowLeft className="w-4 h-4" />
           Retour
         </Button>
-        {getStatusBadge(consultation.status)}
+        <div className="flex items-center gap-3">
+          {consultation.status === "OPEN" &&
+           consultation.offers &&
+           consultation.offers.length > 0 && (
+            <Button
+              onClick={() => setIsModalOpen(true)}
+              className="bg-green-600 hover:bg-green-700 flex items-center gap-2"
+            >
+              <Award className="w-4 h-4" />
+              Attribuer la consultation
+            </Button>
+          )}
+          {getStatusBadge(consultation.status)}
+        </div>
       </div>
 
       {/* Main Info Card */}
@@ -295,24 +336,15 @@ function ConsultationDetails() {
                         Fournisseur
                       </th>
                       <th className="text-left px-4 py-3 text-sm font-medium">
-                        Score Technique
-                      </th>
-                      <th className="text-left px-4 py-3 text-sm font-medium">
-                        Score Financier
-                      </th>
-                      <th className="text-left px-4 py-3 text-sm font-medium">
-                        Score Total
-                      </th>
-                      <th className="text-left px-4 py-3 text-sm font-medium">
-                        Documents
+                        Statut
                       </th>
                     </tr>
                   </thead>
                   <tbody>
                     {consultation.offers.map((offer: any, index: number) => {
-                      const totalScore = Math.round(
-                        (offer.techScore + offer.finScore) / 2
-                      );
+                      const fournisseur = typeof offer.fournisseurId === "object" 
+                        ? offer.fournisseurId 
+                        : null;
                       return (
                         <tr
                           key={index}
@@ -321,55 +353,16 @@ function ConsultationDetails() {
                           }
                         >
                           <td className="px-4 py-3 text-sm font-medium text-gray-900 border-b border-gray-200">
-                            {offer.fournisseurName || "N/A"}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
-                            <div className="flex items-center gap-2">
-                              <span>{offer.techScore}%</span>
-                              <div className="w-20 bg-gray-200 rounded-full h-2">
-                                <div
-                                  className="bg-blue-500 h-2 rounded-full"
-                                  style={{
-                                    width: `${offer.techScore}%`,
-                                  }}
-                                />
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
-                            <div className="flex items-center gap-2">
-                              <span>{offer.finScore}%</span>
-                              <div className="w-20 bg-gray-200 rounded-full h-2">
-                                <div
-                                  className="bg-green-500 h-2 rounded-full"
-                                  style={{
-                                    width: `${offer.finScore}%`,
-                                  }}
-                                />
-                              </div>
-                            </div>
+                            {fournisseur?.name || "N/A"}
                           </td>
                           <td className="px-4 py-3 text-sm border-b border-gray-200">
-                            <span
-                              className={`font-semibold ${
-                                totalScore >= 80
-                                  ? "text-green-600"
-                                  : totalScore >= 60
-                                  ? "text-yellow-600"
-                                  : "text-red-600"
-                              }`}
-                            >
-                              {totalScore}%
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 text-sm border-b border-gray-200">
-                            {offer.hasDocs ? (
-                              <span className="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-medium">
-                                ✓ Fournis
+                            {offer.isSelected ? (
+                              <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                                ✓ Sélectionné
                               </span>
                             ) : (
-                              <span className="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-medium">
-                                ✗ Manquants
+                              <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs font-medium">
+                                En attente
                               </span>
                             )}
                           </td>
@@ -401,6 +394,15 @@ function ConsultationDetails() {
           </div>
         </div>
       </div>
+
+      {/* Attribution Modal */}
+      <AttribuerConsultationModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        offers={consultation.offers || []}
+        onConfirm={handleConfirmAttribution}
+        isLoading={attribuerMutation.isPending}
+      />
     </div>
   );
 }

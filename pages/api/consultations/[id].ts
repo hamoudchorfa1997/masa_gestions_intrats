@@ -2,8 +2,9 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Consultation from "@/models/Consultation";
 import Besoin from "@/models/Besoin";
-import Campaign from "@/models/Campaign";
-import Product from "@/models/Product";
+// Import Campaign and Product models to ensure they're registered before population
+import "@/models/Campaign";
+import "@/models/Product";
 import Fournisseur from "@/models/Fournisseur";
 
 export default async function handler(
@@ -84,6 +85,50 @@ async function handleGet(id: string, res: NextApiResponse) {
       } catch (populateError) {
         console.error("Error populating invitedFournisseurs:", populateError);
         // Continue without populate if it fails
+      }
+    }
+
+    // Populate fournisseur details in offers
+    if (consultation.offers && Array.isArray(consultation.offers) && consultation.offers.length > 0) {
+      try {
+        console.log("Populating fournisseurs in offers");
+        const fournisseurIds = consultation.offers
+          .map((offer: any) => offer.fournisseurId)
+          .filter(Boolean);
+        
+        if (fournisseurIds.length > 0) {
+          const fournisseurs = await Fournisseur.find({
+            _id: { $in: fournisseurIds }
+          }).lean();
+
+          // Map fournisseur details to offers
+          consultation.offers = consultation.offers.map((offer: any) => {
+            const fournisseur = fournisseurs.find(
+              (f: any) => f._id.toString() === offer.fournisseurId?.toString()
+            );
+            return {
+              ...offer,
+              fournisseurId: fournisseur || offer.fournisseurId,
+            };
+          });
+        }
+      } catch (populateError) {
+        console.error("Error populating fournisseurs in offers:", populateError);
+        // Continue without populate if it fails
+      }
+    }
+
+    // Populate selectedFournisseurId if it exists
+    if (consultation.selectedFournisseurId) {
+      try {
+        const selectedFournisseur = await Fournisseur.findById(
+          consultation.selectedFournisseurId
+        ).lean();
+        if (selectedFournisseur) {
+          consultation.selectedFournisseurId = selectedFournisseur;
+        }
+      } catch (populateError) {
+        console.error("Error populating selectedFournisseurId:", populateError);
       }
     }
 
