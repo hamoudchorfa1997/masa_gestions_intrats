@@ -13,6 +13,7 @@ import {
 import { useProducts } from "@/lib/api/hooks/useProduct";
 import { useEditDefaultValues } from "@/hooks/useEditDefaultvalues";
 import toast from "react-hot-toast";
+import { BESOIN_STATUS } from "@/constants/status";
 
 function EditBesoin() {
   const { t } = useTranslation();
@@ -79,7 +80,7 @@ function EditBesoin() {
             type: "select",
             label: t("approvisionnement.status"),
             isRequired: true,
-            options: ["DRAFT", "SENT", "APPROVED"].map((s) => ({
+            options: Object.values(BESOIN_STATUS).map((s) => ({
               label: t(`approvisionnement.${s.toLowerCase()}`),
               value: s,
             })),

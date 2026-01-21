@@ -74,9 +74,13 @@
     "cancel": "Annuler",
     "en_cours": "En cours",
     "others": "Autres",
-    "add": "Ajouter"
+    "add": "Ajouter",
+    "previewable": "Fichier prévisualisable",
+    "no_data": "Aucune donnée",
+    "loading": "Chargement..."
   },
   "approvisionnement": {
+    "products": "Produits",
     "demandes": "Demandes d'intrants",
     "product": "Produit",
     "quantity": "Quantité",
@@ -91,6 +95,8 @@
     "status": "Statut",
     "draft": "Brouillon",
     "sent": "Envoyé",
+    "caam_sent": "Envoyé à la CAAM",
+    "caam_approved": "Approuvé par la CAAM",
     "approved": "Approuvé"
   },
   "campaign": {
@@ -114,13 +120,17 @@
     "SENT": "Envoyé",
     "APPROVED": "Approuvé",
     "CAAM_SENT": "Envoyé à la CAAM",
-    "confirm_delete": "Êtes-vous sûr de vouloir supprimer ce besoin ?"
+    "confirm_delete": "Êtes-vous sûr de vouloir supprimer ce besoin ?",
+    "created_at": "Créé le"
   },
   "actions": {
     "actions": "Actions",
     "view": "Voir",
     "edit": "Modifier",
     "delete": "Supprimer",
+    "preview": "Aperçu",
+    "download": "Télécharger",
+    "details": "Détails",
     "add": "Ajouter",
     "loading_creation": "Création en cours...",
     "loading_update": "Mise à jour en cours...",

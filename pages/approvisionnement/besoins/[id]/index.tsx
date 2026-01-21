@@ -7,12 +7,17 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
 import { FilePreview } from "@/components/common/FilePreview";
+import { BESOIN_STATUS } from "@/constants/status";
 
 function ViewBesoin() {
   const router = useRouter();
   const { t } = useTranslation();
   const { id } = router.query;
   const { data: besoin, isLoading } = useBesoin(id as string);
+  const isEditDisabled =
+    typeof besoin?.status === "string" &&
+    BESOIN_STATUS.CAAM_SENT.includes(besoin.status);
+
   console.log("Besoin data:", besoin);
   if (isLoading) {
     return <div className="p-8 text-center">{t("common.loading")}</div>;
@@ -51,11 +56,24 @@ function ViewBesoin() {
           >
             <ArrowLeft className="w-6 h-6" />
           </button>
-          {t("navigation.view_besoins")}
+          {t("actions.details")}
         </h1>
         <button
-          onClick={() => router.push(`/approvisionnement/besoins/${id}/edit`)}
-          className="flex items-center gap-2 px-4 py-2 bg-[#335D03] text-white rounded-md hover:bg-[#4a7d05]"
+          disabled={isEditDisabled}
+          onClick={() => {
+            if (isEditDisabled) return;
+            router.push(`/approvisionnement/besoins/${id}/edit`);
+          }}
+          className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors
+    ${
+      isEditDisabled
+        ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+        : "bg-[#335D03] text-white hover:bg-[#4a7d05]"
+    }
+  `}
+          title={
+            isEditDisabled ? t("besoins.edit_disabled_sent") : t("actions.edit")
+          }
         >
           <Edit className="w-4 h-4" />
           {t("actions.edit")}
@@ -68,8 +86,9 @@ function ViewBesoin() {
             {t("approvisionnement.campaign")}
           </h3>
           <p className="text-lg font-medium">
-            {typeof besoin.campaignId === "object" && besoin.campaignId?.name
-              ? besoin.campaignId.name
+            {typeof besoin.campaignId === "object" &&
+            (besoin.campaignId as any)?.name
+              ? (besoin.campaignId as any).name
               : "N/A"}
           </p>
         </div>
@@ -100,7 +119,7 @@ function ViewBesoin() {
 
         <div className="bg-gray-50 p-4 rounded-lg">
           <h3 className="text-sm font-medium text-gray-500 mb-1">
-            {t("common.created_at")}
+            {t("besoins.created_at")}
           </h3>
           <p className="text-lg font-medium">
             {besoin.createdAt
@@ -147,8 +166,8 @@ function ViewBesoin() {
                   <tr key={index}>
                     <td className="px-6 py-4 whitespace-nowrap">
                       {typeof product.productId === "object" &&
-                      product.productId?.name
-                        ? product.productId.name
+                      (product.productId as any)?.name
+                        ? (product.productId as any).name
                         : "N/A"}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-center">
@@ -156,8 +175,8 @@ function ViewBesoin() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-center">
                       {typeof product.productId === "object" &&
-                      product.productId?.unit
-                        ? product.productId.unit
+                      (product.productId as any)?.unit
+                        ? (product.productId as any).unit
                         : "-"}
                     </td>
                   </tr>

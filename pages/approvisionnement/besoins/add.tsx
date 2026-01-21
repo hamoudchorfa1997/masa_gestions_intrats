@@ -10,6 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
 import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
 import toast from "react-hot-toast";
+import { BESOIN_STATUS } from "@/constants/status";
 
 const schema = z.object({
   campaignId: z.string().min(1, "La campagne est requise"),
@@ -42,7 +43,7 @@ function AddBesoin() {
   } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
-      status: "DRAFT",
+      status: BESOIN_STATUS.DRAFT,
     },
   });
   const formConfig: FormConfig = {
@@ -71,7 +72,7 @@ function AddBesoin() {
             type: "select",
             label: t("approvisionnement.status"),
             isRequired: true,
-            options: ["DRAFT", "SENT", "APPROVED"].map((s) => ({
+            options: Object.values(BESOIN_STATUS).map((s) => ({
               label: t(`approvisionnement.${s.toLowerCase()}`),
               value: s,
             })),

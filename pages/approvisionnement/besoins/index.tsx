@@ -16,6 +16,7 @@ import React from "react";
 import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
 import { useProducts } from "@/lib/api/hooks/useProduct";
 import { useTranslation } from "react-i18next";
+import { BESOIN_STATUS } from "@/constants/status";
 
 function Besoins() {
   const router = useRouter();
@@ -36,7 +37,7 @@ function Besoins() {
     search: debouncedSearch,
   });
   const { data: campaigns, isLoading: isLoadingCampaigns } = useCampagnes();
-  const { data: products, isLoading: isLoadingProducts } = useProducts();
+
   const deleteMutation = useDeleteBesoin();
   console.log("Besoins data:", besoins);
   console.log("Campaign:", campaigns);
@@ -82,13 +83,18 @@ function Besoins() {
     {
       header: t("besoins.status"),
       accessorKey: "status",
+      cell: ({ row }: any) => {
+        const status = row.original.status?.toLowerCase();
+        return t(`approvisionnement.${status}`);
+      },
     },
+
     {
       header: t("actions.actions"),
       accessorKey: "_id",
       cell: ({ row }: any) => {
         console.log("STATUS:", row.original.status);
-        const isLocked = row.original.status === "CAAM_SENT";
+        const isLocked = row.original.status === BESOIN_STATUS.CAAM_SENT;
 
         return (
           <div className="flex gap-2">
