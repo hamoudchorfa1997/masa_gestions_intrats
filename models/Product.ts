@@ -1,8 +1,10 @@
 import mongoose, { Schema} from "mongoose";
 
+
 export interface IProduct extends Document {
   name: string;
   unit: string;
+  capacityHa: number;
 }
 
 const ProductSchema = new Schema<IProduct>(
@@ -15,6 +17,10 @@ const ProductSchema = new Schema<IProduct>(
       type: String,
       required: true,
       enum: ["kg", "ton","littre"],
+    },
+    capacityHa: {
+      type: Number,
+      required: true,
     },
   },
   {

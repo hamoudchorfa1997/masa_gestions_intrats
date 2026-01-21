@@ -137,5 +137,23 @@
     "caam_sent": "مرسل إلى CAAM",
     "caam_approved": "معتمد من CAAM",
     "approved": "معتمد"
-  }
+  },
+  "name": "الإسم",
+  "unit": "الوحدة",
+  "kg": "كلغ",
+  "littre": "لتر",
+  "ton": "طن",
+  "capacitePoduit": {
+    "Hictar": "الطاقة الإنتاجية لكل هكتار"
+  },
+  "capacitePoduitParHictar": "الطاقة الإنتاجية لكل هكتار",
+  "capacite Poduit Par Hictar": "الطاقة الإنتاجية لكل هكتار",
+  "product": "المنتج",
+  "Ajouter un produit": "أضف منتجًا",
+  "Ajouter Produit": "أضف منتجًا",
+  "buttons": {
+    "update": "تحديث"
+  },
+  "Modifier le produit": "تعديل المنتج",
+  "Modifier un produit": "تعديل منتج"
 }

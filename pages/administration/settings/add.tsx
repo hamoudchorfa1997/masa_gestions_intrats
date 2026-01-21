@@ -8,51 +8,58 @@ import { useRouter } from "next/router";
 import { ChevronRight } from "lucide-react";
 import type { FormConfig } from "@/components/forms/types";
 import { useCreateProduct } from "@/lib/api/hooks/useProduct";
+import { useTranslation } from "react-i18next";
 
 function AddProduct() {
   const router = useRouter();
   const formRef = useRef<any>(null);
   const createMutation = useCreateProduct();
+  const {t }= useTranslation();
 
   const formConfig: FormConfig = {
     fields: [
       {
         name: "name",
         type: "text",
-        label: "Nom",
-        placeholder: "Ex: ABC Supplies",
+        label: t("name"),
         isRequired: true,
       },
       {
         name: "unit",
         type: "text",
-        label: "unit",
-        placeholder: "Ex: ABC Supplies",
+        label: t("unit"),
         isRequired: true,
       },
+      {
+        name: "capacityHa",
+        type: "number",
+        label: t("capacite Poduit Par Hictar"),
+        isRequired: true,
+      },
+     
       
-    ],
-    submitButtonText: "Créer",
+    ],    
     onSubmit: async (data) => {
       try {
         await createMutation.mutateAsync(data);
-        router.push("administration/settings ");
+        router.push("/administration/settings ");
       } catch (error) {
         console.error("Failed to create product", error);
       }
     },
+
   };
 
   return (
     <div className="p-8 max-w-[1200px] mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Ajouter un produit</h1>
+      <h1 className="text-2xl font-bold mb-6">{t("Ajouter Produit")}</h1>
       <FormBuilder ref={formRef} {...formConfig} />
     </div>
   );
 }
 
 export default withAppLayout({
-  headerTitle: () => "Produit",
+  headerTitle: (t) => t("product"),
 })(AddProduct);
 
 export async function getStaticProps({ locale }: GetStaticPropsContext) {

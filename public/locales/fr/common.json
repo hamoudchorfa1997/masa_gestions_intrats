@@ -75,6 +75,7 @@
     "en_cours": "En cours",
     "others": "Autres",
     "add": "Ajouter",
+    "edit": "Modifier",
     "previewable": "Fichier prévisualisable",
     "no_data": "Aucune donnée",
     "loading": "Chargement...",
@@ -142,5 +143,23 @@
     "delete_error": "Erreur lors de la suppression"
   },
   "loading": "Chargement...",
-  "settings": "Paramètres"
+  "settings": "Paramètres",
+  "name": "Nom",
+  "unit": "Unité",
+  "kg": "Kg",
+  "littre": "Littre",
+  "ton": "Ton",
+  "capacitePoduit": {
+    "Hictar": "capacitePoduit/Hictar"
+  },
+  "capacitePoduitParHictar": "CapaciteProduitParHictar",
+  "capacite Poduit Par Hictar": "capacite Poduit Par Hictar",
+  "product": "Produit",
+  "Ajouter un produit": "Ajouter un produit",
+  "Ajouter Produit": "Ajouter produit",
+  "buttons": {
+    "update": "Mettre à jour"
+  },
+  "Modifier le produit": "Modifier le produit",
+  "Modifier un produit": "Modifier un produit"
 }

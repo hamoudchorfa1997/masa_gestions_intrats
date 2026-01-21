@@ -1,5 +1,5 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
-import { useBesoin } from "@/lib/api/hooks/useBesoins";
+import { useBesoin, useUpdateBesoin } from "@/lib/api/hooks/useBesoins";
 import { useFournisseurs } from "@/lib/api/hooks/useFournisseurs";
 import { useCreateConsultation } from "@/lib/api/hooks/useConsultations";
 import { GetServerSidePropsContext } from "next";
@@ -20,6 +20,7 @@ function BesoinDetails() {
   const { data: besoin, isLoading } = useBesoin(id as string);
   const { data: fournisseursData } = useFournisseurs({ limit: 100 });
   const createConsultation = useCreateConsultation();
+  const updateBesoin = useUpdateBesoin();
 
   const fournisseurOptions = useMemo(() => {
     return (
@@ -79,7 +80,13 @@ function BesoinDetails() {
   if (!besoin) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p>Besoin non trouvé</p>
+        <p className="text-red-600 mb-4">Besoin non trouvé</p>
+        <p className="text-sm text-gray-600 mb-4">
+          ID recherché: {id}
+        </p>
+        <Button onClick={() => router.push("/approvisionnement/consultations")}>
+          Retour aux consultations
+        </Button>
       </div>
     );
   }
@@ -91,6 +98,13 @@ function BesoinDetails() {
 
   const handleFormSubmit = async (data: any) => {
     try {
+      // Update besoin status from CAAM_SENT to CAAM_APPROVED FIRST
+      await updateBesoin.mutateAsync({
+        id: id as string,
+        data: { status: "CAAM_APPROVED" },
+      });
+
+      // Then create the consultation
       await createConsultation.mutateAsync({
         besoinsId: id as string,
         launchDateAt: new Date(data.dateLancement).toISOString(),
@@ -103,8 +117,11 @@ function BesoinDetails() {
         title: "Succès",
         description: "Consultation créée avec succès",
       });
-      router.push("/approvisionnement");
+      
+      // Redirect to consultations page
+      router.push("/approvisionnement/consultations");
     } catch (error: any) {
+      console.error("Error creating consultation:", error);
       toast({
         title: "Erreur",
         description:
@@ -113,10 +130,6 @@ function BesoinDetails() {
         variant: "destructive",
       });
     }
-  };
-
-  const handleCancel = () => {
-    router.back();
   };
 
   return (
@@ -207,22 +220,14 @@ function BesoinDetails() {
           <div className="hidden lg:block w-px bg-gray-200" />
 
           {/* Right Side - Form */}
-          <div className="lg:w-[380px] p-6">
+          <div className="lg:w-[400px] p-6 bg-gray-50/50">
+            <h3 className="text-gray-700 font-medium mb-4">Lancer la consultation</h3>
             <FormBuilder
               fields={formFields}
               onSubmit={handleFormSubmit}
               submitButtonText="Enregistrer"
               className="space-y-5"
             />
-            <div className="flex justify-start mt-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleCancel}
-              >
-                Cancel
-              </Button>
-            </div>
           </div>
         </div>
       </div>

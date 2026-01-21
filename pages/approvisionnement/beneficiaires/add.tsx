@@ -46,7 +46,7 @@ function AddBeneficiaires() {
       {
         fields: [
           {
-            name: "allowedProducts",
+            name: "products",
             type: "product",
           },
         ],

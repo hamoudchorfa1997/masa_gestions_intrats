@@ -25,22 +25,28 @@ async function handleGet(
   res: NextApiResponse<PaginatedResponse<IBesoin>>
 ) {
   try {
-    const { page = 1, limit = 10, search = "" } = req.query;
+    const { page = 1, limit = 10, search = "", status } = req.query;
 
-    const matchStage = search
-      ? {
-          $or: [
-            { "campaign.name": { $regex: search as string, $options: "i" } },
-            {
-              "products.product.name": {
-                $regex: search as string,
-                $options: "i",
-              },
-            },
-            { status: { $regex: search as string, $options: "i" } },
-          ],
-        }
-      : {};
+    // Build match stage for filtering
+    const matchStage: any = {};
+
+    // Add status filter if provided
+    if (status && typeof status === "string") {
+      matchStage.status = status;
+    }
+
+    // Add search filter if provided
+    if (search) {
+      matchStage.$or = [
+        { "campaign.name": { $regex: search as string, $options: "i" } },
+        {
+          "products.product.name": {
+            $regex: search as string,
+            $options: "i",
+          },
+        },
+      ];
+    }
 
     const pipeline: any = [
       {
@@ -87,14 +93,31 @@ async function handleGet(
         },
       },
 
-      { $match: matchStage },
+      ...(Object.keys(matchStage).length > 0 ? [{ $match: matchStage }] : []),
       { $sort: { createdAt: -1 } },
       { $skip: (Number(page) - 1) * Number(limit) },
       { $limit: Number(limit) },
     ];
 
     const data = await Besoin.aggregate(pipeline);
-    const total = await Besoin.countDocuments();
+    
+    // Count with same filters
+    const countPipeline: any = [
+      {
+        $lookup: {
+          from: "campaigns",
+          localField: "campaignId",
+          foreignField: "_id",
+          as: "campaign",
+        },
+      },
+      { $unwind: "$campaign" },
+      ...(Object.keys(matchStage).length > 0 ? [{ $match: matchStage }] : []),
+      { $count: "total" },
+    ];
+
+    const countResult = await Besoin.aggregate(countPipeline);
+    const total = countResult.length > 0 ? countResult[0].total : 0;
 
     return res.status(200).json({
       data,
