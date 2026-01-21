@@ -68,25 +68,47 @@ async function handleGet(
 async function handlePost(req: NextApiRequest, res: NextApiResponse) {
   try {
 
-    const { nni } = req.body;
+    const { nni, phoneNumber } = req.body;
+    const response = await axios.post(
+      process.env.ANRPTS_PERSON_API!,
+      {
+        nni: nni,
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+          "entity-api-key": process.env.ANRPTS_PERSON_API_KEY || "",
+        },
+      },
+    );
+    // if response is not successful
+    if (response.status !== 200) {
+      return res.status(400).json({
+        message: "Erreur lors de la récupération des données de la personne",
+      });
+    }
+    const person = response.data.personne;
+    const newBeneficiaire = new Beneficiaire({
+      nni: person.nni,
+      nameFr: person.prenomFr,
+      nameAr: person.prenomAr,
+      fatherNameFr: person.perePrenomFr,
+      fatherNameAr: person.perePrenomAr,
+      gender: person.sexeCode,
+      dateOfBirth: person.dateNaissance,
+      placeOfBirthFr: person.lieuNaissanceFr,
+      placeOfBirthAr: person.lieuNaissanceAr,
+      nationalitiesAr: person.nationalitiesAr,
+      nationalitiesFr: person.nationalities,
+      personType: person.typePersonne,
+      phoneNumber: phoneNumber,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    await newBeneficiaire.save();
 
 
-
-const response = await axios.post(
-  process.env.ANRPTS_PERSON_API!,
-  {
-    nni: nni,
-  },
-  {
-    headers: {
-      "Content-Type": "application/json",
-      "entity-api-key": process.env.ANRPTS_PERSON_API_KEY || "",
-    },
-  },
-);
-console.log("ANRPTS API response data:", response.data);
-    // const beneficiaire = await Beneficiaire.create(req.body);
-    return res.status(201).json({message: "Test success"});
+    return res.status(201).json({ person: response.data.personne });
   } catch (error: any) {
     console.error("Error creating beneficiaire:", error);
 

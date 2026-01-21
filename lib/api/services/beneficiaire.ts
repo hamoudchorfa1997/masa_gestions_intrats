@@ -16,7 +16,7 @@ export const beneficiairesService = {
     return data;
   },
 
-  create: async (beneficiaire: Partial<IBeneficiaire>) => {
+  create: async (beneficiaire: Partial<IBeneficiaire & any>) => {
     const { data } = await apiClient.post<IBeneficiaire>(
       "beneficiaires",
       beneficiaire

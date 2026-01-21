@@ -108,7 +108,7 @@ export function ProductField({ field, control, register }: any) {
           <input
             type="number"
             disabled={!isSelected}
-            {...register(field.product.quantityName, { valueAsNumber: true })}
+            {...register(field.product?.quantityName, { valueAsNumber: true })}
             className="bg-transparent text-right w-full font-mono"
           />
           <span className="ml-3 text-gray-400 font-bold uppercase">

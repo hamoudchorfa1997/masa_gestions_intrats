@@ -2,12 +2,16 @@ import { withAppLayout } from "@/components/layout/withAppLayout";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useTranslation } from "next-i18next";
-import React, { useState } from "react";
-import { ArrowRight, FileSpreadsheet } from "lucide-react";
+import {  FileSpreadsheet } from "lucide-react";
 import { FormBuilder, FormConfig } from "@/components/forms";
+import { useCreateBeneficiaire } from "@/lib/api/hooks/useBeneficiaire";
 
 function AddBeneficiaires() {
   const { t } = useTranslation("common");
+
+
+  const createBeneficiaire = useCreateBeneficiaire();
+
  
   const formConfig: FormConfig = {
     numberCols: 2,
@@ -15,12 +19,12 @@ function AddBeneficiaires() {
       {
         fields: [
           {
-            name: "centre",
+            name: "campaignId",
             type: "select",
-            label: "Centre",
+            label: "Campagne",
             options: [
-              { label: "Centre 1", value: "centre1" },
-              { label: "Centre 2", value: "centre2" },
+              { label: "Campagne 1", value: "campagne1" },
+              { label: "Campagne 2", value: "campagne2" },
             ],
             isRequired: true,
           },
@@ -31,15 +35,14 @@ function AddBeneficiaires() {
             isRequired: true,
             minLength: 10,
             maxLength: 10,
-
           },
           {
-            name: "telephone",
+            name: "phoneNumber",
             type: "text",
             label: "Téléphone",
           },
           {
-            name: "date",
+            name: "dateAdded",
             type: "date",
             label: "Date",
           },
@@ -48,7 +51,7 @@ function AddBeneficiaires() {
       {
         fields: [
           {
-            name: "ureaSelected",
+            name: "productsAllocated",
             type: "product",
             headerTitle: {
               left: t("approvisionnement.product"),
@@ -62,7 +65,7 @@ function AddBeneficiaires() {
             },
           },
           {
-            name: "dapSelected",
+            name: "productsAllocated",
             type: "product",
             label: "DAP",
             product: {
@@ -75,7 +78,10 @@ function AddBeneficiaires() {
       },
     ],
     onSubmit: (data: any) => {
-      console.log("Form data submitted:", data);
+      createBeneficiaire.mutateAsync({
+        ...data,
+      })
+
     },
     submitButtonText: "Enregistrer",
     hasResetButton: true,
@@ -87,7 +93,7 @@ function AddBeneficiaires() {
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-xl font-semibold mb-6">Liste des bénéficiaires</h1>
+        <h1 className="text-xl font-semibold mb-6">Ajouter un bénéficiaire</h1>
 
         <div className="bg-white rounded-lg shadow-sm">
           {/* Section Upload Excel */}
