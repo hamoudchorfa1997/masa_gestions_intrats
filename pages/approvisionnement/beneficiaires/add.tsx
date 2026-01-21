@@ -5,11 +5,12 @@ import { useTranslation } from "next-i18next";
 import { ArrowRight, FileSpreadsheet } from "lucide-react";
 import { FormBuilder, FormConfig } from "@/components/forms";
 import { useCreateBeneficiaire } from "@/lib/api/hooks/useBeneficiaire";
+import { toast } from "@/hooks/use-toast";
+import { useRouter } from "next/router";
 
 function AddBeneficiaires() {
   const { t } = useTranslation("common");
-
-
+  const router = useRouter();
   const createBeneficiaire = useCreateBeneficiaire();
 
  
@@ -23,8 +24,8 @@ function AddBeneficiaires() {
             type: "select",
             label: "Campagne",
             options: [
-              { label: "Campagne 1", value: "campagne1" },
-              { label: "Campagne 2", value: "campagne2" },
+              { label: "Campagne 1", value: "6967bd6352da06db79093c9d" },
+              { label: "Campagne 2", value: "696a6bb981f3e9d4413cd342" },
             ],
             isRequired: true,
           },
@@ -57,11 +58,42 @@ function AddBeneficiaires() {
         ],
       },
     ],
-    onSubmit: (data: any) => {
-      createBeneficiaire.mutateAsync({
-        ...data,
-      })
+    onSubmit: async (data: any) => {
 
+      const filtredProducts =
+        data.products
+          ?.filter((p: any) => p.selected)
+          .map((p: any) => ({
+            productId: p.productId,
+            quantity: p.quantity,
+          })) || [];
+
+      try {
+        await createBeneficiaire.mutateAsync({
+          nni: data.nni,
+          phoneNumber: data.phoneNumber,
+          dateAdded: data.dateAdded,
+          products: filtredProducts,
+          campaignId: data.campaignId,
+        });
+
+        toast({
+          title: "Succès",
+          description: "Bénéficiaire ajouté avec succès",
+          
+        });
+
+        // Rediriger vers la liste des bénéficiaires
+        router.push("/approvisionnement/beneficiaires");
+      } catch (error: any) {
+        toast({
+          title: "Erreur",
+          description:
+            error.response?.data?.message ||
+            "Erreur lors de l'ajout du bénéficiaire",
+          variant: "destructive",
+        });
+      }
     },
     submitButtonText: "Enregistrer",
     hasResetButton: true,

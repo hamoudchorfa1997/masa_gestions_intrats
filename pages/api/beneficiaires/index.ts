@@ -4,6 +4,7 @@ import Beneficiaire from "@/models/Beneficiaire";
 import { PaginatedResponse } from "@/types/api";
 import { IBeneficiaire } from "@/models";
 import axios from "axios";
+import BeneficiaireCampain from "@/models/BeneficiaireCampain";
 
 export default async function handler(
   req: NextApiRequest,
@@ -68,47 +69,93 @@ async function handleGet(
 async function handlePost(req: NextApiRequest, res: NextApiResponse) {
   try {
 
-    const { nni, phoneNumber } = req.body;
-    const response = await axios.post(
-      process.env.ANRPTS_PERSON_API!,
-      {
-        nni: nni,
-      },
-      {
-        headers: {
-          "Content-Type": "application/json",
-          "entity-api-key": process.env.ANRPTS_PERSON_API_KEY || "",
-        },
-      },
-    );
-    // if response is not successful
-    if (response.status !== 200) {
+    const { nni, phoneNumber, dateAdded, products, campaignId } = req.body;
+
+    // Validation des données requises
+    if (!nni || !campaignId) {
       return res.status(400).json({
-        message: "Erreur lors de la récupération des données de la personne",
+        message: "Le NNI et la campagne sont obligatoires",
       });
     }
-    const person = response.data.personne;
-    const newBeneficiaire = new Beneficiaire({
-      nni: person.nni,
-      nameFr: person.prenomFr,
-      nameAr: person.prenomAr,
-      fatherNameFr: person.perePrenomFr,
-      fatherNameAr: person.perePrenomAr,
-      gender: person.sexeCode,
-      dateOfBirth: person.dateNaissance,
-      placeOfBirthFr: person.lieuNaissanceFr,
-      placeOfBirthAr: person.lieuNaissanceAr,
-      nationalitiesAr: person.nationalitiesAr,
-      nationalitiesFr: person.nationalities,
-      personType: person.typePersonne,
-      phoneNumber: phoneNumber,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
-    await newBeneficiaire.save();
 
+    let beneficiaire = await Beneficiaire.findOne({ nni: nni });
+    if (!beneficiaire) {
+      try {
+        const response = await axios.post(
+          process.env.ANRPTS_PERSON_API!,
+          {
+            nni: nni,
+          },
+          {
+            headers: {
+              "Content-Type": "application/json",
+              "entity-api-key": process.env.ANRPTS_PERSON_API_KEY || "",
+            },
+          },
+        );
+        
+        // Vérifier si la réponse contient les données de la personne
+        if (!response.data || !response.data.personne) {
+          return res.status(400).json({
+            message: "Aucune personne trouvée avec ce NNI",
+          });
+        }
+        
+        const personData = response.data.personne;
+        const beneficiaireData = {
+          nni: personData.nni,
+          nameFr: personData.prenomFr,
+          nameAr: personData.prenomAr,
+          fatherNameFr: personData.perePrenomFr,
+          fatherNameAr: personData.perePrenomAr,
+          gender: personData.sexeCode,
+          dateOfBirth: personData.dateNaissance,
+          placeOfBirthFr: personData.lieuNaissanceFr,
+          placeOfBirthAr: personData.lieuNaissanceAr,
+          nationalitiesAr: personData.nationalitiesAr,
+          nationalitiesFr: personData.nationalities,
+          personType: personData.typePersonne,
+          phoneNumber: phoneNumber,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        };
+        beneficiaire = await Beneficiaire.create(beneficiaireData);
+      } catch (apiError: any) {
+        console.error("Erreur API ANRPTS:", apiError.response?.data || apiError.message);
+        
+        // Gestion spécifique des erreurs de l'API ANRPTS
+        if (apiError.response?.status === 400) {
+          return res.status(400).json({
+            message: "NNI invalide ou non trouvé dans la base ANRPTS",
+            details: apiError.response?.data?.message || "Vérifiez le format du NNI (10 chiffres)",
+          });
+        }
+        
+        if (apiError.response?.status === 401 || apiError.response?.status === 403) {
+          return res.status(500).json({
+            message: "Erreur d'authentification avec l'API ANRPTS",
+            details: "Veuillez contacter l'administrateur système",
+          });
+        }
+        
+        return res.status(500).json({
+          message: "Erreur lors de la communication avec l'API ANRPTS",
+          details: apiError.message,
+        });
+      }
+    }
+  
+  const beneficiaireCampaignData = {
+    beneficiaireId: beneficiaire._id,
+    campaignId: campaignId,
+    dateAdded: dateAdded,
+    productsAllocated: products,
+    telephone: phoneNumber,
+  };
 
-    return res.status(201).json({ person: response.data.personne });
+    const beneficiaireCampaign = await BeneficiaireCampain.create(beneficiaireCampaignData);
+
+    return res.status(201).json({ beneficiaire, beneficiaireCampaign });
   } catch (error: any) {
     console.error("Error creating beneficiaire:", error);
 
