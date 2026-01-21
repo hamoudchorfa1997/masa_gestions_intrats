@@ -142,5 +142,8 @@
     "update": "Mettre à jour"
   },
   "Modifier le produit": "Modifier le produit",
-  "Modifier un produit": "Modifier un produit"
+  "Modifier un produit": "Modifier un produit",
+  "navigations": {
+    "receptions": "Receptions"
+  }
 }
