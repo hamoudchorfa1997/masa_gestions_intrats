@@ -36,10 +36,7 @@ async function handleGet(id: string, res: NextApiResponse) {
     console.log("Fetching consultation with id:", id);
 
     // First, get the consultation without populate
-    const consultation: any = await Consultation.findById(id)
-      .populate("besoinsId")
-      .populate("invitedFournisseurs")
-      .lean();
+    const consultation: any = await Consultation.findById(id).lean();
 
     if (!consultation) {
       console.log("Consultation not found");
@@ -96,22 +93,26 @@ async function handleGet(id: string, res: NextApiResponse) {
     }
 
     // Populate fournisseur details in offers
-    if (consultation.offers && Array.isArray(consultation.offers) && consultation.offers.length > 0) {
+    if (
+      consultation.offers &&
+      Array.isArray(consultation.offers) &&
+      consultation.offers.length > 0
+    ) {
       try {
         console.log("Populating fournisseurs in offers");
         const fournisseurIds = consultation.offers
           .map((offer: any) => offer.fournisseurId)
           .filter(Boolean);
-        
+
         if (fournisseurIds.length > 0) {
           const fournisseurs = await Fournisseur.find({
-            _id: { $in: fournisseurIds }
+            _id: { $in: fournisseurIds },
           }).lean();
 
           // Map fournisseur details to offers
           consultation.offers = consultation.offers.map((offer: any) => {
             const fournisseur = fournisseurs.find(
-              (f: any) => f._id.toString() === offer.fournisseurId?.toString()
+              (f: any) => f._id.toString() === offer.fournisseurId?.toString(),
             );
             return {
               ...offer,
@@ -120,7 +121,10 @@ async function handleGet(id: string, res: NextApiResponse) {
           });
         }
       } catch (populateError) {
-        console.error("Error populating fournisseurs in offers:", populateError);
+        console.error(
+          "Error populating fournisseurs in offers:",
+          populateError,
+        );
         // Continue without populate if it fails
       }
     }
@@ -129,7 +133,7 @@ async function handleGet(id: string, res: NextApiResponse) {
     if (consultation.selectedFournisseurId) {
       try {
         const selectedFournisseur = await Fournisseur.findById(
-          consultation.selectedFournisseurId
+          consultation.selectedFournisseurId,
         ).lean();
         if (selectedFournisseur) {
           consultation.selectedFournisseurId = selectedFournisseur;

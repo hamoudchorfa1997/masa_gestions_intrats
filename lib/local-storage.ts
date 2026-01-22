@@ -13,7 +13,7 @@ import path from "path";
 export async function uploadFileToLocal(
   key: string,
   fileBuffer: Buffer,
-  contentType: string
+  contentType: string,
 ): Promise<void> {
   try {
     // Create the full path: public/uploads/{key}
@@ -28,7 +28,7 @@ export async function uploadFileToLocal(
 
     // Write file to disk
     fs.writeFileSync(filePath, fileBuffer);
-    
+
     console.log(`File uploaded to local storage: ${filePath}`);
   } catch (error) {
     console.error("Error uploading file to local storage:", error);
@@ -48,7 +48,7 @@ export function generateFileKey(
   resourceType: string,
   fileType: string,
   fileName: string,
-  subFolder?: string
+  subFolder?: string,
 ): string {
   const timestamp = Date.now();
   const sanitizedFileName = fileName.replace(/[^a-zA-Z0-9.-]/g, "_");

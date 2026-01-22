@@ -27,7 +27,7 @@ export function AttribuerConsultationModal({
   isLoading,
 }: AttribuerConsultationModalProps) {
   const [selectedFournisseur, setSelectedFournisseur] = useState<string | null>(
-    null
+    null,
   );
   const [showConfirmation, setShowConfirmation] = useState(false);
 
@@ -53,10 +53,7 @@ export function AttribuerConsultationModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <div className="fixed inset-0 z-50 flex items-center justify-center">
         {/* Backdrop */}
-        <div
-          className="absolute inset-0 bg-black/50"
-          onClick={onClose}
-        />
+        <div className="absolute inset-0 bg-black/50" onClick={onClose} />
 
         {/* Modal */}
         <div className="relative bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden z-50">

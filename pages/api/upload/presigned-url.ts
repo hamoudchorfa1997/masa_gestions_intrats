@@ -39,7 +39,7 @@ interface UploadResponse {
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -103,13 +103,13 @@ export default async function handler(
     // Check if S3 is configured, otherwise use local storage
     if (isS3Configured()) {
       console.log("Using S3 storage...");
-      
+
       // Generate S3 key
       const s3Key = generateS3Key(
         resourceType,
         fileCategory,
         uploadedFile.originalFilename || "file",
-        subFolder
+        subFolder,
       );
 
       // Upload to S3 (server-side, no CORS needed!)
@@ -120,13 +120,13 @@ export default async function handler(
       fileKey = s3Key;
     } else {
       console.log("S3 not configured, using local storage...");
-      
+
       // Generate file key (same pattern as S3)
       const localKey = generateFileKey(
         resourceType,
         fileCategory,
         uploadedFile.originalFilename || "file",
-        subFolder
+        subFolder,
       );
 
       // Upload to local storage (public/uploads directory)

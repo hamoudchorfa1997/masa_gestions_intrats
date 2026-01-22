@@ -107,7 +107,8 @@ function Besoins() {
               : row.original.status === "CANCELLED"
                 ? "bg-red-100 text-red-800"
                 : "bg-yellow-100 text-yellow-800"
-          }`}>
+          }`}
+        >
           {row.original.status}
         </span>
       ),
@@ -124,7 +125,8 @@ function Besoins() {
               )
             }
             className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 transition-colors"
-            title="Voir">
+            title="Voir"
+          >
             <Eye className="w-4 h-4" />
           </button>
 
@@ -134,7 +136,8 @@ function Besoins() {
               <button
                 onClick={() => handleAttribuer(row.original)}
                 className="bg-green-50 hover:bg-green-100 p-2 rounded-full text-green-600 transition-colors"
-                title="Attribuer">
+                title="Attribuer"
+              >
                 <Award className="w-4 h-4" />
               </button>
             )}
@@ -142,7 +145,8 @@ function Besoins() {
           <button
             onClick={() => handleDelete(row.original._id)}
             className="bg-red-50 hover:bg-red-100 p-2 rounded-full text-red-500 transition-colors"
-            title="Supprimer">
+            title="Supprimer"
+          >
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
@@ -213,7 +217,8 @@ function Besoins() {
                       }`,
                     )
                   }
-                  className="bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-6 py-2 rounded text-sm font-medium transition-colors">
+                  className="bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-6 py-2 rounded text-sm font-medium transition-colors"
+                >
                   Consulter
                 </button>
               </div>
