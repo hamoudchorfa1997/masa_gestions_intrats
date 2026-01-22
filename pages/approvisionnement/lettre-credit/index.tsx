@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { useTranslation } from "next-i18next";
 import { useConsultations } from "@/lib/api/hooks/useConsultations";
-import { CONSULTATION_STATUS, statusColorMap } from "@/constants/status";
+import { CONSULTATION_STATUS } from "@/constants/status";
 
 function LettresCredit() {
   const { t } = useTranslation("common");
@@ -208,16 +208,11 @@ function LettresCredit() {
 
                 <p className="text-sm text-gray-600">
                   {t("letterCredit.consultation_status")} :
-                  {/* <span className="ml-2 font-medium ">
-                    {creditRequestedConsultations?.data[0]?.status}
-                  </span> */}
-                  <span
-                    className={`px-2 py-1 rounded-full text-xs font-medium ${
-                      statusColorMap[
-                        creditRequestedConsultations?.data[0]?.status ?? CONSULTATION_STATUS.CREDIT_REQUESTED
-                      ]
-                    }`}
-                  ></span>
+                  <span className="ml-2 font-medium">
+                    {t(
+                      `consultation.status.${creditRequestedConsultations?.data?.[0]?.status}`,
+                    )}
+                  </span>
                 </p>
               </div>
 
@@ -259,10 +254,10 @@ function LettresCredit() {
               variant="outline"
               onClick={() => setDeleteDialogOpen(false)}
             >
-              {t("common.cancel")}
+              {t("actions.cancel")}
             </Button>
             <Button variant="destructive" onClick={handleConfirmDelete}>
-              {t("common.delete")}
+              {t("actions.delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
