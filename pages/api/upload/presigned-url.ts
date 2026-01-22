@@ -5,8 +5,24 @@ import {
   s3KeyToApiPath,
   getFileTypeFromMime,
 } from "@/lib/s3-server";
+import {
+  uploadFileToLocal,
+  generateFileKey,
+  keyToPublicUrl,
+  getFileTypeFromMime as getFileTypeFromMimeLocal,
+} from "@/lib/local-storage";
 import formidable from "formidable";
 import fs from "fs";
+
+// Check if S3 is configured
+const isS3Configured = () => {
+  return !!(
+    process.env.S3_ENDPOINT &&
+    process.env.AWS_ACCESS_KEY_ID &&
+    process.env.AWS_SECRET_ACCESS_KEY &&
+    process.env.AWS_S3_BUCKET_NAME
+  );
+};
 
 // Disable body parser to handle file upload
 export const config = {
@@ -61,6 +77,11 @@ export default async function handler(
       "video/mp4",
       "video/webm",
       "application/pdf",
+      // Office documents
+      "application/msword", // .doc
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document", // .docx
+      "application/vnd.ms-excel", // .xls
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", // .xlsx
     ];
 
     const fileType = uploadedFile.mimetype || "";
@@ -73,35 +94,67 @@ export default async function handler(
     // Determine file type category
     const fileCategory = getFileTypeFromMime(fileType);
 
-    // Generate S3 key
-    const s3Key = generateS3Key(
-      resourceType,
-      fileCategory,
-      uploadedFile.originalFilename || "file",
-      subFolder
-    );
-
     // Read file buffer
     const fileBuffer = fs.readFileSync(uploadedFile.filepath);
 
-    // Upload to S3 (server-side, no CORS needed!)
-    await uploadFileToS3(s3Key, fileBuffer, fileType);
+    let fileUrl: string;
+    let fileKey: string;
+
+    // Check if S3 is configured, otherwise use local storage
+    if (isS3Configured()) {
+      console.log("Using S3 storage...");
+      
+      // Generate S3 key
+      const s3Key = generateS3Key(
+        resourceType,
+        fileCategory,
+        uploadedFile.originalFilename || "file",
+        subFolder
+      );
+
+      // Upload to S3 (server-side, no CORS needed!)
+      await uploadFileToS3(s3Key, fileBuffer, fileType);
+
+      // Generate API path for accessing the file
+      fileUrl = s3KeyToApiPath(s3Key);
+      fileKey = s3Key;
+    } else {
+      console.log("S3 not configured, using local storage...");
+      
+      // Generate file key (same pattern as S3)
+      const localKey = generateFileKey(
+        resourceType,
+        fileCategory,
+        uploadedFile.originalFilename || "file",
+        subFolder
+      );
+
+      // Upload to local storage (public/uploads directory)
+      await uploadFileToLocal(localKey, fileBuffer, fileType);
+
+      // Generate public URL for accessing the file
+      fileUrl = keyToPublicUrl(localKey);
+      fileKey = localKey;
+    }
 
     // Clean up temp file
     fs.unlinkSync(uploadedFile.filepath);
 
-    // Generate API path for accessing the file
-    const fileUrl = s3KeyToApiPath(s3Key);
-
     const response: UploadResponse = {
       fileUrl,
-      key: s3Key,
+      key: fileKey,
       fileName: uploadedFile.originalFilename || "file",
     };
 
     return res.status(200).json(response);
   } catch (error) {
     console.error("Error in upload API:", error);
+    // Log full error details for debugging
+    if (error instanceof Error) {
+      console.error("Error name:", error.name);
+      console.error("Error message:", error.message);
+      console.error("Error stack:", error.stack);
+    }
     return res.status(500).json({
       error: "Failed to upload file",
       details: error instanceof Error ? error.message : "Unknown error",
