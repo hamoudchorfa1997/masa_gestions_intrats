@@ -24,7 +24,7 @@
     "edit_besoins": "Modifier expression de besoins ",
     "campaigns": "Campagnes",
     "add_campaign": " Nouvelle campagne",
-    "lettres_de_credit": "Lettres de crédit"
+    "lettre_de_credit": "Lettre de crédit"
   },
   "auth": {
     "login": "Se connecter",
@@ -80,7 +80,8 @@
     "previewable": "Fichier prévisualisable",
     "no_data": "Aucune donnée",
     "loading": "Chargement...",
-    "not_found": "Introuvable"
+    "not_found": "Introuvable",
+    "new": "Nouveauté"
   },
   "approvisionnement": {
     "products": "Produits",
@@ -127,7 +128,6 @@
     "confirm_delete": "Êtes-vous sûr de vouloir supprimer ce besoin ?",
     "created_at": "Créé le"
   },
-
   "consultation": {
     "status": {
       "OPEN": "Ouverte",
@@ -142,9 +142,23 @@
       "CLOSED": "Clôturée"
     }
   },
-
+  "letterCredit": {
+    "consultation_launch_date": "Date de lancement de la consultation",
+    "consultation_status": "Statut de la consultation",
+    "campaign": "Campagne Agricole",
+    "bank": "Banque",
+    "openedAt": "Date d'ouverture",
+    "confirmedAt": "Date de confirmation",
+    "cddValidation": "Validation CDD",
+    "new_request": "Nouvelle demande",
+    "deliveryDate": "Date de livraison",
+    "delete_success": "Lettre de crédit supprimée avec succès",
+    "delete_error": "Erreur lors de la suppression",
+    "delete_confirm": "Êtes-vous sûr de vouloir supprimer cette lettre de crédit ?"
+  },
   "actions": {
     "actions": "Actions",
+    "new": "Nouveau",
     "view": "Voir",
     "edit": "Modifier",
     "delete": "Supprimer",

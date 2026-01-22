@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { useTranslation } from "next-i18next";
 import { useConsultations } from "@/lib/api/hooks/useConsultations";
-import { CONSULTATION_STATUS } from "@/constants/status";
+import { CONSULTATION_STATUS, statusColorMap } from "@/constants/status";
 
 function LettresCredit() {
   const { t } = useTranslation("common");
@@ -126,7 +126,7 @@ function LettresCredit() {
       ),
     },
     {
-      header: t("common.actions"),
+      header: t("actions.actions"),
       accessorKey: "actions",
       cell: ({ row }: any) => (
         <div className="flex items-center gap-2">
@@ -137,7 +137,7 @@ function LettresCredit() {
               )
             }
             className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600"
-            title={t("common.view")}
+            title={t("actions.view")}
           >
             <Eye className="w-4 h-4" />
           </button>
@@ -149,7 +149,7 @@ function LettresCredit() {
               )
             }
             className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-600"
-            title={t("common.edit")}
+            title={t("actions.edit")}
           >
             <Edit className="w-4 h-4" />
           </button>
@@ -157,7 +157,7 @@ function LettresCredit() {
           <button
             onClick={() => handleDeleteClick(row.original._id)}
             className="bg-red-50 hover:bg-red-100 p-2 rounded-full text-red-500"
-            title={t("common.delete")}
+            title={t("actions.delete")}
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -179,57 +179,61 @@ function LettresCredit() {
   return (
     <div>
       {/* Nouvelle demande de lettre de crédit */}
-      {!isLoadCreditReqConsults &&
-        (creditRequestedConsultations?.data?.length ?? 0) > 0 && (
-          <div className="mb-6">
-            {/* <h2 className="text-primary font-semibold text-lg mb-3">
-            {t("letterCredit.new_request")}
-          </h2> */}
-
-            <div className="bg-white rounded-lg shadow-sm border relative overflow-hidden">
-              {/* Badge NEW */}
-              <div className="absolute -left-8 top-4 z-10">
-                <div className="bg-[#de5b5b] text-white text-xs font-bold px-10 py-1 -rotate-45">
-                  {t("common.new")}
-                </div>
-              </div>
-
-              <div className="pl-16 pr-6 py-4 flex justify-between items-center">
-                <div className="space-y-1">
-                  <p className="text-sm text-gray-600">
-                    {t("letterCredit.campaign")} :
-                    <span className="ml-2 font-medium">
-                      {
-                        creditRequestedConsultations.data[0]?.besoinId
-                          ?.campaignId?.name
-                      }
-                    </span>
-                  </p>
-
-                  <p className="text-sm text-gray-600">
-                    {t("letterCredit.product")} :
-                    <span className="ml-2 font-medium">
-                      {
-                        creditRequestedConsultations.data[0]?.besoinId
-                          ?.productId?.name
-                      }
-                    </span>
-                  </p>
-                </div>
-
-                <Button
-                  onClick={() =>
-                    router.push(
-                      `/approvisionnement/lettre-credit/new?consultationId=${creditRequestedConsultations.data[0]._id}`,
-                    )
-                  }
-                >
-                  {t("letterCredit.create")}
-                </Button>
+      {/* {!isLoadCreditReqConsults && */}
+      {(creditRequestedConsultations?.data?.length ?? 0) > 0 && (
+        <div className="mb-6 bg-red-500">
+          <div className="bg-white rounded-lg shadow-sm border relative overflow-hidden">
+            {/* Badge NEW */}
+            <div className="absolute -left-8 top-4 z-10">
+              <div className="bg-[#de5b5b] text-white text-xs font-bold px-10 py-1 -rotate-45">
+                {t("actions.new")}
               </div>
             </div>
+
+            <div className="pl-16 pr-6 py-4 flex justify-between items-center">
+              <div className="space-y-1">
+                <p className="text-sm text-gray-600">
+                  {t("letterCredit.consultation_launch_date")} :
+                  <span className="ml-2 font-medium">
+                    {creditRequestedConsultations?.data[0]?.launchDateAt
+                      ? format(
+                          new Date(
+                            creditRequestedConsultations.data[0].launchDateAt,
+                          ),
+                          "dd/MM/yyyy",
+                        )
+                      : "-"}
+                  </span>
+                </p>
+
+                <p className="text-sm text-gray-600">
+                  {t("letterCredit.consultation_status")} :
+                  {/* <span className="ml-2 font-medium ">
+                    {creditRequestedConsultations?.data[0]?.status}
+                  </span> */}
+                  <span
+                    className={`px-2 py-1 rounded-full text-xs font-medium ${
+                      statusColorMap[
+                        creditRequestedConsultations?.data[0]?.status ?? CONSULTATION_STATUS.CREDIT_REQUESTED
+                      ]
+                    }`}
+                  ></span>
+                </p>
+              </div>
+
+              <Button
+                onClick={() =>
+                  router.push(
+                    `/approvisionnement/lettre-credit/add?consultationId=${creditRequestedConsultations?.data[0]._id}`,
+                  )
+                }
+              >
+                {t("actions.add")}
+              </Button>
+            </div>
           </div>
-        )}
+        </div>
+      )}
 
       <Table
         columns={columns}
@@ -268,7 +272,7 @@ function LettresCredit() {
 }
 
 export default withAppLayout({
-  headerTitle: (t) => t("navigation.letter_of_credit"),
+  headerTitle: (t) => t("navigation.lettre_de_credit"),
 })(LettresCredit);
 
 export async function getStaticProps({ locale }: GetStaticPropsContext) {

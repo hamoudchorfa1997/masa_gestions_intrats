@@ -22,7 +22,8 @@
     "logout": "تسجيل الخروج",
     "add_besoins": "المتطلبات",
     "campaigns": "الحملات",
-    "add_campaign": " حملة جديدة"
+    "add_campaign": " حملة جديدة",
+    "lettre_de_credit": "طلب تمويل"
   },
   "auth": {
     "login": "تسجيل الدخول",
@@ -91,10 +92,13 @@
       "loading_creation": "",
       "record_created": "",
       "creation_error": ""
-    }
+    },
+
+    "new": "جديد"
   },
   "actions": {
     "actions": "إجراءات",
+    "new": "جديد",
     "view": "عرض",
     "details": "التفاصيل",
     "edit": "تعديل",
@@ -175,5 +179,19 @@
     "update": "تحديث"
   },
   "Modifier le produit": "تعديل المنتج",
-  "Modifier un produit": "تعديل منتج"
+  "Modifier un produit": "تعديل منتج",
+  "letterCredit": {
+    "consultation_launch_date": "تاريخ إطلاق المناقصة",
+    "consultation_status": "حالة المناقصة",
+    "campaign": "الحملة الزراعية",
+    "bank": "البنك",
+    "openedAt": "تاريخ فتح الاعتماد",
+    "confirmedAt": "تاريخ تأكيد الاعتماد",
+    "cddValidation": "مصادقة إدارة CDD",
+    "new_request": "طلب جديد",
+    "deliveryDate": "تاريخ التسليم",
+    "delete_success": "تم حذف الاعتماد المستندي بنجاح",
+    "delete_error": "حدث خطأ أثناء حذف الاعتماد المستندي",
+    "delete_confirm": "هل أنت متأكد من رغبتك في حذف هذا الاعتماد المستندي؟"
+  }
 }

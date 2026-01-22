@@ -8,7 +8,7 @@ import Fournisseur from "@/models/Fournisseur";
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   await dbConnect();
 
@@ -33,9 +33,12 @@ export default async function handler(
 async function handleGet(id: string, res: NextApiResponse) {
   try {
     console.log("Fetching consultation with id:", id);
-    
+
     // First, get the consultation without populate
-    const consultation: any = await Consultation.findById(id).lean();
+    const consultation: any = await Consultation.findById(id)
+      .populate("besoinsId")
+      .populate("invitedFournisseurs")
+      .lean();
 
     if (!consultation) {
       console.log("Consultation not found");
@@ -71,11 +74,15 @@ async function handleGet(id: string, res: NextApiResponse) {
     }
 
     // Try to populate invitedFournisseurs if they exist
-    if (consultation.invitedFournisseurs && Array.isArray(consultation.invitedFournisseurs) && consultation.invitedFournisseurs.length > 0) {
+    if (
+      consultation.invitedFournisseurs &&
+      Array.isArray(consultation.invitedFournisseurs) &&
+      consultation.invitedFournisseurs.length > 0
+    ) {
       try {
         console.log("Populating invitedFournisseurs");
         const fournisseurs = await Fournisseur.find({
-          _id: { $in: consultation.invitedFournisseurs }
+          _id: { $in: consultation.invitedFournisseurs },
         }).lean();
 
         if (fournisseurs && fournisseurs.length > 0) {
@@ -91,9 +98,9 @@ async function handleGet(id: string, res: NextApiResponse) {
     return res.status(200).json(consultation);
   } catch (error) {
     console.error("Error fetching consultation:", error);
-    return res.status(500).json({ 
+    return res.status(500).json({
       message: "Internal server error",
-      error: error instanceof Error ? error.message : String(error)
+      error: error instanceof Error ? error.message : String(error),
     });
   }
 }
@@ -101,7 +108,7 @@ async function handleGet(id: string, res: NextApiResponse) {
 async function handlePut(
   id: string,
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   try {
     const consultation = await Consultation.findByIdAndUpdate(id, req.body, {

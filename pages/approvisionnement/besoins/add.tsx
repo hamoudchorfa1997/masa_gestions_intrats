@@ -19,7 +19,7 @@ const schema = z.object({
       z.object({
         productId: z.string().min(1, "Le produit est requis"),
         quantity: z.number().min(1, "La quantité doit être au moins 1"),
-      })
+      }),
     )
     .min(1, "Au moins un produit est requis"),
   deliveryDeadlineAt: z
@@ -104,7 +104,7 @@ function AddBesoin() {
         console.log("Données reçues du formulaire:", data);
         const selectedProducts = data.products
           .filter(
-            (p: any) => p && p.selected === true && Number(p.quantity) > 0
+            (p: any) => p && p.selected === true && Number(p.quantity) > 0,
           )
           .map((p: any) => ({
             productId: p.productId,
@@ -113,7 +113,7 @@ function AddBesoin() {
         console.log("Produits sélectionnés après filtrage:", selectedProducts); // DEBUG : vérifiez la console F12
         if (selectedProducts.length === 0) {
           alert(
-            "Veuillez sélectionner au moins un produit avec une quantité supérieure à 0."
+            "Veuillez sélectionner au moins un produit avec une quantité supérieure à 0.",
           );
           return;
         }
@@ -147,9 +147,8 @@ export default withAppLayout({
 })(AddBesoin);
 
 export async function getStaticProps({ locale }: any) {
-  const { serverSideTranslations } = await import(
-    "next-i18next/serverSideTranslations"
-  );
+  const { serverSideTranslations } =
+    await import("next-i18next/serverSideTranslations");
 
   return {
     props: {
