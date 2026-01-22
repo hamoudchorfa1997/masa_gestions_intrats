@@ -9,7 +9,6 @@ import { useMemo } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
-import { FormBuilder } from "@/components/forms/FormBuilder";
 import { FormFieldConfig } from "@/components/forms/types";
 
 function AddLettreCredit() {
