@@ -2,7 +2,9 @@ import mongoose, { Schema, Document } from "mongoose";
 
 export interface IUser extends Document {
   fullName: string;
+  userName: string;
   email: string;
+  phoneNumber: string;
   roleId: mongoose.Types.ObjectId;
   institutionId: mongoose.Types.ObjectId;
   isActive: boolean;
@@ -14,6 +16,14 @@ const UserSchema = new Schema<IUser>(
     fullName: {
       type: String,
       required: true,
+    },
+    userName: {
+      type: String,
+      required: true,
+    },
+    phoneNumber: {
+      type: String,
+      required: false,
     },
     email: {
       type: String,
@@ -43,7 +53,7 @@ const UserSchema = new Schema<IUser>(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 export default mongoose.models.User ||
