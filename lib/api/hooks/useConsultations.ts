@@ -96,8 +96,13 @@ export const useAttribuerConsultation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, fournisseurId }: { id: string; fournisseurId: string }) =>
-      consultationService.attribuer(id, fournisseurId),
+    mutationFn: ({
+      id,
+      fournisseurId,
+    }: {
+      id: string;
+      fournisseurId: string;
+    }) => consultationService.attribuer(id, fournisseurId),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: consultationKeys.lists(),

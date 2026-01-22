@@ -14,11 +14,13 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { FormBuilder } from "@/components/forms/FormBuilder";
 import { FormFieldConfig } from "@/components/forms/types";
+import { useTranslation } from "react-i18next";
 
 function EditLettreCredit() {
   const router = useRouter();
   const { id } = router.query;
   const formRef = useRef<any>(null);
+  const { t } = useTranslation();
 
   const { data: lettreCredit, isLoading } = useLettreCredit(id as string);
   const { data: consultationsData } = useConsultations({ limit: 100 });

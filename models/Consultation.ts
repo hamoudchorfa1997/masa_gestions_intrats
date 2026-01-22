@@ -1,4 +1,3 @@
-import { CONSULTATION_STATUS } from "@/constants/status";
 import mongoose, { Schema, Document } from "mongoose";
 
 interface IConsultationOffer {
@@ -66,11 +65,8 @@ const ConsultationSchema = new Schema<IConsultation>(
     },
     status: {
       type: String,
-      enum: Object.values(CONSULTATION_STATUS),
-      default: CONSULTATION_STATUS.OPEN,
       required: true,
     },
-
     offers: {
       type: [ConsultationOfferSchema],
       required: true,

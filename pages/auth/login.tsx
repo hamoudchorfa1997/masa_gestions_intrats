@@ -19,7 +19,10 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center">
+    <div
+      className="min-h-screen relative flex items-center justify-center"
+      suppressHydrationWarning
+    >
       {/* Background Image - Full Screen */}
       <div className="absolute inset-0 z-0">
         <Image
@@ -35,7 +38,8 @@ function Login() {
       {/* Form Card - Centered */}
       <div
         className="absolute z-10 w-[90%] sm:w-full max-w-lg min-h-[80vh] mx-2 sm:left-[20%] bg-white/60 rounded-lg shadow-xl px-2 sm:px-8 py-16"
-        suppressHydrationWarning>
+        suppressHydrationWarning
+      >
         {/* Logo Section */}
         <div className="flex flex-col items-center mb-8">
           <div className="mb-4">
@@ -58,7 +62,8 @@ function Login() {
           <div>
             <label
               htmlFor="username"
-              className="block text-sm font-medium text-gray-700 mb-2">
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
               {t("auth.username")}
             </label>
             <input
@@ -75,7 +80,8 @@ function Login() {
           <div>
             <label
               htmlFor="password"
-              className="block text-sm font-medium text-gray-700 mb-2">
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
               {t("auth.password")}
             </label>
             <input
@@ -99,7 +105,8 @@ function Login() {
             />
             <label
               htmlFor="remember"
-              className="ml-2 block text-sm text-gray-700 cursor-pointer">
+              className="ml-2 block text-sm text-gray-700 cursor-pointer"
+            >
               {t("auth.rememberMe")}
             </label>
           </div>
@@ -108,7 +115,8 @@ function Login() {
           <Button
             type="submit"
             className="w-full h-12 text-base font-semibold"
-            variant="default">
+            variant="default"
+          >
             {t("auth.login")}
           </Button>
         </form>

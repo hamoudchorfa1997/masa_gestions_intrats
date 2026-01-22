@@ -37,9 +37,10 @@ async function handleGet(id: string, res: NextApiResponse) {
 
     // First, get the consultation without populate
     const consultation: any = await Consultation.findById(id)
-      .populate("besoinsId")
+      .populate("besoinsId.products")
       .populate("invitedFournisseurs")
-      .populate("offers.fournisseurId")
+      .populate("selectedFournisseurId")
+
       .lean();
 
     if (!consultation) {

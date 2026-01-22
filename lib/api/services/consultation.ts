@@ -19,7 +19,7 @@ export const consultationService = {
   getAll: async (params?: ConsultationParams) => {
     const { data } = await apiClient.get<PaginatedResponse<IConsultation>>(
       "/consultations",
-      { params }
+      { params },
     );
     return data;
   },
@@ -32,7 +32,7 @@ export const consultationService = {
   create: async (consultation: CreateConsultationData) => {
     const { data } = await apiClient.post<IConsultation>(
       "/consultations",
-      consultation
+      consultation,
     );
     return data;
   },
@@ -40,23 +40,23 @@ export const consultationService = {
   update: async (id: string, consultation: Partial<IConsultation>) => {
     const { data } = await apiClient.put<IConsultation>(
       `/consultations/${id}`,
-      consultation
+      consultation,
     );
     return data;
   },
 
   delete: async (id: string) => {
     const { data } = await apiClient.delete<{ message: string }>(
-      `/consultations/${id}`
+      `/consultations/${id}`,
     );
     return data;
   },
 
   attribuer: async (id: string, fournisseurId: string) => {
-    const { data } = await apiClient.post<{ message: string; data: IConsultation }>(
-      `/consultations/${id}/attribuer`,
-      { fournisseurId }
-    );
+    const { data } = await apiClient.post<{
+      message: string;
+      data: IConsultation;
+    }>(`/consultations/${id}/attribuer`, { fournisseurId });
     return data;
   },
 };

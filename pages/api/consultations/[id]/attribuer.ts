@@ -4,7 +4,7 @@ import Consultation from "@/models/Consultation";
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   await dbConnect();
 
@@ -33,26 +33,31 @@ export default async function handler(
 
     // Check if consultation is already closed
     if (consultation.status === "CLOSED") {
-      return res.status(400).json({ 
-        message: "Cette consultation est déjà attribuée" 
+      return res.status(400).json({
+        message: "Cette consultation est déjà attribuée",
       });
     }
 
     // Check if the fournisseur has an offer
-    const offerIndex = consultation.offers.findIndex(
-      (offer: any) => {
-        const offerFournisseurId = offer.fournisseurId?.toString();
-        return offerFournisseurId === fournisseurId.toString();
-      }
-    );
+    const offerIndex = consultation.offers.findIndex((offer: any) => {
+      const offerFournisseurId = offer.fournisseurId?.toString();
+      return offerFournisseurId === fournisseurId.toString();
+    });
 
     if (offerIndex === -1) {
-      console.error("Fournisseur not found in offers. Looking for:", fournisseurId);
-      console.error("Available offers:", consultation.offers.map((o: any) => ({
-        fournisseurId: o.fournisseurId?.toString(),
-      })));
-      return res.status(400).json({ 
-        message: "Ce fournisseur n'a pas soumis d'offre pour cette consultation" 
+      console.error(
+        "Fournisseur not found in offers. Looking for:",
+        fournisseurId,
+      );
+      console.error(
+        "Available offers:",
+        consultation.offers.map((o: any) => ({
+          fournisseurId: o.fournisseurId?.toString(),
+        })),
+      );
+      return res.status(400).json({
+        message:
+          "Ce fournisseur n'a pas soumis d'offre pour cette consultation",
       });
     }
 
@@ -61,14 +66,16 @@ export default async function handler(
     // 2. Mark all other offers as not selected
     // 3. Change status to CLOSED
     // 4. Set selectedFournisseurId
-    consultation.offers = consultation.offers.map((offer: any, index: number) => {
-      const offerObj = offer.toObject ? offer.toObject() : offer;
-      return {
-        fournisseurId: offerObj.fournisseurId,
-        isSelected: index === offerIndex,
-      };
-    });
-    
+    consultation.offers = consultation.offers.map(
+      (offer: any, index: number) => {
+        const offerObj = offer.toObject ? offer.toObject() : offer;
+        return {
+          fournisseurId: offerObj.fournisseurId,
+          isSelected: index === offerIndex,
+        };
+      },
+    );
+
     consultation.status = "CLOSED";
     consultation.selectedFournisseurId = fournisseurId;
 
@@ -91,9 +98,9 @@ export default async function handler(
     });
   } catch (error) {
     console.error("Error attributing consultation:", error);
-    return res.status(500).json({ 
+    return res.status(500).json({
       message: "Erreur lors de l'attribution de la consultation",
-      error: error instanceof Error ? error.message : String(error)
+      error: error instanceof Error ? error.message : String(error),
     });
   }
 }

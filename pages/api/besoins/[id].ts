@@ -30,7 +30,13 @@ export default async function handler(
 
 async function handleGet(id: string, res: NextApiResponse) {
   try {
-    const besoins = await Besoin.findById(id)
+    console.log("Fetching besoin with ID:", id);
+
+    // Ensure models are registered
+    const _ = Product;
+    const __ = Campaign;
+
+    const besoin = await Besoin.findById(id)
       .populate("campaignId")
       .populate("products.productId")
       .lean();
@@ -57,26 +63,10 @@ async function handlePut(
   res: NextApiResponse,
 ) {
   try {
-    const existingBesoin = await Besoin.findById(id);
-
-    if (!existingBesoin) {
-      return res.status(404).json({ message: "Besoin non trouvé" });
-    }
-
-    // Blocage métier
-    if (existingBesoin.status === "CAAM_SENT") {
-      return res.status(403).json({
-        message:
-          "Ce besoin a été envoyé à la CAAM et ne peut plus être modifié",
-      });
-    }
     const besoin = await Besoin.findByIdAndUpdate(id, req.body, {
       new: true,
       runValidators: true,
-    })
-      .populate("campaignId")
-      .populate("products.productId")
-      .lean();
+    });
 
     if (!besoin) {
       return res.status(404).json({ message: "Besoin non trouvé" });

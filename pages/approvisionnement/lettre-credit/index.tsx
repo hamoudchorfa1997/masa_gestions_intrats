@@ -48,7 +48,7 @@ function LettresCredit() {
   } = useConsultations({
     status: CONSULTATION_STATUS.CREDIT_REQUESTED,
   });
-
+  console.log("Credit requested consultations:", creditRequestedConsultations);
   const deleteMutation = useDeleteLettreCredit();
 
   const handleDeleteClick = (id: string) => {
@@ -195,10 +195,10 @@ function LettresCredit() {
                 <p className="text-sm text-gray-600">
                   {t("letterCredit.consultation_launch_date")} :
                   <span className="ml-2 font-medium">
-                    {creditRequestedConsultations?.data[0]?.offers[0]
-                      ?.fournisseurId?.isSelected
-                      ? creditRequestedConsultations?.data[0]?.offers[0]
-                          ?.fournisseurId?.name
+                    {creditRequestedConsultations?.data[0]
+                      ?.selectedFournisseurId
+                      ? creditRequestedConsultations?.data[0]
+                          ?.selectedFournisseurId?.name
                       : "-"}
                   </span>
                 </p>
