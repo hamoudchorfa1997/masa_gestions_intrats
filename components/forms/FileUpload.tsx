@@ -1,6 +1,7 @@
 import { Controller, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useRef, useState } from "react";
+import { X } from "lucide-react";
 
 type FileUploadProps = {
   name: string;
@@ -30,12 +31,11 @@ export function FileUpload({
   subFolder,
   control = useFormContext().control,
   multiple,
-  maxFiles,
+  maxFiles = 5,
   maxSizeMB,
   error,
 }: FileUploadProps) {
   const { t } = useTranslation();
-  // const { control } = useFormContext();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -51,11 +51,13 @@ export function FileUpload({
     });
 
     if (!res.ok) {
-      throw new Error("Upload failed");
+      const errorData = await res.json().catch(() => ({}));
+      console.error("Upload error details:", errorData);
+      throw new Error(errorData.details || errorData.error || "Upload failed");
     }
 
     const data = await res.json();
-    return data.fileUrl; //  path stocké en DB
+    return data.fileUrl;
   };
 
   return (
@@ -63,13 +65,55 @@ export function FileUpload({
       name={name}
       control={control}
       render={({ field: { value, onChange } }) => {
-        const fileName =
-          typeof value === "string"
+        // Handle both single file (string) and multiple files (array)
+        const files: string[] = multiple
+          ? Array.isArray(value) ? value : value ? [value] : []
+          : [];
+
+        const singleFileName =
+          !multiple && typeof value === "string"
             ? value.split("/").pop()
-            : t("common.no_file");
+            : null;
+
+        const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+          const selectedFiles = e.target.files;
+          if (!selectedFiles || selectedFiles.length === 0) return;
+
+          try {
+            setUploading(true);
+
+            if (multiple) {
+              // Upload multiple files
+              const uploadPromises = Array.from(selectedFiles).map(file => uploadToS3(file));
+              const uploadedUrls = await Promise.all(uploadPromises);
+
+              // Add to existing files (up to maxFiles)
+              const currentFiles = Array.isArray(value) ? value : [];
+              const newFiles = [...currentFiles, ...uploadedUrls].slice(0, maxFiles);
+              onChange(newFiles);
+            } else {
+              // Upload single file
+              const fileUrl = await uploadToS3(selectedFiles[0]);
+              onChange(fileUrl);
+            }
+          } catch (err) {
+            console.error(err);
+            alert(t("upload_failed") || "Échec de l'upload");
+          } finally {
+            setUploading(false);
+            e.target.value = "";
+          }
+        };
+
+        const removeFile = (index: number) => {
+          if (multiple && Array.isArray(value)) {
+            const newFiles = value.filter((_, i) => i !== index);
+            onChange(newFiles);
+          }
+        };
 
         return (
-          <div className={`flex flex-col gap-1 ${className}`}>
+          <div className={`flex flex-col gap-2 ${className}`}>
             {label && (
               <label className="text-sm font-medium text-gray-700">
                 {t(label)}
@@ -95,36 +139,60 @@ export function FileUpload({
                 ref={inputRef}
                 type="file"
                 accept={accept}
+                multiple={multiple}
                 disabled={disabled || uploading}
                 className="hidden"
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  if (!file) return;
-
-                  try {
-                    setUploading(true);
-                    const fileUrl = await uploadToS3(file);
-                    onChange(fileUrl); // valeur finale du form
-                  } catch (err) {
-                    console.error(err);
-                    alert(t("upload_failed") || "Échec de l’upload");
-                  } finally {
-                    setUploading(false);
-                    e.target.value = "";
-                  }
-                }}
+                onChange={handleFileChange}
               />
 
-              {/* File name */}
-              <div className="flex-grow px-4 text-gray-400 text-sm truncate">
-                {fileName}
-              </div>
+              {/* File name (single file mode) */}
+              {!multiple && (
+                <div className="flex-grow px-4 text-gray-400 text-sm truncate">
+                  {singleFileName || t("common.no_file")}
+                </div>
+              )}
 
-              {/* Upload button décoratif */}
+              {/* Multiple files indicator */}
+              {multiple && (
+                <div className="flex-grow px-4 text-gray-400 text-sm truncate">
+                  {files.length > 0
+                    ? `${files.length} fichier(s) sélectionné(s)`
+                    : t("common.no_file")}
+                </div>
+              )}
+
+              {/* Upload button */}
               <div className="bg-gray-50 px-4 h-full flex items-center text-gray-600 text-sm font-medium border-l border-gray-200">
                 {t("common.upload")}
               </div>
             </div>
+
+            {/* Display uploaded files (multiple mode) */}
+            {multiple && files.length > 0 && (
+              <div className="space-y-2">
+                {files.map((fileUrl, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center justify-between bg-gray-50 px-3 py-2 rounded-lg border border-gray-200"
+                  >
+                    <span className="text-sm text-gray-700 truncate flex-1">
+                      {fileUrl.split("/").pop()}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeFile(index)}
+                      className="ml-2 p-1 text-gray-400 hover:text-red-500 transition-colors"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {error && (
+              <p className="text-red-500 text-sm">{error.message}</p>
+            )}
           </div>
         );
       }}

@@ -1,6 +1,6 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
 import { Table } from "@/components/tables";
-import { Eye } from "lucide-react";
+import { Eye, Award } from "lucide-react";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useState } from "react";
@@ -8,17 +8,21 @@ import { useState } from "react";
 import {
   useConsultations,
   useDeleteConsultation,
+  useAttribuerConsultation,
 } from "@/lib/api/hooks/useConsultations";
 import { useBesoins } from "@/lib/api/hooks/useBesoin";
 import { format } from "date-fns";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
+import { AttribuerConsultationModal } from "@/components/forms/AttribuerConsultationModal";
 
 function Besoins() {
   const router = useRouter();
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
+  const [selectedConsultation, setSelectedConsultation] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { data, isLoading } = useConsultations({
     page,
@@ -32,10 +36,32 @@ function Besoins() {
   });
 
   const deleteMutation = useDeleteConsultation();
+  const attribuerMutation = useAttribuerConsultation();
 
   const handleDelete = async (id: string) => {
     if (confirm("Êtes-vous sûr de vouloir supprimer cette consultation ?")) {
       await deleteMutation.mutateAsync(id);
+    }
+  };
+
+  const handleAttribuer = (consultation: any) => {
+    setSelectedConsultation(consultation);
+    setIsModalOpen(true);
+  };
+
+  const handleConfirmAttribution = async (fournisseurId: string) => {
+    if (selectedConsultation) {
+      try {
+        await attribuerMutation.mutateAsync({
+          id: selectedConsultation._id,
+          fournisseurId,
+        });
+        setIsModalOpen(false);
+        setSelectedConsultation(null);
+        alert("Consultation attribuée avec succès!");
+      } catch (error) {
+        alert("Erreur lors de l'attribution de la consultation");
+      }
     }
   };
 
@@ -90,17 +116,29 @@ function Besoins() {
       header: "Actions",
       accessorKey: "actions",
       cell: ({ row }: any) => (
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
           <button
             onClick={() =>
               router.push(
                 `/approvisionnement/consultations/${row.original._id}`,
               )
             }
-            className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 mr-2 transition-colors"
+            className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 transition-colors"
             title="Voir">
             <Eye className="w-4 h-4" />
           </button>
+
+          {row.original.status === "OPEN" &&
+            row.original.offers &&
+            row.original.offers.length > 0 && (
+              <button
+                onClick={() => handleAttribuer(row.original)}
+                className="bg-green-50 hover:bg-green-100 p-2 rounded-full text-green-600 transition-colors"
+                title="Attribuer">
+                <Award className="w-4 h-4" />
+              </button>
+            )}
+
           <button
             onClick={() => handleDelete(row.original._id)}
             className="bg-red-50 hover:bg-red-100 p-2 rounded-full text-red-500 transition-colors"
@@ -193,6 +231,18 @@ function Besoins() {
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
         isSearchable={false}
+      />
+
+      {/* Attribution Modal */}
+      <AttribuerConsultationModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setSelectedConsultation(null);
+        }}
+        offers={selectedConsultation?.offers || []}
+        onConfirm={handleConfirmAttribution}
+        isLoading={attribuerMutation.isPending}
       />
     </div>
   );
