@@ -79,7 +79,10 @@
     "previewable": "Fichier prévisualisable",
     "no_data": "Aucune donnée",
     "loading": "Chargement...",
-    "not_found": "Introuvable"
+    "not_found": "Introuvable",
+    "receptions": {
+      "products": "Produits"
+    }
   },
   "approvisionnement": {
     "products": "Produits",

@@ -114,7 +114,7 @@ function Settings() {
         data={data?.data || []}
         loading={isLoading}
         addNewRowButton={true}
-        addNewRowButtonHref="/administration/settings/add"
+        addNewRowButtonHref="/approvisionnement/receptions/add"
         addNewRowButtonText= {t("common.add")}
         isSearchable={true}
         searchValue={search}
