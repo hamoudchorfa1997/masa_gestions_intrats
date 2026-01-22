@@ -195,6 +195,16 @@ function LettresCredit() {
                 <p className="text-sm text-gray-600">
                   {t("letterCredit.consultation_launch_date")} :
                   <span className="ml-2 font-medium">
+                    {creditRequestedConsultations?.data[0]?.offers[0]
+                      ?.fournisseurId?.isSelected
+                      ? creditRequestedConsultations?.data[0]?.offers[0]
+                          ?.fournisseurId?.name
+                      : "-"}
+                  </span>
+                </p>
+                <p className="text-sm text-gray-600">
+                  {t("letterCredit.consultation_launch_date")} :
+                  <span className="ml-2 font-medium">
                     {creditRequestedConsultations?.data[0]?.launchDateAt
                       ? format(
                           new Date(
