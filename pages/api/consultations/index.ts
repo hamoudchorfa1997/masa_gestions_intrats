@@ -5,6 +5,7 @@ import Besoin from "@/models/Besoin";
 // Import models used in populate to ensure they're registered
 import Fournisseur from "@/models/Fournisseur";
 import Campaign from "@/models/Campaign";
+import Product from "@/models/Product";
 import { PaginatedResponse } from "@/types/api";
 import { IConsultation } from "@/models/Consultation";
 
@@ -12,10 +13,11 @@ import { IConsultation } from "@/models/Consultation";
 void Fournisseur;
 void Campaign;
 void Besoin;
+void Product;
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   await dbConnect();
 
@@ -31,7 +33,7 @@ export default async function handler(
 
 async function handleGet(
   req: NextApiRequest,
-  res: NextApiResponse<PaginatedResponse<IConsultation>>
+  res: NextApiResponse<PaginatedResponse<IConsultation>>,
 ) {
   try {
     const { page = 1, limit = 10, status, besoinsId } = req.query;
@@ -44,16 +46,16 @@ async function handleGet(
     if (besoinsId) {
       query.besoinsId = besoinsId;
     }
+    console.log("Consultation query:", query);
 
     const total = await Consultation.countDocuments(query);
     const data = await Consultation.find(query)
       .populate({
         path: "besoinsId",
-        populate: {
-          path: "campaignId",
-        },
+        populate: [{ path: "campaignId" }, { path: "products.productId" }],
       })
       .populate("invitedFournisseurs")
+      .populate("selectedFournisseurId")
       .limit(Number(limit))
       .skip((Number(page) - 1) * Number(limit))
       .sort({ createdAt: -1 });

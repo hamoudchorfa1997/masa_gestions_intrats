@@ -7,37 +7,50 @@ import { useRouter } from "next/router";
 import { useCreateLettreCredit } from "@/lib/api/hooks/useLettreCredit";
 import { useConsultations } from "@/lib/api/hooks/useConsultations";
 import toast from "react-hot-toast";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { GetStaticPropsContext } from "next";
 
 function AddLettreCredit() {
   const { t } = useTranslation();
   const router = useRouter();
   const formRef = useRef<any>(null);
-  const [selectedConsultationId, setSelectedConsultationId] =
-    useState<string>("");
+  const { consultationId } = router.query; // Get consultation ID from URL
 
   const createMutation = useCreateLettreCredit();
-  const { data: consultations } = useConsultations({ limit: 100 });
+  const { data: consultations } = useConsultations({
+    limit: 100,
+  });
 
-  // Get products from selected consultation's besoin
+  // Get the specific consultation
+  const consultation = useMemo(() => {
+    if (!consultationId || !consultations?.data) return null;
+    return consultations.data.find((c: any) => c._id === consultationId);
+  }, [consultationId, consultations]);
+
+  // Get products from consultation's besoin
   const consultationProducts = useMemo(() => {
-    if (!selectedConsultationId || !consultations?.data) return [];
-
-    const consultation = consultations.data.find(
-      (c: any) => c._id === selectedConsultationId,
-    );
-    if (
-      !consultation?.besoinsId ||
-      typeof consultation.besoinsId !== "object" ||
-      !("products" in consultation.besoinsId)
-    )
+    if (!consultation?.besoinsId || typeof consultation.besoinsId !== "object")
       return [];
 
-    return (consultation.besoinsId as any).products.map((p: any) => ({
-      label: p.productId?.nameFr || p.productId?.name || "N/A",
-      value: p.productId?._id || p.productId,
-      maxQuantity: p.quantity,
+    const besoin = consultation.besoinsId as any;
+    if (!besoin.products || !Array.isArray(besoin.products)) return [];
+
+    return besoin.products.map((p: any) => ({
+      productId: p.productId?._id || p.productId,
+      productName: p.productId?.nameFr || p.productId?.name || "N/A",
+      quantity: p.quantity || 0,
+      unit: p.productId?.unit || "",
     }));
-  }, [selectedConsultationId, consultations]);
+  }, [consultation]);
+
+  // Get selected fournisseur
+  const selectedFournisseur = useMemo(() => {
+    if (!consultation?.selectedFournisseurId) return null;
+    if (typeof consultation.selectedFournisseurId === "object") {
+      return consultation.selectedFournisseurId;
+    }
+    return null;
+  }, [consultation]);
 
   const formConfig: FormConfig = {
     numberCols: 1,
@@ -46,17 +59,13 @@ function AddLettreCredit() {
         fields: [
           {
             name: "consultationId",
-            type: "select",
-            label: t("lettreCredit.consultation"),
-            isRequired: true,
-            isSearchable: true,
-            options: (consultations?.data || []).map((c: any) => ({
-              label:
-                c?.besoinsId?.campaignId?.name ??
-                t("lettreCredit.unknownConsultation"),
-              value: c._id,
-            })),
+            type: "hidden",
+            // defaultValue: consultation?._id,
           },
+        ],
+      },
+      {
+        fields: [
           {
             name: "bankName",
             type: "text",
@@ -90,35 +99,9 @@ function AddLettreCredit() {
       {
         fields: [
           {
-            name: "chargedQuantity",
-            type: "compound",
-            label: "",
-            header: [t("lettreCredit.product"), t("lettreCredit.quantity")],
-            items: [
-              {
-                name: "productId",
-                type: "select",
-                label: t("lettreCredit.product"),
-                options: consultationProducts,
-                placeholder: selectedConsultationId
-                  ? t("lettreCredit.selectProduct")
-                  : t("lettreCredit.selectConsultationFirst"),
-              },
-              {
-                name: "quantity",
-                type: "number",
-                label: t("lettreCredit.quantity"),
-                placeholder: t("lettreCredit.enterQuantity"),
-              },
-            ],
-          },
-        ],
-      },
-      {
-        fields: [
-          {
             name: "documents",
             type: "file",
+            isMultiple: true,
             label: t("lettreCredit.documents"),
             accept: ".pdf,.doc,.docx,.jpg,.png",
           },
@@ -131,24 +114,26 @@ function AddLettreCredit() {
 
     onSubmit: async (data: any) => {
       try {
-        // Validate consultation is selected
-        if (!data.consultationId) {
+        // Validate consultation
+        if (!consultation?._id) {
           toast.error(t("lettreCredit.consultationRequired"));
           return;
         }
 
-        // Filter and validate charged quantities
-        const chargedQuantity = (data.chargedQuantity || []).filter(
-          (q: any) => q.productId && Number(q.quantity) > 0,
-        );
+        // Use all products from consultation as chargedQuantity
+        const chargedQuantity = consultationProducts.map((p: any) => ({
+          productId: p.productId,
+          quantity: p.quantity,
+        }));
 
         if (chargedQuantity.length === 0) {
-          toast.error(t("lettreCredit.quantityRequired"));
+          toast.error(t("lettreCredit.noProductsInConsultation"));
           return;
         }
 
         const payload = {
           ...data,
+          consultationId: consultation._id,
           chargedQuantity,
           isValidatedByCdd: Boolean(data.isValidatedByCdd),
         };
@@ -167,9 +152,128 @@ function AddLettreCredit() {
     },
   };
 
-  return <FormBuilder ref={formRef} {...formConfig} />;
+  if (!consultation) {
+    return (
+      <div className="bg-white p-6 rounded-lg shadow-sm">
+        <p className="text-gray-600 mb-4">
+          {t("lettreCredit.noConsultationSelected")}
+        </p>
+        <button
+          onClick={() => router.push("/approvisionnement/consultations")}
+          className="px-4 py-2 bg-[#2E7D32] text-white rounded hover:bg-[#1B5E20]"
+        >
+          {t("lettreCredit.goToConsultations")}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Consultation Information Card */}
+      <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">
+          {t("lettreCredit.consultationInfo")}
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg mb-4">
+          <div>
+            <p className="text-sm text-gray-600">
+              {t("lettreCredit.campaign")}
+            </p>
+            <p className="font-semibold text-gray-900">
+              {consultation.besoinsId?.campaignId?.name || "N/A"}
+            </p>
+          </div>
+          <div>
+            <p className="text-sm text-gray-600">
+              {t("lettreCredit.launchDate")}
+            </p>
+            <p className="font-semibold text-gray-900">
+              {consultation.launchDateAt
+                ? new Date(consultation.launchDateAt).toLocaleDateString()
+                : "N/A"}
+            </p>
+          </div>
+          <div>
+            <p className="text-sm text-gray-600">
+              {t("lettreCredit.selectedFournisseur")}
+            </p>
+            <p className="font-semibold text-gray-900">
+              {selectedFournisseur?.name ||
+                consultation.selectedFournisseurId?.name ||
+                "N/A"}
+            </p>
+          </div>
+          <div>
+            <p className="text-sm text-gray-600">{t("lettreCredit.status")}</p>
+            <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+              {consultation.status}
+            </span>
+          </div>
+        </div>
+
+        {/* Products List */}
+        <div>
+          <h3 className="text-md font-semibold text-gray-900 mb-3">
+            {t("lettreCredit.productsList")}
+          </h3>
+          {consultationProducts.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr className="bg-[#2E7D32] text-white">
+                    <th className="text-left px-4 py-3 text-sm font-medium">
+                      {t("lettreCredit.product")}
+                    </th>
+                    <th className="text-left px-4 py-3 text-sm font-medium">
+                      {t("lettreCredit.quantity")}
+                    </th>
+                    <th className="text-left px-4 py-3 text-sm font-medium">
+                      {t("lettreCredit.unit")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {consultationProducts.map((product: any, index: number) => (
+                    <tr
+                      key={index}
+                      className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}
+                    >
+                      <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
+                        {product.productName}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
+                        {product.quantity.toLocaleString()}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
+                        {product.unit}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="text-gray-500 italic">
+              {t("lettreCredit.noProducts")}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Form */}
+      <FormBuilder ref={formRef} {...formConfig} />
+    </div>
+  );
 }
 
 export default withAppLayout({
   headerTitle: (t) => t("lettreCredit.newTitle"),
 })(AddLettreCredit);
+export async function getStaticProps({ locale }: GetStaticPropsContext) {
+  return {
+    props: {
+      ...(await serverSideTranslations(locale ?? "fr", ["common"])),
+    },
+  };
+}

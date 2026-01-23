@@ -67,7 +67,11 @@ export function FileUpload({
       render={({ field: { value, onChange } }) => {
         // Handle both single file (string) and multiple files (array)
         const files: string[] = multiple
-          ? Array.isArray(value) ? value : value ? [value] : []
+          ? Array.isArray(value)
+            ? value
+            : value
+              ? [value]
+              : []
           : [];
 
         const singleFileName =
@@ -75,7 +79,9 @@ export function FileUpload({
             ? value.split("/").pop()
             : null;
 
-        const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const handleFileChange = async (
+          e: React.ChangeEvent<HTMLInputElement>,
+        ) => {
           const selectedFiles = e.target.files;
           if (!selectedFiles || selectedFiles.length === 0) return;
 
@@ -84,12 +90,17 @@ export function FileUpload({
 
             if (multiple) {
               // Upload multiple files
-              const uploadPromises = Array.from(selectedFiles).map(file => uploadToS3(file));
+              const uploadPromises = Array.from(selectedFiles).map((file) =>
+                uploadToS3(file),
+              );
               const uploadedUrls = await Promise.all(uploadPromises);
 
               // Add to existing files (up to maxFiles)
               const currentFiles = Array.isArray(value) ? value : [];
-              const newFiles = [...currentFiles, ...uploadedUrls].slice(0, maxFiles);
+              const newFiles = [...currentFiles, ...uploadedUrls].slice(
+                0,
+                maxFiles,
+              );
               onChange(newFiles);
             } else {
               // Upload single file
@@ -162,9 +173,9 @@ export function FileUpload({
               )}
 
               {/* Upload button */}
-              <div className="bg-gray-50 px-4 h-full flex items-center text-gray-600 text-sm font-medium border-l border-gray-200">
+              {/* <div className="bg-gray-50 px-4 h-full flex items-center text-gray-600 text-sm font-medium border-l border-gray-200">
                 {t("common.upload")}
-              </div>
+              </div> */}
             </div>
 
             {/* Display uploaded files (multiple mode) */}
@@ -190,9 +201,7 @@ export function FileUpload({
               </div>
             )}
 
-            {error && (
-              <p className="text-red-500 text-sm">{error.message}</p>
-            )}
+            {error && <p className="text-red-500 text-sm">{error.message}</p>}
           </div>
         );
       }}

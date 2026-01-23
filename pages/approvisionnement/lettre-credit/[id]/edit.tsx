@@ -1,198 +1,179 @@
+import React, { useRef, useMemo, useEffect } from "react";
+import { FormBuilder } from "@/components/forms";
 import { withAppLayout } from "@/components/layout/withAppLayout";
+import { useTranslation } from "react-i18next";
+import type { FormConfig } from "@/components/forms/types";
+import { useRouter } from "next/router";
 import {
   useLettreCredit,
   useUpdateLettreCredit,
 } from "@/lib/api/hooks/useLettreCredit";
-import { useConsultations } from "@/lib/api/hooks/useConsultations";
-import { useProducts } from "@/lib/api/hooks/useProduct";
-import { GetServerSidePropsContext } from "next";
+import toast from "react-hot-toast";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
-import { useRouter } from "next/router";
-import { useMemo, useRef, useEffect } from "react";
-import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { toast } from "@/hooks/use-toast";
-import { FormBuilder } from "@/components/forms/FormBuilder";
-import { FormFieldConfig } from "@/components/forms/types";
-import { useTranslation } from "react-i18next";
+import { GetServerSidePropsContext } from "next";
 
 function EditLettreCredit() {
+  const { t } = useTranslation();
+  const formRef = useRef<any>(null);
   const router = useRouter();
   const { id } = router.query;
-  const formRef = useRef<any>(null);
-  const { t } = useTranslation();
+  //   const formRef = useRef<any>(null);
 
   const { data: lettreCredit, isLoading } = useLettreCredit(id as string);
-  const { data: consultationsData } = useConsultations({ limit: 100 });
-  const { data: productsData } = useProducts({ limit: 100 });
-  const updateLettreCredit = useUpdateLettreCredit();
+  const updateMutation = useUpdateLettreCredit();
 
-  const consultationOptions = useMemo(() => {
-    return (
-      consultationsData?.data?.map((c: any) => {
-        const besoin =
-          c.besoinsId && typeof c.besoinsId === "object" ? c.besoinsId : null;
-        const campaign =
-          besoin?.campaignId && typeof besoin.campaignId === "object"
-            ? besoin.campaignId
-            : null;
-        return {
-          label: campaign?.name || "Consultation sans nom",
-          value: c._id,
-        };
-      }) || []
-    );
-  }, [consultationsData]);
+  // Get consultation from lettreCredit
+  const consultation = useMemo(() => {
+    if (!lettreCredit?.consultationId) return null;
+    if (typeof lettreCredit.consultationId === "object") {
+      return lettreCredit.consultationId as any;
+    }
+    return null;
+  }, [lettreCredit]);
 
-  const productOptions = useMemo(() => {
-    return (
-      productsData?.data?.map((p: any) => ({
-        label: p.nameFr || p.name,
-        value: p._id,
-      })) || []
-    );
-  }, [productsData]);
+  // Get products from consultation's besoin
+  const consultationProducts = useMemo(() => {
+    if (!consultation?.besoinsId || typeof consultation.besoinsId !== "object")
+      return [];
 
-  const formFields: FormFieldConfig[] = useMemo(
-    () => [
-      {
-        name: "consultationId",
-        type: "select" as const,
-        label: "Consultation",
-        options: consultationOptions,
-        isSearchable: true,
-        isRequired: true,
-        placeholder: "Sélectionner une consultation",
-        validation: {
-          isRequired: "La consultation est requise",
-        },
-      },
-      {
-        name: "bankName",
-        type: "text" as const,
-        label: "Nom de la Banque",
-        isRequired: false,
-        placeholder: "Entrer le nom de la banque",
-      },
-      {
-        name: "openedAt",
-        type: "date" as const,
-        label: "Date d'Ouverture",
-        isRequired: true,
-        validation: {
-          isRequired: "La date d'ouverture est requise",
-        },
-      },
-      {
-        name: "confirmedAt",
-        type: "date" as const,
-        label: "Date de Confirmation",
-        isRequired: true,
-        validation: {
-          isRequired: "La date de confirmation est requise",
-        },
-      },
-      {
-        name: "validatedAt",
-        type: "date" as const,
-        label: "Date de Validation",
-        isRequired: true,
-        validation: {
-          isRequired: "La date de validation est requise",
-        },
-      },
-      {
-        name: "isValidatedByCdd",
-        type: "checkbox" as const,
-        label: "Validé par CDD",
-        isRequired: false,
-      },
-      {
-        name: "chargedQuantity",
-        type: "compound" as const,
-        label: "Quantités Chargées",
-        isRequired: true,
-        fields: [
-          {
-            name: "productId",
-            type: "select" as const,
-            label: "Produit",
-            options: productOptions,
-            isSearchable: true,
-            isRequired: true,
-            placeholder: "Sélectionner un produit",
-            validation: {
-              isRequired: "Le produit est requis",
-            },
-          },
-          {
-            name: "quantity",
-            type: "number" as const,
-            label: "Quantité",
-            isRequired: true,
-            placeholder: "Entrer la quantité",
-            validation: {
-              isRequired: "La quantité est requise",
-              min: { value: 0, message: "La quantité doit être positive" },
-            },
-          },
-        ],
-      },
-      {
-        name: "documents",
-        type: "file" as const,
-        label: "Documents",
-        isRequired: false,
-        multiple: true,
-        accept: ".pdf,.doc,.docx,.jpg,.jpeg,.png",
-      },
-    ],
-    [consultationOptions, productOptions],
-  );
+    const besoin = consultation.besoinsId as any;
+    if (!besoin.products || !Array.isArray(besoin.products)) return [];
+
+    return besoin.products.map((p: any) => ({
+      productId: p.productId?._id || p.productId,
+      productName: p.productId?.nameFr || p.productId?.name || "N/A",
+      quantity: p.quantity || 0,
+      unit: p.productId?.unit || "",
+    }));
+  }, [consultation]);
+
+  // Get selected fournisseur
+  const selectedFournisseur = useMemo(() => {
+    if (!consultation?.selectedFournisseurId) return null;
+    if (typeof consultation.selectedFournisseurId === "object") {
+      return consultation.selectedFournisseurId;
+    }
+    return null;
+  }, [consultation]);
 
   // Set default values when lettreCredit is loaded
   const defaultValues = useMemo(() => {
     if (!lettreCredit) return {};
 
     return {
-      consultationId:
-        typeof lettreCredit.consultationId === "object"
-          ? (lettreCredit.consultationId as any)._id
-          : lettreCredit.consultationId,
       bankName: lettreCredit.bankName || "",
       openedAt: lettreCredit.openedAt
-        ? new Date(lettreCredit.openedAt).toISOString().split("T")[0]
-        : "",
+        ? new Date(lettreCredit.openedAt)
+        : undefined,
       confirmedAt: lettreCredit.confirmedAt
-        ? new Date(lettreCredit.confirmedAt).toISOString().split("T")[0]
-        : "",
+        ? new Date(lettreCredit.confirmedAt)
+        : undefined,
       validatedAt: lettreCredit.validatedAt
-        ? new Date(lettreCredit.validatedAt).toISOString().split("T")[0]
-        : "",
+        ? new Date(lettreCredit.validatedAt)
+        : undefined,
       isValidatedByCdd: lettreCredit.isValidatedByCdd || false,
-      chargedQuantity:
-        lettreCredit.chargedQuantity?.map((item: any) => ({
-          productId:
-            typeof item.productId === "object"
-              ? item.productId._id
-              : item.productId,
-          quantity: item.quantity,
-        })) || [],
       documents: lettreCredit.documents || [],
     };
   }, [lettreCredit]);
 
-  // Reset form when defaultValues change
-  useEffect(() => {
-    if (lettreCredit && formRef.current) {
-      formRef.current.reset(defaultValues);
-    }
-  }, [lettreCredit, defaultValues]);
+  const formConfig: FormConfig = {
+    numberCols: 1,
+    groups: [
+      {
+        fields: [
+          {
+            name: "bankName",
+            type: "text",
+            label: t("lettreCredit.bankName"),
+            placeholder: t("lettreCredit.enterBankName"),
+          },
+          {
+            name: "openedAt",
+            type: "date",
+            label: t("lettreCredit.openedAt"),
+            isRequired: true,
+          },
+          {
+            name: "confirmedAt",
+            type: "date",
+            label: t("lettreCredit.confirmedAt"),
+            isRequired: true,
+          },
+          {
+            name: "validatedAt",
+            type: "date",
+            label: t("lettreCredit.validatedAt"),
+          },
+          {
+            name: "isValidatedByCdd",
+            type: "checkbox",
+            label: t("lettreCredit.validatedByCdd"),
+          },
+        ],
+      },
+      {
+        fields: [
+          {
+            name: "documents",
+            type: "file",
+            isMultiple: true,
+            label: t("lettreCredit.documents"),
+            accept: ".pdf,.doc,.docx,.jpg,.png",
+          },
+        ],
+      },
+    ],
+
+    submitButtonText: t("common.save"),
+    hasResetButton: false,
+    defaultValues,
+
+    onSubmit: async (data: any) => {
+      try {
+        if (!lettreCredit?._id) {
+          toast.error(t("actions.update_error"));
+          return;
+        }
+
+        // Keep the same chargedQuantity from the original letter
+        const payload = {
+          ...data,
+          consultationId: lettreCredit.consultationId,
+          chargedQuantity: lettreCredit.chargedQuantity,
+          isValidatedByCdd: Boolean(data.isValidatedByCdd),
+        };
+
+        await toast.promise(
+          updateMutation.mutateAsync({
+            id: String(lettreCredit._id),
+            data: payload,
+          }),
+          {
+            loading: t("actions.loading_update"),
+            success: t("lettreCredit.updateSuccess"),
+            error: t("actions.update_error"),
+          },
+        );
+
+        router.push(`/approvisionnement/lettre-credit/${lettreCredit._id}`);
+      } catch (error) {
+        console.error("Error updating lettre credit:", error);
+        toast.error(t("actions.update_error"));
+      }
+    },
+  };
+
+  //   // Reset form when defaultValues change
+  //   useEffect(() => {
+  //     if (lettreCredit && formRef.current && defaultValues) {
+  //       formRef.current.reset(defaultValues);
+  //     }
+  //   }, [lettreCredit, defaultValues]);
 
   if (isLoading) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p>Chargement...</p>
+        <p>{t("common.loading")}</p>
       </div>
     );
   }
@@ -200,87 +181,124 @@ function EditLettreCredit() {
   if (!lettreCredit) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p className="text-red-600 mb-4">Lettre de crédit non trouvée</p>
-        <Button onClick={() => router.push("/approvisionnement/lettre-credit")}>
-          Retour aux lettres de crédit
-        </Button>
+        <p className="text-red-600 mb-4">
+          {t("lettreCredit.notFound") || "Lettre de crédit non trouvée"}
+        </p>
+        <button
+          onClick={() => router.push("/approvisionnement/lettre-credit")}
+          className="px-4 py-2 bg-[#2E7D32] text-white rounded hover:bg-[#1B5E20]"
+        >
+          {t("lettreCredit.goBack") || "Retour"}
+        </button>
       </div>
     );
   }
 
-  const handleFormSubmit = async (data: any) => {
-    try {
-      await updateLettreCredit.mutateAsync({
-        id: id as string,
-        data: {
-          ...data,
-          chargedQuantity: data.chargedQuantity || [],
-        },
-      });
-
-      toast({
-        title: "Succès",
-        description: "Lettre de crédit modifiée avec succès",
-      });
-
-      router.push(`/approvisionnement/lettre-credit/${id}`);
-    } catch (error: any) {
-      console.error("Error updating lettre de crédit:", error);
-      toast({
-        title: "Erreur",
-        description:
-          error.response?.data?.message ||
-          "Erreur lors de la modification de la lettre de crédit",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleCancel = () => {
-    router.back();
-  };
-
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <Button
-          variant="outline"
-          onClick={() => router.push(`/approvisionnement/lettre-credit/${id}`)}
-          className="flex items-center gap-2"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Retour
-        </Button>
-      </div>
+      {/* Consultation Information Card (Read-only) */}
+      {consultation && (
+        <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+            {t("lettreCredit.consultationInfo")}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg mb-4">
+            <div>
+              <p className="text-sm text-gray-600">
+                {t("lettreCredit.campaign")}
+              </p>
+              <p className="font-semibold text-gray-900">
+                {consultation.besoinsId?.campaignId?.name || "N/A"}
+              </p>
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">
+                {t("lettreCredit.launchDate")}
+              </p>
+              <p className="font-semibold text-gray-900">
+                {consultation.launchDateAt
+                  ? new Date(consultation.launchDateAt).toLocaleDateString()
+                  : "N/A"}
+              </p>
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">
+                {t("lettreCredit.selectedFournisseur")}
+              </p>
+              <p className="font-semibold text-gray-900">
+                {selectedFournisseur?.name ||
+                  consultation.selectedFournisseurId?.name ||
+                  "N/A"}
+              </p>
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">
+                {t("lettreCredit.status")}
+              </p>
+              <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                {consultation.status}
+              </span>
+            </div>
+          </div>
 
-      {/* Main Card */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-100">
-        <div className="bg-gradient-to-r from-[#2E7D32] to-[#1B5E20] px-6 py-4">
-          <h1 className="text-xl font-semibold text-white">
-            Modifier la Lettre de Crédit
-          </h1>
+          {/* Products List (Read-only) */}
+          <div>
+            <h3 className="text-md font-semibold text-gray-900 mb-3">
+              {t("lettreCredit.productsList")}
+            </h3>
+            {consultationProducts.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse">
+                  <thead>
+                    <tr className="bg-[#2E7D32] text-white">
+                      <th className="text-left px-4 py-3 text-sm font-medium">
+                        {t("lettreCredit.product")}
+                      </th>
+                      <th className="text-left px-4 py-3 text-sm font-medium">
+                        {t("lettreCredit.quantity")}
+                      </th>
+                      <th className="text-left px-4 py-3 text-sm font-medium">
+                        {t("lettreCredit.unit")}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {consultationProducts.map((product: any, index: number) => (
+                      <tr
+                        key={index}
+                        className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}
+                      >
+                        <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
+                          {product.productName}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
+                          {product.quantity.toLocaleString()}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
+                          {product.unit}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-gray-500 italic">
+                {t("lettreCredit.noProducts")}
+              </p>
+            )}
+          </div>
         </div>
+      )}
 
-        <div className="p-6">
-          <FormBuilder
-            ref={formRef}
-            fields={formFields}
-            onSubmit={handleFormSubmit}
-            submitButtonText="Enregistrer les modifications"
-            cancelButtonText="Annuler"
-            onCancel={handleCancel}
-            defaultValues={defaultValues}
-            className="space-y-5"
-          />
-        </div>
-      </div>
+      {/* Form */}
+      <FormBuilder ref={formRef} {...formConfig} />
     </div>
   );
 }
 
 export default withAppLayout({
-  headerTitle: () => "Modifier la Lettre de Crédit",
+  headerTitle: (t) => t("lettreCredit.editTitle"),
 })(EditLettreCredit);
 
 export async function getServerSideProps({
