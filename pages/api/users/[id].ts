@@ -1,6 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { hash } from "bcryptjs";
 import dbConnect from "@/lib/db";
 import User from "@/models/User";
+import { IUser } from "@/models";
 
 export default async function handler(
   req: NextApiRequest,
@@ -11,12 +13,12 @@ export default async function handler(
   const { id } = req.query;
 
   if (!id || typeof id !== "string") {
-    return res.status(400).json({ message: "Invalid ID" });
+    return res.status(400).json({ message: "ID invalide" });
   }
 
   switch (req.method) {
     case "GET":
-      return handleGet(id, res);
+      return handleGetOne(id, res);
     case "PUT":
       return handlePut(id, req, res);
     case "DELETE":
@@ -26,9 +28,11 @@ export default async function handler(
   }
 }
 
-async function handleGet(id: string, res: NextApiResponse) {
+async function handleGetOne(id: string, res: NextApiResponse) {
   try {
-    const user = await User.findById(id);
+    const user = await User.findById(id)
+      .populate("roleId", "name")
+      .populate("institutionId", "name");
 
     if (!user) {
       return res.status(404).json({ message: "Utilisateur non trouvé" });
@@ -47,7 +51,19 @@ async function handlePut(
   res: NextApiResponse,
 ) {
   try {
-    const user = await User.findByIdAndUpdate(id, req.body, {
+    const { password, ...userData } = req.body;
+
+    // Si un nouveau mot de passe est fourni, le hasher
+    if (password) {
+      if (password.length < 6) {
+        return res.status(400).json({
+          message: "Le mot de passe doit contenir au moins 6 caractères",
+        });
+      }
+      userData.password = await hash(password, 12);
+    }
+
+    const user = await User.findByIdAndUpdate(id, userData, {
       new: true,
       runValidators: true,
     });
@@ -56,13 +72,23 @@ async function handlePut(
       return res.status(404).json({ message: "Utilisateur non trouvé" });
     }
 
-    return res.status(200).json(user);
+    // Retourner l'utilisateur sans le mot de passe
+    const userResponse = user.toObject();
+    delete userResponse.password;
+
+    return res.status(200).json(userResponse);
   } catch (error: any) {
     console.error("Error updating user:", error);
 
     if (error.code === 11000) {
+      const field = Object.keys(error.keyPattern)[0];
+      const fieldNames: Record<string, string> = {
+        email: "email",
+        userName: "nom d'utilisateur",
+      };
+
       return res.status(400).json({
-        message: "Un utilisateur avec ce nom existe déjà",
+        message: `Un utilisateur avec ce ${fieldNames[field] || "champ"} existe déjà`,
       });
     }
 
@@ -88,9 +114,13 @@ async function handleDelete(id: string, res: NextApiResponse) {
       return res.status(404).json({ message: "Utilisateur non trouvé" });
     }
 
-    return res
-      .status(200)
-      .json({ message: "Utilisateur supprimé avec succès" });
+    return res.status(200).json({
+      message: "Utilisateur supprimé avec succès",
+      deletedUser: {
+        id: user._id,
+        userName: user.userName,
+      },
+    });
   } catch (error) {
     console.error("Error deleting user:", error);
     return res.status(500).json({ message: "Internal server error" });
