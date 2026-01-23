@@ -1,8 +1,7 @@
-// app/api/auth/[...nextauth]/route.ts
 import NextAuth, { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
-import dbConnect from "@/lib/db"; // connexion DB
+import dbConnect from "@/lib/db";
 import User from "@/models/User";
 
 export const authOptions: NextAuthOptions = {
@@ -26,7 +25,7 @@ export const authOptions: NextAuthOptions = {
         }).select("+password");
 
         if (!user) {
-          throw new Error("Utilisateur non trouvé");
+          throw new Error("Nom d'utilisateur ou mot de passe incorrect");
         }
 
         // Vérifier si l'utilisateur est actif
@@ -41,7 +40,7 @@ export const authOptions: NextAuthOptions = {
         );
 
         if (!isPasswordValid) {
-          throw new Error("Mot de passe incorrect");
+          throw new Error("Nom d'utilisateur ou mot de passe incorrect");
         }
 
         // Retourner les données de l'utilisateur
@@ -79,13 +78,13 @@ export const authOptions: NextAuthOptions = {
     },
   },
   pages: {
-    signIn: "/login", // Page de connexion personnalisée
+    signIn: "/auth/login", // Votre page de connexion
   },
   session: {
     strategy: "jwt",
+    maxAge: 30 * 24 * 60 * 60, // 30 jours
   },
   secret: process.env.NEXTAUTH_SECRET,
 };
 
-const handler = NextAuth(authOptions);
-export { handler as GET, handler as POST };
+export default NextAuth(authOptions);
