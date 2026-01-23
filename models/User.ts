@@ -5,6 +5,7 @@ export interface IUser extends Document {
   userName: string;
   email: string;
   phoneNumber: string;
+  password: string;
   roleId: mongoose.Types.ObjectId;
   institutionId: mongoose.Types.ObjectId;
   isActive: boolean;
@@ -20,6 +21,7 @@ const UserSchema = new Schema<IUser>(
     userName: {
       type: String,
       required: true,
+      unique: true,
     },
     phoneNumber: {
       type: String,
@@ -29,6 +31,11 @@ const UserSchema = new Schema<IUser>(
       type: String,
       required: true,
       unique: true,
+    },
+    password: {
+      type: String,
+      required: true,
+      select: false, // Ne pas retourner le password par défaut
     },
     roleId: {
       type: Schema.Types.ObjectId,
