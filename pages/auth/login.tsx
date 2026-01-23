@@ -44,7 +44,7 @@ function Login() {
         }
       } else {
         // Connexion réussie
-        router.push("/dashboard"); // Ou la page de votre choix
+        router.push("/"); // Ou la page de votre choix
       }
     } catch (error) {
       console.error("Login error:", error);
@@ -87,7 +87,10 @@ function Login() {
               priority
             />
           </div>
-          <h1 className="text-center text-xl font-semibold text-gray-900 my-5">
+          <h1
+            className="text-center text-xl font-semibold text-gray-900 my-5"
+            suppressHydrationWarning
+          >
             {t("app.title")}
           </h1>
         </div>
@@ -106,6 +109,7 @@ function Login() {
             <label
               htmlFor="username"
               className="block text-sm font-medium text-gray-700 mb-2"
+              suppressHydrationWarning
             >
               {t("auth.username")}
             </label>
@@ -118,6 +122,7 @@ function Login() {
               className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white text-gray-900 placeholder-gray-500"
               required
               disabled={loading}
+              suppressHydrationWarning
             />
           </div>
 
@@ -126,6 +131,7 @@ function Login() {
             <label
               htmlFor="password"
               className="block text-sm font-medium text-gray-700 mb-2"
+              suppressHydrationWarning
             >
               {t("auth.password")}
             </label>
@@ -154,6 +160,7 @@ function Login() {
             <label
               htmlFor="remember"
               className="ml-2 block text-sm text-gray-700 cursor-pointer"
+              suppressHydrationWarning
             >
               {t("auth.rememberMe")}
             </label>
@@ -165,6 +172,7 @@ function Login() {
             className="w-full h-12 text-base font-semibold"
             variant="default"
             disabled={loading}
+            suppressHydrationWarning
           >
             {loading ? t("auth.loggingIn") || "Connexion..." : t("auth.login")}
           </Button>
@@ -185,7 +193,7 @@ export async function getServerSideProps(context: GetStaticPropsContext) {
   if (session) {
     return {
       redirect: {
-        destination: "/dashboard",
+        destination: "/",
         permanent: false,
       },
     };
