@@ -73,6 +73,11 @@
     "cancel": "إلغاء",
     "save": "حفظ"
   },
+  "fullName": "الاسم الكامل",
+  "userName": "اسم المستخدم",
+  "phoneNumber": "رقم الهاتف",
+  "email": "البريد الإلكتروني",
+  "Actions": "إجراءات",
   "campaign": {
     "name": "الاسم",
     "start_date": "تاريخ البدء",

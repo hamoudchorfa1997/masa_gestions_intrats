@@ -2,6 +2,8 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { hash } from "bcryptjs";
 import dbConnect from "@/lib/db";
 import User from "@/models/User";
+import "@/models/Role"; // Import to register the model
+import "@/models/Institution"; // Import to register the model
 import { PaginatedResponse } from "@/types/api";
 import { IUser } from "@/models";
 

@@ -51,6 +51,11 @@
   "showAll": "Tout afficher",
   "hideAll": "Masquer tout",
   "search": "Rechercher",
+  "fullName": "Nom complet",
+  "userName": "Nom d'utilisateur",
+  "phoneNumber": "Numéro de téléphone",
+  "email": "Email",
+  "Actions": "Actions",
   "beneficiaires": {
     "nni": "NNI",
     "fullName": "Nom complet",
