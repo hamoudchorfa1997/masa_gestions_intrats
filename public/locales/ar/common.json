@@ -73,10 +73,18 @@
     "cancel": "إلغاء",
     "save": "حفظ"
   },
+
   "fullName": "الاسم الكامل",
   "userName": "اسم المستخدم",
   "phoneNumber": "رقم الهاتف",
   "email": "البريد الإلكتروني",
+  "role": "الدور",
+  "institution": "المؤسسة",
+  "userDetails": "تفاصيل المستخدم",
+  "back": "رجوع",
+  "edit": "تعديل",
+  "confirmPassword": "تأكيد كلمة المرور",
+  "passwordsDoNotMatch": "كلمات المرور غير متطابقة",
   "Actions": "إجراءات",
   "campaign": {
     "name": "الاسم",

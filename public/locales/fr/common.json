@@ -46,6 +46,7 @@
     "french": "Français",
     "arabic": "Arabe"
   },
+
   "all": "Tous",
   "showHideColumns": "Afficher/Masquer les colonnes",
   "showAll": "Tout afficher",
@@ -55,6 +56,13 @@
   "userName": "Nom d'utilisateur",
   "phoneNumber": "Numéro de téléphone",
   "email": "Email",
+  "role": "Rôle",
+  "institution": "Institution",
+  "userDetails": "Détails de l'Utilisateur",
+  "back": "Retour",
+  "edit": "Modifier",
+  "confirmPassword": "Confirmer le mot de passe",
+  "passwordsDoNotMatch": "Les mots de passe ne correspondent pas",
   "Actions": "Actions",
   "beneficiaires": {
     "nni": "NNI",
