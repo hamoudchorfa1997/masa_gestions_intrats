@@ -18,7 +18,7 @@ const Header: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [expandedMobileItem, setExpandedMobileItem] = useState<string | null>(
-    null
+    null,
   );
   const [mounted, setMounted] = useState(false);
 
@@ -37,7 +37,7 @@ const Header: React.FC = () => {
   };
 
   return (
-    <header className="shadow-sm sticky top-0 z-10">
+    <header className="shadow-sm sticky top-0 z-50">
       <div className="relative">
         <div className="relative -top-4 flex items-center justify-end py-4">
           <div className="relative">

@@ -2,6 +2,7 @@
   "app": {
     "title": "Système d'Information de Gestion des Intrants Agricoles"
   },
+
   "navigation": {
     "dashboard": "Tableau de bord",
     "approvisionnement": "Approvisionnement",
@@ -29,20 +30,40 @@
   "auth": {
     "login": "Se connecter",
     "logout": "Se déconnecter",
-    "username": "Username",
+    "username": "Nom d'utilisateur",
     "usernamePlaceholder": "Entrez votre nom d'utilisateur",
     "password": "Mot de passe",
-    "rememberMe": "Mémoriser le mot de passe"
+    "rememberMe": "Mémoriser le mot de passe",
+    "loggingIn": "Connexion en cours...",
+    "errors": {
+      "userNotFound": "Nom d'utilisateur ou mot de passe incorrect",
+      "incorrectPassword": "Nom d'utilisateur ou mot de passe incorrect",
+      "accountDisabled": "Votre compte a été désactivé. Veuillez contacter l'administrateur",
+      "generic": "Une erreur s'est produite. Veuillez réessayer"
+    }
   },
   "language": {
     "french": "Français",
     "arabic": "Arabe"
   },
+
   "all": "Tous",
   "showHideColumns": "Afficher/Masquer les colonnes",
   "showAll": "Tout afficher",
   "hideAll": "Masquer tout",
   "search": "Rechercher",
+  "fullName": "Nom complet",
+  "userName": "Nom d'utilisateur",
+  "phoneNumber": "Numéro de téléphone",
+  "email": "Email",
+  "role": "Rôle",
+  "institution": "Institution",
+  "userDetails": "Détails de l'Utilisateur",
+  "back": "Retour",
+  "edit": "Modifier",
+  "confirmPassword": "Confirmer le mot de passe",
+  "passwordsDoNotMatch": "Les mots de passe ne correspondent pas",
+  "Actions": "Actions",
   "beneficiaires": {
     "nni": "NNI",
     "fullName": "Nom complet",

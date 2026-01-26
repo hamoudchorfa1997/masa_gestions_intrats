@@ -30,9 +30,17 @@
     "logout": "تسجيل الخروج",
     "username": "اسم المستخدم",
     "usernamePlaceholder": "أدخل اسم المستخدم الخاص بك",
+    "loggingIn": "جاري تسجيل الدخول...",
     "password": "كلمة المرور",
-    "rememberMe": "حفظ كلمة المرور"
+    "rememberMe": "حفظ كلمة المرور",
+    "errors": {
+      "userNotFound": "اسم المستخدم أو كلمة المرور غير صحيحة",
+      "incorrectPassword": "اسم المستخدم أو كلمة المرور غير صحيحة",
+      "accountDisabled": "تم تعطيل حسابك. يرجى الاتصال بالمسؤول",
+      "generic": "حدث خطأ. يرجى المحاولة مرة أخرى"
+    }
   },
+
   "language": {
     "french": "الفرنسية",
     "arabic": "العربية"
@@ -65,6 +73,19 @@
     "cancel": "إلغاء",
     "save": "حفظ"
   },
+
+  "fullName": "الاسم الكامل",
+  "userName": "اسم المستخدم",
+  "phoneNumber": "رقم الهاتف",
+  "email": "البريد الإلكتروني",
+  "role": "الدور",
+  "institution": "المؤسسة",
+  "userDetails": "تفاصيل المستخدم",
+  "back": "رجوع",
+  "edit": "تعديل",
+  "confirmPassword": "تأكيد كلمة المرور",
+  "passwordsDoNotMatch": "كلمات المرور غير متطابقة",
+  "Actions": "إجراءات",
   "campaign": {
     "name": "الاسم",
     "start_date": "تاريخ البدء",

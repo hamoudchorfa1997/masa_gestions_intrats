@@ -104,11 +104,11 @@ export const NAVBAR_ITEMS: NavItem[] = [
         label: "navigation.settings",
         href: "/administration/settings",
       },
-      // {
-      //   id: "utilisateurs",
-      //   label: "navigation.utilisateurs",
-      //   href: "/administration/utilisateurs",
-      // },
+      {
+        id: "utilisateurs",
+        label: "navigation.utilisateurs",
+        href: "/administration/utilisateurs",
+      },
     ],
   },
 ];
