@@ -81,13 +81,13 @@ export function FormField<T extends FieldValues>({
     // Handle complex conditional logic (AND/OR)
     if (rule.operator === "AND") {
       return rule.conditions.every((condition: any) =>
-        evaluateVisibilityRule(condition)
+        evaluateVisibilityRule(condition),
       );
     }
 
     if (rule.operator === "OR") {
       return rule.conditions.some((condition: any) =>
-        evaluateVisibilityRule(condition)
+        evaluateVisibilityRule(condition),
       );
     }
 
@@ -193,7 +193,7 @@ export function FormField<T extends FieldValues>({
     case "product":
       return (
         <ProductField
-          field={field}
+          {...field}
           control={control}
           register={register}
           setValue={setValue}

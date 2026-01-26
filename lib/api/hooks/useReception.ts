@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { approvisionnementService } from "../services/approvisionnement";
 import { PaginationParams } from "@/types/api";
 import { IReception } from "@/models";
 import { receptionsService } from "../services/reception";
@@ -14,7 +13,7 @@ export const receptionKeys = {
   detail: (id: string) => [...receptionKeys.details(), id] as const,
 };
 
-// Get all approvisionnements
+// Get all receptions
 export const useReceptions = (params?: PaginationParams) => {
   return useQuery({
     queryKey: receptionKeys.list(params),
@@ -23,11 +22,11 @@ export const useReceptions = (params?: PaginationParams) => {
   });
 };
 
-// Get single approvisionnement
+// Get single reception
 export const useReception = (id: string) => {
   return useQuery({
     queryKey: receptionKeys.detail(id),
-    queryFn: () => approvisionnementService.getById(id),
+    queryFn: () => receptionsService.getById(id),
     enabled: !!id,
   });
 };
@@ -52,13 +51,8 @@ export const useUpdateReception = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      id,
-      data,
-    }: {
-      id: string;
-      data: Partial<IReception>;
-    }) => receptionsService.update(id, data),
+    mutationFn: ({ id, data }: { id: string; data: Partial<IReception> }) =>
+      receptionsService.update(id, data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: receptionKeys.lists(),
@@ -75,10 +69,65 @@ export const useDeleteReception = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) => approvisionnementService.delete(id),
+    mutationFn: (id: string) => receptionsService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: receptionKeys.lists(),
+      });
+    },
+  });
+};
+
+// Add product to reception
+export const useAddProductToReception = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      receptionId,
+      productId,
+      quantity,
+      qualityStatus,
+    }: {
+      receptionId: string;
+      productId: string;
+      quantity: number;
+      qualityStatus?: string;
+    }) =>
+      receptionsService.addProduct(receptionId, {
+        productId,
+        quantity,
+        qualityStatus,
+      }),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: receptionKeys.lists(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: receptionKeys.detail(variables.receptionId),
+      });
+    },
+  });
+};
+
+// Remove product from reception
+export const useRemoveProductFromReception = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      receptionId,
+      productId,
+    }: {
+      receptionId: string;
+      productId: string;
+    }) => receptionsService.removeProduct(receptionId, productId),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: receptionKeys.lists(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: receptionKeys.detail(variables.receptionId),
       });
     },
   });

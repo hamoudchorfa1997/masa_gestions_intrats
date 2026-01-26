@@ -13,44 +13,45 @@ function AddReceptions() {
   const router = useRouter();
   const createReception = useCreateReception();
 
- 
   const formConfig: FormConfig = {
     numberCols: 2,
     fields: [
-      
-        {
-          label: "Date de réception",  
-          name: "Date de réception",
-          type: "date",
-          
-          isRequired: true,
-        },
-        {
-            name: "products",
-            type: "product",
-
-          },
-        
-      ],
-      
+      {
+        label: "",
+        name: "letterOfCreditId",
+        type: "hidden",
+      },
+      {
+        label: "Date de réception",
+        name: "receivedAt",
+        type: "date",
+        isRequired: true,
+      },
+      {
+        name: "products",
+        type: "product",
+      },
+    ],
+    defaultValues: {
+      letterOfCreditId: router.query.letterOfCreditId || "",
+    },
     onSubmit: async (data: any) => {
-
-      const filtredProducts =
+      const receivedProducts =
         data.products
           ?.filter((p: any) => p.selected)
           .map((p: any) => ({
             productId: p.productId,
             quantity: p.quantity,
-            
+            qualityStatus: p.qualityStatus ?? "good",
           })) || [];
-
+      console.log("Submitting reception with data:", data, receivedProducts);
       try {
         const payload = {
-          nni: data.nni,
-          phoneNumber: data.phoneNumber,
-          dateAdded: data.dateAdded,
-          products: filtredProducts,
-          campaignId: data.campaignId,
+          letterOfCreditId: data.letterOfCreditId,
+          receivedAt: data.receivedAt,
+          receivedProducts,
+          hasDamages: false,
+          documents: [],
         };
 
         toast.promise(createReception.mutateAsync(payload), {
@@ -71,14 +72,11 @@ function AddReceptions() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen p-6">
       <div className="max-w-7xl mx-auto">
         <h1 className="text-xl font-semibold mb-6">Ajouter un reception</h1>
 
         <div className="bg-white rounded-lg shadow-sm">
-
-         
-
           <FormBuilder {...formConfig} />
         </div>
       </div>

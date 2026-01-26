@@ -1,10 +1,10 @@
+import { CONSULTATION_STATUS } from "@/constants/status";
 import mongoose, { Schema, Document } from "mongoose";
 
 interface IConsultationOffer {
-  fournisseurName: string;
-  techScore: number;
-  finScore: number;
-  hasDocs: boolean;
+  fournisseurId: mongoose.Types.ObjectId;
+  documents: string[];
+  isSelected: boolean;
 }
 
 export interface IConsultation extends Document {
@@ -15,29 +15,28 @@ export interface IConsultation extends Document {
   invitedFournisseurs: mongoose.Types.ObjectId[];
   status: string;
   offers: IConsultationOffer[];
+  selectedFournisseurId?: mongoose.Types.ObjectId;
 }
 
 const ConsultationOfferSchema = new Schema<IConsultationOffer>(
   {
-    fournisseurName: {
-      type: String,
+    fournisseurId: {
+      type: Schema.Types.ObjectId,
+      ref: "Fournisseur",
       required: true,
     },
-    techScore: {
-      type: Number,
+    documents: {
+      type: [String],
       required: true,
+      default: [],
     },
-    finScore: {
-      type: Number,
-      required: true,
-    },
-    hasDocs: {
+    isSelected: {
       type: Boolean,
       required: true,
       default: false,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const ConsultationSchema = new Schema<IConsultation>(
@@ -67,17 +66,25 @@ const ConsultationSchema = new Schema<IConsultation>(
     },
     status: {
       type: String,
+      enum: Object.values(CONSULTATION_STATUS),
+      default: CONSULTATION_STATUS.OPEN,
       required: true,
     },
+
     offers: {
       type: [ConsultationOfferSchema],
       required: true,
       default: [],
     },
+    selectedFournisseurId: {
+      type: Schema.Types.ObjectId,
+      ref: "Fournisseur",
+      required: false,
+    },
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 export default mongoose.models.Consultation ||

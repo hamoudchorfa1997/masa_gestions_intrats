@@ -6,7 +6,7 @@ export const receptionsService = {
   getAll: async (params?: PaginationParams) => {
     const { data } = await apiClient.get<PaginatedResponse<IReception>>(
       "receptions",
-      { params }
+      { params },
     );
     return data;
   },
@@ -17,24 +17,44 @@ export const receptionsService = {
   },
 
   create: async (reception: Partial<IReception & any>) => {
-    const { data } = await apiClient.post<IReception>(
-      "receptions",
-      reception
-    );
+    const { data } = await apiClient.post<IReception>("receptions", reception);
     return data;
   },
 
   update: async (id: string, reception: Partial<IReception>) => {
     const { data } = await apiClient.put<IReception>(
       `receptions/${id}`,
-      reception
+      reception,
     );
     return data;
   },
 
   delete: async (id: string) => {
     const { data } = await apiClient.delete<{ message: string }>(
-      `receptions/${id}`
+      `receptions/${id}`,
+    );
+    return data;
+  },
+
+  addProduct: async (
+    receptionId: string,
+    product: {
+      productId: string;
+      quantity: number;
+      qualityStatus?: string;
+    },
+  ) => {
+    const { data } = await apiClient.post<IReception>(
+      `receptions/${receptionId}/products`,
+      product,
+    );
+    return data;
+  },
+
+  removeProduct: async (receptionId: string, productId: string) => {
+    const { data } = await apiClient.delete<IReception>(
+      `receptions/${receptionId}/products`,
+      { data: { productId } },
     );
     return data;
   },

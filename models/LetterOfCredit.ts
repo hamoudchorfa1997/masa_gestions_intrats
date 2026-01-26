@@ -6,11 +6,13 @@ export interface ILetterOfCredit extends Document {
   openedAt: Date;
   confirmedAt: Date;
   isValidatedByCdd: boolean;
+  // add new boolean field to show if the letter of credit has been received
+  isReceived?: boolean;
   chargedQuantity: [
     {
       productId: mongoose.Types.ObjectId;
       quantity: number;
-    }
+    },
   ];
   validatedAt: Date;
   documents?: string[];
@@ -44,6 +46,11 @@ const LetterOfCreditSchema = new Schema<ILetterOfCredit>(
       type: Date,
       required: true,
     },
+    isReceived: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     chargedQuantity: [
       {
         productId: {
@@ -65,7 +72,7 @@ const LetterOfCreditSchema = new Schema<ILetterOfCredit>(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 export default mongoose.models.LetterOfCredit ||

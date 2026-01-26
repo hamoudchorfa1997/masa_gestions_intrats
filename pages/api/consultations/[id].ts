@@ -2,13 +2,14 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Consultation from "@/models/Consultation";
 import Besoin from "@/models/Besoin";
-import Campaign from "@/models/Campaign";
-import Product from "@/models/Product";
+// Import Campaign and Product models to ensure they're registered before population
+import "@/models/Campaign";
+import "@/models/Product";
 import Fournisseur from "@/models/Fournisseur";
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   await dbConnect();
 
@@ -33,9 +34,12 @@ export default async function handler(
 async function handleGet(id: string, res: NextApiResponse) {
   try {
     console.log("Fetching consultation with id:", id);
-    
+
     // First, get the consultation without populate
-    const consultation: any = await Consultation.findById(id).lean();
+    const consultation: any = await Consultation.findById(id)
+      .populate("besoinsId")
+      .populate("invitedFournisseurs")
+      .lean();
 
     if (!consultation) {
       console.log("Consultation not found");
@@ -71,11 +75,15 @@ async function handleGet(id: string, res: NextApiResponse) {
     }
 
     // Try to populate invitedFournisseurs if they exist
-    if (consultation.invitedFournisseurs && Array.isArray(consultation.invitedFournisseurs) && consultation.invitedFournisseurs.length > 0) {
+    if (
+      consultation.invitedFournisseurs &&
+      Array.isArray(consultation.invitedFournisseurs) &&
+      consultation.invitedFournisseurs.length > 0
+    ) {
       try {
         console.log("Populating invitedFournisseurs");
         const fournisseurs = await Fournisseur.find({
-          _id: { $in: consultation.invitedFournisseurs }
+          _id: { $in: consultation.invitedFournisseurs },
         }).lean();
 
         if (fournisseurs && fournisseurs.length > 0) {
@@ -87,13 +95,57 @@ async function handleGet(id: string, res: NextApiResponse) {
       }
     }
 
+    // Populate fournisseur details in offers
+    if (consultation.offers && Array.isArray(consultation.offers) && consultation.offers.length > 0) {
+      try {
+        console.log("Populating fournisseurs in offers");
+        const fournisseurIds = consultation.offers
+          .map((offer: any) => offer.fournisseurId)
+          .filter(Boolean);
+        
+        if (fournisseurIds.length > 0) {
+          const fournisseurs = await Fournisseur.find({
+            _id: { $in: fournisseurIds }
+          }).lean();
+
+          // Map fournisseur details to offers
+          consultation.offers = consultation.offers.map((offer: any) => {
+            const fournisseur = fournisseurs.find(
+              (f: any) => f._id.toString() === offer.fournisseurId?.toString()
+            );
+            return {
+              ...offer,
+              fournisseurId: fournisseur || offer.fournisseurId,
+            };
+          });
+        }
+      } catch (populateError) {
+        console.error("Error populating fournisseurs in offers:", populateError);
+        // Continue without populate if it fails
+      }
+    }
+
+    // Populate selectedFournisseurId if it exists
+    if (consultation.selectedFournisseurId) {
+      try {
+        const selectedFournisseur = await Fournisseur.findById(
+          consultation.selectedFournisseurId
+        ).lean();
+        if (selectedFournisseur) {
+          consultation.selectedFournisseurId = selectedFournisseur;
+        }
+      } catch (populateError) {
+        console.error("Error populating selectedFournisseurId:", populateError);
+      }
+    }
+
     console.log("Returning consultation");
     return res.status(200).json(consultation);
   } catch (error) {
     console.error("Error fetching consultation:", error);
-    return res.status(500).json({ 
+    return res.status(500).json({
       message: "Internal server error",
-      error: error instanceof Error ? error.message : String(error)
+      error: error instanceof Error ? error.message : String(error),
     });
   }
 }
@@ -101,7 +153,7 @@ async function handleGet(id: string, res: NextApiResponse) {
 async function handlePut(
   id: string,
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   try {
     const consultation = await Consultation.findByIdAndUpdate(id, req.body, {

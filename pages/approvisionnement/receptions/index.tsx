@@ -1,96 +1,173 @@
-// import { withAppLayout } from "@/components/layout/withAppLayout";
-// import { GetStaticPropsContext } from "next";
-// import { serverSideTranslations } from "next-i18next/serverSideTranslations";
-// import React from "react";
-
-// function Receptions() {
-//   return <div>Page Receptions</div>;
-// }
-
-// export default withAppLayout({
-//   headerTitle: (t) => t("navigations.receptions"),
-// })(Receptions);
-
-// export async function getStaticProps({ locale }: GetStaticPropsContext) {
-//   return {
-//     props: {
-//       ...(await serverSideTranslations(locale ?? "fr", ["common"])),
-//     },
-//   };
-// }
 import { withAppLayout } from "@/components/layout/withAppLayout";
 import { Table } from "@/components/tables";
-import { Pencil } from "lucide-react";
+import { Eye, Edit } from "lucide-react";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
-import React, { useState } from "react";
-
-import { useProducts, useDeleteProduct } from "@/lib/api/hooks/useProduct";
+import { useState, useMemo, use } from "react";
+import {
+  useLettresCredit,
+  useDeleteLettreCredit,
+} from "@/lib/api/hooks/useLettreCredit";
+import { useBesoins } from "@/lib/api/hooks/useBesoin";
+import { format } from "date-fns";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/router";
-import { useMemo } from "react";
-import { useDebounce } from "use-debounce";
-import { useTranslation } from "react-i18next";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { toast } from "@/hooks/use-toast";
+import { useTranslation } from "next-i18next";
+import { useConsultations } from "@/lib/api/hooks/useConsultations";
+import { CONSULTATION_STATUS, statusColorMap } from "@/constants/status";
+import Link from "next/link";
 
-function Settings() {
+function Receptions() {
+  const { t } = useTranslation("common");
   const router = useRouter();
+
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [debouncedSearch] = useDebounce(search, 500);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [lettreCreditToDelete, setLettreCreditToDelete] = useState<
+    string | null
+  >(null);
 
-  const { t } = useTranslation();
-
-  // Reset page when search changes
-  React.useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch]);
-
-  const { data, isLoading } = useProducts({
+  const { data, isLoading } = useLettresCredit({
     page,
     limit: pageSize,
-    search: debouncedSearch,
   });
 
-  const deleteMutation = useDeleteProduct();
+  //   const {
+  //     data: creditRequestedConsultations,
+  //     isLoading: isLoadCreditReqConsults,
+  //   } = useConsultations({
+  //     status: CONSULTATION_STATUS.CREDIT_REQUESTED,
+  //   });
 
-  const handleDelete = async (id: string) => {
-    if (confirm("Êtes-vous sûr de vouloir supprimer ce produit ?")) {
-      await deleteMutation.mutateAsync(id);
+  const {
+    data: lettreCreditToReceive,
+    isLoading: isLoadLettreCreditToReceive,
+  } = useLettresCredit({
+    isReceived: false,
+  });
+
+  const deleteMutation = useDeleteLettreCredit();
+
+  const handleDeleteClick = (id: string) => {
+    setLettreCreditToDelete(id);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!lettreCreditToDelete) return;
+
+    try {
+      await deleteMutation.mutateAsync(lettreCreditToDelete);
+      toast({
+        title: t("common.success"),
+        description: t("letterCredit.delete_success"),
+      });
+    } catch {
+      toast({
+        title: t("common.error"),
+        description: t("letterCredit.delete_error"),
+        variant: "destructive",
+      });
+    } finally {
+      setDeleteDialogOpen(false);
+      setLettreCreditToDelete(null);
     }
   };
 
   const columns = [
     {
-      header: t('name'),
-      accessorKey: "name",
+      header: t("letterCredit.campaign"),
+      accessorKey: "consultationId",
+      cell: ({ row }: any) => {
+        const consultation = row.original.consultationId;
+        const campaign = consultation?.besoinsId?.campaignId?.name ?? "-";
+        return campaign;
+      },
     },
     {
-      header: t('unit'),
-      accessorKey: "unit",
+      header: t("letterCredit.bank"),
+      accessorKey: "bankName",
+      cell: ({ row }: any) => row.original.bankName || "-",
+    },
+    {
+      header: t("letterCredit.openedAt"),
+      accessorKey: "openedAt",
+      cell: ({ row }: any) =>
+        row.original.openedAt
+          ? format(new Date(row.original.openedAt), "dd/MM/yyyy")
+          : "-",
+    },
+    {
+      header: t("letterCredit.confirmedAt"),
+      accessorKey: "confirmedAt",
+      cell: ({ row }: any) =>
+        row.original.confirmedAt
+          ? format(new Date(row.original.confirmedAt), "dd/MM/yyyy")
+          : "-",
+    },
+    {
+      header: t("letterCredit.cddValidation"),
+      accessorKey: "isValidatedByCdd",
       cell: ({ row }: any) => (
-        <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-           {t(row.original.unit)} 
+        <span
+          className={`px-2 py-1 rounded-full text-xs font-medium ${
+            row.original.isValidatedByCdd
+              ? "bg-green-100 text-green-800"
+              : "bg-yellow-100 text-yellow-800"
+          }`}
+        >
+          {row.original.isValidatedByCdd
+            ? t("common.validated")
+            : t("common.pending")}
         </span>
       ),
     },
     {
-      header: t('capacite Poduit Par Hictar'),
-      accessorKey: "capacityHa",
-    },
-    {
-      header: "",
+      header: t("actions.actions"),
       accessorKey: "actions",
       cell: ({ row }: any) => (
-        <div className="flex items-center">
-            
+        <div className="flex items-center gap-2">
           <button
             onClick={() =>
-              router.push(`/administration/settings/${row.original._id}`)
+              router.push(
+                `/approvisionnement/lettre-credit/${row.original._id}`,
+              )
             }
-            className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-500 transition-colors"
-            title={t("common.edit")}>
-            <Pencil className="w-4 h-4" />
+            className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600"
+            title={t("actions.view")}
+          >
+            <Eye className="w-4 h-4" />
+          </button>
+
+          <button
+            onClick={() =>
+              router.push(
+                `/approvisionnement/lettre-credit/${row.original._id}/edit`,
+              )
+            }
+            className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-600"
+            title={t("actions.edit")}
+          >
+            <Edit className="w-4 h-4" />
+          </button>
+
+          <button
+            onClick={() => handleDeleteClick(row.original._id)}
+            className="bg-red-50 hover:bg-red-100 p-2 rounded-full text-red-500"
+            title={t("actions.delete")}
+          >
+            <Trash2 className="w-4 h-4" />
           </button>
         </div>
       ),
@@ -104,34 +181,92 @@ function Settings() {
       total: data?.pagination.total || 0,
       totalPages: data?.pagination.totalPages || 0,
     }),
-    [data]
+    [data],
   );
 
   return (
     <div>
+      {/* Nouvelle demande de lettre de crédit */}
+      {/* {!isLoadCreditReqConsults && */}
+      {(lettreCreditToReceive?.data?.length ?? 0) > 0 && (
+        <div className="mb-6 bg-red-500">
+          <div className="bg-white rounded-lg shadow-sm border relative overflow-hidden">
+            {/* Badge NEW */}
+            <div className="absolute -left-8 top-4 z-10">
+              <div className="bg-[#de5b5b] text-white text-xs font-bold px-10 py-1 -rotate-45">
+                {t("actions.new")}
+              </div>
+            </div>
+
+            <div className="pl-16 pr-6 py-4 flex justify-between items-center">
+              <div className="space-y-1">
+                <p className="text-sm text-gray-600">
+                  {t("letterCredit.consultation_launch_date")} :
+                  <span className="ml-2 font-medium">
+                    {lettreCreditToReceive?.data[0]?.openedAt
+                      ? format(
+                          new Date(lettreCreditToReceive.data[0].openedAt),
+                          "dd/MM/yyyy",
+                        )
+                      : "-"}
+                  </span>
+                </p>
+
+                <p className="text-sm text-gray-600">
+                  {t("letterCredit.bank")} :
+                  {lettreCreditToReceive?.data[0]?.bankName || "-"}
+                </p>
+              </div>
+
+              <Link
+                href={`/approvisionnement/receptions/add?letterOfCreditId=${lettreCreditToReceive?.data[0]._id}`}
+              >
+                <Button>{t("actions.add")}</Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
       <Table
         columns={columns}
         data={data?.data || []}
         loading={isLoading}
-        addNewRowButton={true}
-        addNewRowButtonHref="/approvisionnement/receptions/add"
-        addNewRowButtonText= {t("common.add")}
-        isSearchable={true}
-        searchValue={search}
-        onSearchChange={setSearch}
-        useBackendSearch={true}
-        pageSizeOptions={[5, 10, 20, 50]}
         pagination={paginationData}
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
+        isSearchable={false}
       />
+
+      {/* Delete dialog */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("common.confirm_delete")}</DialogTitle>
+            <DialogDescription>
+              {t("letterCredit.delete_confirm")}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDeleteDialogOpen(false)}
+            >
+              {t("common.cancel")}
+            </Button>
+            <Button variant="destructive" onClick={handleConfirmDelete}>
+              {t("common.delete")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
 export default withAppLayout({
-   headerTitle: (t) => t("navigations.receptions"),
- })(Settings);
+  headerTitle: (t) => t("navigation.receptions"),
+})(Receptions);
 
 export async function getStaticProps({ locale }: GetStaticPropsContext) {
   return {

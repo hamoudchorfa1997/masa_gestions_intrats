@@ -1,6 +1,33 @@
 export const BESOIN_STATUS = {
   DRAFT: "DRAFT",
-  SENT: "SENT",
+
   CAAM_SENT: "CAAM_SENT",
   CAAM_APPROVED: "CAAM_APPROVED",
 } as const;
+
+export const CONSULTATION_STATUS = {
+  OPEN: "OPEN",
+  INVITED_SUPPLIERS: "INVITED_SUPPLIERS",
+  ASSIGNED_SUPPLIER: "ASSIGNED_SUPPLIER",
+  CREDIT_REQUESTED: "CREDIT_REQUESTED",
+  TRANSMITTED_TO_CDD: "TRANSMITTED_TO_CDD",
+  CDD_CONFIRMED: "CDD_CONFIRMED",
+  IN_TRANSIT: "IN_TRANSIT",
+  ARRIVED_AT_PORT: "ARRIVED_AT_PORT",
+  RECEIVED: "RECEIVED",
+  CLOSED: "CLOSED",
+} as const;
+export type ConsultationStatus = keyof typeof CONSULTATION_STATUS;
+
+export const statusColorMap: Record<ConsultationStatus, string> = {
+  OPEN: "bg-blue-100 text-blue-800",
+  INVITED_SUPPLIERS: "bg-yellow-100 text-yellow-800",
+  ASSIGNED_SUPPLIER: "bg-purple-100 text-purple-800",
+  CREDIT_REQUESTED: "bg-orange-100 text-orange-800",
+  TRANSMITTED_TO_CDD: "bg-sky-100 text-sky-800",
+  CDD_CONFIRMED: "bg-green-100 text-green-800",
+  IN_TRANSIT: "bg-indigo-100 text-indigo-800",
+  ARRIVED_AT_PORT: "bg-cyan-100 text-cyan-800",
+  RECEIVED: "bg-emerald-100 text-emerald-800",
+  CLOSED: "bg-gray-200 text-gray-700",
+};

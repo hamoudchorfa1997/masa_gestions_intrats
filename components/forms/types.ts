@@ -78,7 +78,7 @@ export type SelectFieldConfig = BaseFieldProps & {
 export type ProductFieldConfig = BaseFieldProps & {
   type: string;
   name?: string;
-
+  extraColumns?: ExtraColumn[];
   product?: {
     label?: string;
     unit?: string;
@@ -238,4 +238,9 @@ export interface CompoundItem {
   options?: { label: string; value: string }[]; // select
   disabledWhen?: string; // dépend d’un autre champ
   width?: string; // ex: "w-24", "flex-1"
+}
+export interface ExtraColumn {
+  header: string;
+  name: string;
+  hasUnit?: boolean;
 }

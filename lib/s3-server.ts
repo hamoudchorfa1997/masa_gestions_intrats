@@ -186,6 +186,16 @@ export function getFileTypeFromMime(mimeType: string): string {
   if (mimeType.startsWith("image/")) return "images";
   if (mimeType.startsWith("video/")) return "videos";
   if (mimeType.startsWith("audio/")) return "audio";
-  if (mimeType === "application/pdf") return "documents";
+
+  // Document types
+  const documentTypes = [
+    "application/pdf",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.ms-excel",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ];
+  if (documentTypes.includes(mimeType)) return "documents";
+
   return "files";
 }

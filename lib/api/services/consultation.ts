@@ -51,4 +51,12 @@ export const consultationService = {
     );
     return data;
   },
+
+  attribuer: async (id: string, fournisseurId: string) => {
+    const { data } = await apiClient.post<{ message: string; data: IConsultation }>(
+      `/consultations/${id}/attribuer`,
+      { fournisseurId }
+    );
+    return data;
+  },
 };

@@ -2,117 +2,22 @@ import { useProducts } from "@/lib/api/hooks/useProduct";
 import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Skeleton } from "../ui/skeleton";
-import { useEffect } from "react";
+import { ExtraColumn } from "./types";
 
-// export function ProductField({ control, register, setValue }: any) {
-//   const { t } = useTranslation();
+interface ProductFieldProps {
+  control: any;
+  register: any;
+  extraColumns?: ExtraColumn[];
+}
 
-//   const { data: products, isLoading } = useProducts();
-
-//   const selectedProducts = useWatch({
-//     control,
-//     name: "products",
-//     defaultValue: [],
-//   });
-
-//   if (isLoading) {
-//     return <Skeleton className="h-40 w-full" />;
-//   }
-
-//   if (!products) {
-//     return <p className="text-sm text-gray-500">{t("common.no_data")}</p>;
-//   }
-
-//   return (
-//     <div className="space-y-3">
-//       {/* HEADER */}
-//       <div className="grid grid-cols-3 bg-[#f2f7f2] px-4 py-2 rounded-md">
-//         <span className="font-bold text-[#013E01]">
-//           {t("approvisionnement.product")}
-//         </span>
-//         <span className="font-bold text-[#013E01] text-center">
-//           {t("approvisionnement.quantity")}
-//         </span>
-//         <span className="font-bold text-[#013E01] text-center">
-//           {t("approvisionnement.unit")}
-//         </span>
-//       </div>
-
-//       {/* LISTE PRODUITS */}
-//       {products.data.map((p: any, index: number) => {
-//         const isSelected = selectedProducts?.[index]?.selected;
-
-//         return (
-//           <div
-//             key={p._id}
-//             className="grid grid-cols-3 items-center gap-3 border-b py-2"
-//           >
-//             {/* Produit */}
-//             <div className="flex items-center gap-3">
-//               {/* Hidden input for productId */}
-//               <Controller
-//                 name={`products.${index}.productId`}
-//                 control={control}
-//                 defaultValue={p._id}
-//                 render={({ field }) => <input type="hidden" {...field} />}
-//               />
-
-//               {/* Checkbox for selection */}
-//               <Controller
-//                 name={`products.${index}.selected`}
-//                 control={control}
-//                 defaultValue={false}
-//                 render={({ field }) => (
-//                   <input
-//                     type="checkbox"
-//                     checked={field.value || false}
-//                     onChange={(e) => field.onChange(e.target.checked)}
-//                     className="w-5 h-5 accent-[#335D03]"
-//                   />
-//                 )}
-//               />
-
-//               <span className={isSelected ? "font-medium" : "text-gray-400"}>
-//                 {p.name}
-//               </span>
-//             </div>
-
-//             {/* Quantité */}
-//             <Controller
-//               name={`products.${index}.quantity`}
-//               control={control}
-//               // defaultValue={0}
-//               render={({ field }) => (
-//                 <input
-//                   type="number"
-//                   min={0}
-//                   disabled={!isSelected}
-//                   value={field.value || ""}
-//                   onChange={(e) => {
-//                     const val =
-//                       e.target.value === "" ? 0 : Number(e.target.value);
-//                     field.onChange(val);
-//                   }}
-//                   className="w-full max-w-[120px] mx-auto text-right border rounded px-2 py-1 disabled:bg-gray-100 disabled:text-gray-400"
-//                 />
-//               )}
-//             />
-
-//             {/* Unité */}
-//             <span className="text-center text-gray-600">{p.unit}</span>
-//           </div>
-//         );
-//       })}
-//     </div>
-//   );
-// }
-// ... (imports restants identiques)
-
-export function ProductField({ control, register, setValue }: any) {
+export function ProductField({
+  control,
+  register,
+  extraColumns = [],
+}: ProductFieldProps) {
   const { t } = useTranslation();
   const { data: products, isLoading } = useProducts();
 
-  // Watch pour surveiller les changements en temps réel
   const selectedProducts = useWatch({
     control,
     name: "products",
@@ -123,60 +28,129 @@ export function ProductField({ control, register, setValue }: any) {
   if (!products)
     return <p className="text-sm text-gray-500">{t("common.no_data")}</p>;
 
+  // Calcul dynamique du nombre de colonnes (Produit + Quantité + Colonnes extra)
+  const gridColsCount = 2 + extraColumns.length;
+
   return (
     <div className="space-y-3">
-      {/* ... (Header inchangé) ... */}
+      {/* HEADER DYNAMIQUE */}
+      <div
+        className="grid bg-[#f2f7f2] px-4 py-2 rounded-md gap-4"
+        style={{
+          gridTemplateColumns: `repeat(${gridColsCount}, minmax(0, 1fr))`,
+        }}
+      >
+        <span className="font-bold text-[#013E01]">
+          {t("approvisionnement.product")}
+        </span>
+        <span className="font-bold text-[#013E01] text-center">
+          {t("approvisionnement.quantity")}
+        </span>
 
+        {extraColumns.map((col, i) => (
+          <span key={i} className="font-bold text-[#013E01] text-center">
+            {col.header}
+          </span>
+        ))}
+      </div>
+
+      {/* LISTE PRODUITS */}
       {products.data.map((p: any, index: number) => {
         const isSelected = selectedProducts?.[index]?.selected;
 
         return (
           <div
             key={p._id}
-            className="grid grid-cols-3 items-center gap-3 border-b py-2"
+            className="grid items-center gap-4 border-b py-3 px-2 transition-colors hover:bg-gray-50/50"
+            style={{
+              gridTemplateColumns: `repeat(${gridColsCount}, minmax(0, 1fr))`,
+            }}
           >
+            {/* Colonne 1 : Produit */}
             <div className="flex items-center gap-3">
-              {/* Force l'enregistrement de l'ID du produit dès le rendu */}
               <input
                 type="hidden"
                 {...register(`products.${index}.productId`)}
                 value={p._id}
               />
-
               <Controller
                 name={`products.${index}.selected`}
                 control={control}
-                defaultValue={false}
                 render={({ field }) => (
                   <input
                     type="checkbox"
                     checked={field.value || false}
                     onChange={(e) => field.onChange(e.target.checked)}
-                    className="w-5 h-5 accent-[#335D03]"
+                    className="w-5 h-5 accent-[#335D03] cursor-pointer"
                   />
                 )}
               />
-              <span className={isSelected ? "font-medium" : "text-gray-400"}>
+              <span
+                className={`text-sm ${isSelected ? "font-semibold text-gray-900" : "text-gray-400"}`}
+              >
                 {p.name}
               </span>
             </div>
 
-            <Controller
-              name={`products.${index}.quantity`}
-              control={control}
-              defaultValue={0}
-              render={({ field }) => (
-                <input
-                  type="number"
-                  min={0}
-                  disabled={!isSelected}
-                  value={field.value}
-                  onChange={(e) => field.onChange(Number(e.target.value))}
-                  className="w-full max-w-[120px] mx-auto text-right border rounded px-2 py-1 disabled:bg-gray-100"
+            {/* Colonne 2 : Quantité (Par défaut) */}
+            <div className="flex justify-center">
+              <div
+                className={`flex items-center w-full max-w-[140px] border rounded-md transition-all ${isSelected ? "border-gray-300 bg-white" : "border-gray-200 bg-gray-50"}`}
+              >
+                <Controller
+                  name={`products.${index}.quantity`}
+                  control={control}
+                  defaultValue={0}
+                  render={({ field }) => (
+                    <input
+                      type="number"
+                      disabled={!isSelected}
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value === "" ? 0 : Number(e.target.value),
+                        )
+                      }
+                      className="w-full pl-3 py-1.5 text-right bg-transparent outline-none disabled:text-gray-400"
+                    />
+                  )}
                 />
-              )}
-            />
-            <span className="text-center text-gray-600">{p.unit}</span>
+                <span
+                  className={`pr-3 pl-1 text-sm ${isSelected ? "text-gray-600" : "text-gray-400"}`}
+                >
+                  {p.unit}
+                </span>
+              </div>
+            </div>
+
+            {/* COLONNES SUPPLÉMENTAIRES */}
+            {extraColumns.map((col, colIdx) => (
+              <div key={colIdx} className="flex justify-center">
+                <div
+                  className={`flex items-center w-full max-w-[140px] border rounded-md transition-all ${isSelected ? "border-gray-300 bg-white" : "border-gray-200 bg-gray-50"}`}
+                >
+                  <Controller
+                    name={`products.${index}.${col.name}`}
+                    control={control}
+                    defaultValue=""
+                    render={({ field }) => (
+                      <input
+                        {...field}
+                        disabled={!isSelected}
+                        className="w-full px-3 py-1.5 text-right bg-transparent outline-none disabled:text-gray-400"
+                      />
+                    )}
+                  />
+                  {col.hasUnit && (
+                    <span
+                      className={`pr-3 pl-1 text-sm ${isSelected ? "text-gray-600" : "text-gray-400"}`}
+                    >
+                      {p.unit}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
         );
       })}
