@@ -65,6 +65,8 @@
   "update": "Mettre à jour",
   "isActive": "Actif",
   "editerUtilisateur": "Éditer l'utilisateur",
+  "inactive": "Désactivé",
+  "active": "Actif",
   "cancel": "Annuler",
   "confirmPassword": "Confirmer le mot de passe",
   "passwordsDoNotMatch": "Les mots de passe ne correspondent pas",

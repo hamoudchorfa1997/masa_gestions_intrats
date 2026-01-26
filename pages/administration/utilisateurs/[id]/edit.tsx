@@ -29,7 +29,6 @@ function EditUtilisateur() {
     { _id: "false", name: tCommon("inactive") },
   ];
   const formConfig: FormConfig = {
-    numberCols: 2,
     groups: [
       {
         fields: [
@@ -61,20 +60,20 @@ function EditUtilisateur() {
             // placeholder: "Ex: Mauritanie",
             isRequired: true,
           },
-          {
-            name: "password",
-            type: "password",
-            label: tCommon("password"),
-            // placeholder: "Ex: Mauritanie",
-            isRequired: true,
-          },
-          {
-            name: "passwordConfirmation",
-            type: "password",
-            label: tCommon("passwordConfirmation"),
-            // placeholder: "Ex: Mauritanie",
-            isRequired: true,
-          },
+          // {
+          //   name: "password",
+          //   type: "password",
+          //   label: tCommon("password"),
+          //   // placeholder: "Ex: Mauritanie",
+          //   isRequired: true,
+          // },
+          // {
+          //   name: "passwordConfirmation",
+          //   type: "password",
+          //   label: tCommon("passwordConfirmation"),
+          //   // placeholder: "Ex: Mauritanie",
+          //   isRequired: true,
+          // },
           {
             name: "isActive",
             type: "select",
@@ -136,7 +135,7 @@ function EditUtilisateur() {
         userName: utilisateur.userName,
         phoneNumber: utilisateur.phoneNumber,
         email: utilisateur.email,
-        password: utilisateur.password,
+        // password: utilisateur.password,
         passwordConfirmation: utilisateur.password,
         isActive: utilisateur.isActive ? "true" : "false",
         role:
@@ -174,24 +173,6 @@ function EditUtilisateur() {
         {tCommon("editerUtilisateur")}
       </h1>
       <FormBuilder ref={formRef} {...formConfig} />
-
-      <div className="flex justify-end gap-4 mt-12">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="px-8 py-2.5 border border-gray-300 rounded-lg text-gray-600 font-medium hover:bg-gray-50"
-        >
-          {tCommon("cancel")}
-        </button>
-
-        <button
-          type="submit"
-          form="form-builder"
-          className="bg-green-600 text-white px-8 py-2.5 rounded-lg font-medium flex items-center gap-2 hover:bg-green-700"
-        >
-          {tCommon("update")} <ChevronRight size={18} />
-        </button>
-      </div>
     </div>
   );
 }
