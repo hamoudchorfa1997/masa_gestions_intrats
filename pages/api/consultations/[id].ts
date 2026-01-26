@@ -36,7 +36,12 @@ async function handleGet(id: string, res: NextApiResponse) {
     console.log("Fetching consultation with id:", id);
 
     // First, get the consultation without populate
-    const consultation: any = await Consultation.findById(id).lean();
+    const consultation: any = await Consultation.findById(id)
+      .populate("besoinsId.products")
+      .populate("invitedFournisseurs")
+      .populate("selectedFournisseurId")
+
+      .lean();
 
     if (!consultation) {
       console.log("Consultation not found");
