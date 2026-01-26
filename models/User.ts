@@ -35,7 +35,7 @@ const UserSchema = new Schema<IUser>(
     password: {
       type: String,
       required: true,
-      select: false, // Ne pas retourner le password par défaut
+      // select: false, // Ne pas retourner le password par défaut
     },
     roleId: {
       type: Schema.Types.ObjectId,

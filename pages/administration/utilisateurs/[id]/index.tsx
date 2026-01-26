@@ -17,7 +17,7 @@ function ViewUtilisateur() {
   if (isLoading) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p>Chargement...</p>
+        <p>{tCommon("loading")}</p>
       </div>
     );
   }
@@ -25,7 +25,7 @@ function ViewUtilisateur() {
   if (!utilisateur) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p>Utilisateur non trouvé</p>
+        <p>{tCommon("userNotFound")}</p>
       </div>
     );
   }
