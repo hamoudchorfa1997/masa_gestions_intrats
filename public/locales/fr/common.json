@@ -92,7 +92,9 @@
       "bank": "Bank"
     },
     "reception": {
-      "receivedAt": "Date de réception"
+      "receivedAt": "Date de réception",
+      "receivedproducts": "produits reçus",
+      "qualitystatus": "qualité"
     },
     "navigation": {
       "receptions": "Réceptions"

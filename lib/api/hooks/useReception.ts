@@ -3,6 +3,34 @@ import { PaginationParams } from "@/types/api";
 import { IReception } from "@/models";
 import { receptionsService } from "../services/reception";
 
+// Type for reception with populated references
+export type IReceptionDetail = IReception & {
+  campaign?: {
+    _id: string;
+    name: string;
+  };
+  letterOfCredit?: {
+    bankName: string;
+    openedAt: Date;
+  };
+  consultation?: {
+    _id: string;
+  };
+  besoin?: {
+    _id: string;
+  };
+  receivedProducts: Array<
+    IReception["receivedProducts"][number] & {
+      product?: {
+        _id: string;
+        name: string;
+        unit: string;
+        capacityHa?: number;
+      };
+    }
+  >;
+};
+
 // Query keys
 export const receptionKeys = {
   all: ["receptions"] as const,
@@ -23,8 +51,10 @@ export const useReceptions = (params?: PaginationParams) => {
 };
 
 // Get single reception
+// Add campaign and letterOfCredit to IReception for detailed view
+
 export const useReception = (id: string) => {
-  return useQuery({
+  return useQuery<IReceptionDetail>({
     queryKey: receptionKeys.detail(id),
     queryFn: () => receptionsService.getById(id),
     enabled: !!id,

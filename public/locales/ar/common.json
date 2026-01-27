@@ -101,7 +101,12 @@
       "bank": "البنك"
     },
     "reception": {
-      "receivedAt": "تاريخ الاستلام"
+      "receivedAt": "تاريخ الاستلام",
+      "receivedproducts": "المنتجات الواردة",
+      "qualitystatus": "الجودة"
+    },
+    "receptions": {
+      "products": "المنتجات"
     }
   },
   "actions": {
