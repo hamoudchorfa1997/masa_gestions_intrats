@@ -3,6 +3,7 @@ import dbConnect from "@/lib/db";
 import { PaginatedResponse } from "@/types/api";
 import { IReception, Reception } from "@/models";
 import { LetterOfCredit } from "@/models";
+import path from "path";
 
 export default async function handler(
   req: NextApiRequest,
@@ -29,18 +30,84 @@ async function handleGet(
 
     const query = search
       ? {
-          $or: [
-            { name: new RegExp(search as string, "i") },
-            { unit: new RegExp(search as string, "i") },
-          ],
+          $or: [{ receivedAt: new RegExp(search as string, "i") }],
         }
       : {};
 
     const total = await Reception.countDocuments(query);
-    const data = await Reception.find(query)
-      .limit(Number(limit))
-      .skip((Number(page) - 1) * Number(limit))
-      .sort({ createdAt: -1 });
+
+    // const data = await Reception.find(query).populate({
+    //   path: "letterOfCreditId",
+    //   populate: {
+    //     path: "consultationId",
+    //     populate: {
+    //       path: "besoinsId",
+    //       populate: {
+    //         path: "campaignId",
+    //         select: "name",
+    //       },
+    //     },
+    //   },
+    // });
+
+    // lellerOfCreditId -> consultationId -> besoinsId -> campaignId
+    // show the reception data with campaign name using aggregate
+    const data = await Reception.aggregate([
+      { $match: query },
+      {
+        $lookup: {
+          from: "letterofcredits",
+          localField: "letterOfCreditId",
+          foreignField: "_id",
+          as: "letterOfCredit",
+        },
+      },
+      { $unwind: "$letterOfCredit" },
+      {
+        $lookup: {
+          from: "consultations",
+          localField: "letterOfCredit.consultationId",
+          foreignField: "_id",
+          as: "consultation",
+        },
+      },
+      { $unwind: "$consultation" },
+      {
+        $lookup: {
+          from: "besoins",
+          localField: "consultation.besoinsId",
+          foreignField: "_id",
+          as: "besoin",
+        },
+      },
+      { $unwind: "$besoin" },
+      {
+        $lookup: {
+          from: "campaigns",
+          localField: "besoin.campaignId",
+          foreignField: "_id",
+          as: "campaign",
+        },
+      },
+      { $unwind: "$campaign" },
+      {
+        $project: {
+          _id: 1,
+          receivedAt: 1,
+          createdAt: 1,
+          updatedAt: 1,
+          letterOfCreditId: 1,
+          "letterOfCredit.bankName": 1,
+          "letterOfCredit.openedAt": 1,
+          "consultation._id": 1,
+          "besoin._id": 1,
+          "campaign._id": 1,
+          "campaign.name": 1,
+        },
+      },
+      { $skip: (Number(page) - 1) * Number(limit) },
+      { $limit: Number(limit) },
+    ]);
 
     return res.status(200).json({
       data,
@@ -51,106 +118,6 @@ async function handleGet(
         totalPages: Math.ceil(total / Number(limit)),
       },
     });
-    // // Build match stage for filtering
-    // const matchStage: any = {};
-
-    // // Add search filter if provided
-    // if (search) {
-    //   matchStage.$or = [
-    //     {
-    //       "letterOfCredit.numero": { $regex: search as string, $options: "i" },
-    //     },
-    //     {
-    //       "receivedProducts.product.name": {
-    //         $regex: search as string,
-    //         $options: "i",
-    //       },
-    //     },
-    //   ];
-    // }
-
-    // const pipeline: any = [
-    //   {
-    //     $lookup: {
-    //       from: "letterofcredits",
-    //       localField: "letterOfCreditId",
-    //       foreignField: "_id",
-    //       as: "letterOfCredit",
-    //     },
-    //   },
-    //   { $unwind: "$letterOfCredit" },
-
-    //   {
-    //     $lookup: {
-    //       from: "products",
-    //       localField: "receivedProducts.productId",
-    //       foreignField: "_id",
-    //       as: "productsData",
-    //     },
-    //   },
-    //   {
-    //     $addFields: {
-    //       receivedProducts: {
-    //         $map: {
-    //           input: "$receivedProducts",
-    //           as: "rp",
-    //           in: {
-    //             productId: "$$rp.productId",
-    //             quantity: "$$rp.quantity",
-    //             qualityStatus: "$$rp.qualityStatus",
-    //             product: {
-    //               $arrayElemAt: [
-    //                 {
-    //                   $filter: {
-    //                     input: "$productsData",
-    //                     as: "pd",
-    //                     cond: { $eq: ["$$pd._id", "$$rp.productId"] },
-    //                   },
-    //                 },
-    //                 0,
-    //               ],
-    //             },
-    //           },
-    //         },
-    //       },
-    //     },
-    //   },
-
-    //   ...(Object.keys(matchStage).length > 0 ? [{ $match: matchStage }] : []),
-    //   { $sort: { receivedAt: -1 } },
-    //   { $skip: (Number(page) - 1) * Number(limit) },
-    //   { $limit: Number(limit) },
-    // ];
-
-    // const data = await Reception.aggregate(pipeline);
-
-    // // Count with same filters
-    // const countPipeline: any = [
-    //   {
-    //     $lookup: {
-    //       from: "letterofcredits",
-    //       localField: "letterOfCreditId",
-    //       foreignField: "_id",
-    //       as: "letterOfCredit",
-    //     },
-    //   },
-    //   { $unwind: "$letterOfCredit" },
-    //   ...(Object.keys(matchStage).length > 0 ? [{ $match: matchStage }] : []),
-    //   { $count: "total" },
-    // ];
-
-    // const countResult = await Reception.aggregate(countPipeline);
-    // const total = countResult.length > 0 ? countResult[0].total : 0;
-
-    // return res.status(200).json({
-    //   data,
-    //   pagination: {
-    //     page: Number(page),
-    //     limit: Number(limit),
-    //     total,
-    //     totalPages: Math.ceil(total / Number(limit)),
-    //   },
-    // });
   } catch (error) {
     console.error("Error fetching receptions:", error);
     return res.status(500).json({
