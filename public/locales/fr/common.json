@@ -84,6 +84,18 @@
     "new": "Nouveauté",
     "receptions": {
       "products": "Produits"
+    },
+    "campaign": {
+      "agricole": "Campagne Agricole"
+    },
+    "letterCredit": {
+      "bank": "Bank"
+    },
+    "reception": {
+      "receivedAt": "Date de réception"
+    },
+    "navigation": {
+      "receptions": "Réceptions"
     }
   },
   "approvisionnement": {
