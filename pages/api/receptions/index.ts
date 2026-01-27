@@ -36,22 +36,6 @@ async function handleGet(
 
     const total = await Reception.countDocuments(query);
 
-    // const data = await Reception.find(query).populate({
-    //   path: "letterOfCreditId",
-    //   populate: {
-    //     path: "consultationId",
-    //     populate: {
-    //       path: "besoinsId",
-    //       populate: {
-    //         path: "campaignId",
-    //         select: "name",
-    //       },
-    //     },
-    //   },
-    // });
-
-    // lellerOfCreditId -> consultationId -> besoinsId -> campaignId
-    // show the reception data with campaign name using aggregate
     const data = await Reception.aggregate([
       { $match: query },
       {

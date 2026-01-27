@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { Types } from "mongoose";
 import dbConnect from "@/lib/db";
 import Reception from "@/models/Reception";
 import Product from "@/models/Product";
@@ -30,10 +31,98 @@ export default async function handler(
 
 async function handleGet(id: string, res: NextApiResponse) {
   try {
-    const reception = await Reception.findById(id)
-      .populate("letterOfCreditId")
-      .populate("receivedProducts.productId")
-      .lean();
+    if (!id) {
+      return res.status(400).json({ message: "ID is required" });
+    }
+
+    const data = await Reception.aggregate([
+      { $match: { _id: new Types.ObjectId(id) } },
+      {
+        $lookup: {
+          from: "letterofcredits",
+          localField: "letterOfCreditId",
+          foreignField: "_id",
+          as: "letterOfCredit",
+        },
+      },
+      { $unwind: "$letterOfCredit" },
+      {
+        $lookup: {
+          from: "consultations",
+          localField: "letterOfCredit.consultationId",
+          foreignField: "_id",
+          as: "consultation",
+        },
+      },
+      { $unwind: "$consultation" },
+      {
+        $lookup: {
+          from: "besoins",
+          localField: "consultation.besoinsId",
+          foreignField: "_id",
+          as: "besoin",
+        },
+      },
+      { $unwind: "$besoin" },
+      {
+        $lookup: {
+          from: "campaigns",
+          localField: "besoin.campaignId",
+          foreignField: "_id",
+          as: "campaign",
+        },
+      },
+      { $unwind: "$campaign" },
+      { $unwind: "$receivedProducts" },
+      {
+        $lookup: {
+          from: "products",
+          localField: "receivedProducts.productId",
+          foreignField: "_id",
+          as: "product",
+        },
+      },
+      { $unwind: "$product" },
+      {
+        $group: {
+          _id: "$_id",
+          receivedProducts: {
+            $push: {
+              productId: "$receivedProducts.productId",
+              quantity: "$receivedProducts.quantity",
+              qualityStatus: "$receivedProducts.qualityStatus",
+              product: "$product",
+            },
+          },
+          receivedAt: { $first: "$receivedAt" },
+          createdAt: { $first: "$createdAt" },
+          updatedAt: { $first: "$updatedAt" },
+          letterOfCreditId: { $first: "$letterOfCreditId" },
+          letterOfCredit: { $first: "$letterOfCredit" },
+          consultation: { $first: "$consultation" },
+          besoin: { $first: "$besoin" },
+          campaign: { $first: "$campaign" },
+        },
+      },
+      {
+        $project: {
+          _id: 1,
+          receivedProducts: 1,
+          receivedAt: 1,
+          createdAt: 1,
+          updatedAt: 1,
+          letterOfCreditId: 1,
+          "letterOfCredit.bankName": 1,
+          "letterOfCredit.openedAt": 1,
+          "consultation._id": 1,
+          "besoin._id": 1,
+          "campaign._id": 1,
+          "campaign.name": 1,
+        },
+      },
+    ]);
+
+    const reception = data[0];
 
     if (!reception) {
       console.log("Reception not found");
