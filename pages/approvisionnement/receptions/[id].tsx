@@ -58,16 +58,6 @@ function ViewReception() {
           </button>
           {t("actions.details")}
         </h1>
-
-        <button
-          onClick={() =>
-            router.push(`/approvisionnement/receptions/${id}/edit`)
-          }
-          className="flex items-center gap-2 px-4 py-2 rounded-md bg-[#335D03] text-white hover:bg-[#4a7d05]"
-        >
-          <Edit className="w-4 h-4" />
-          {t("actions.edit")}
-        </button>
       </div>
 
       {/* Infos */}

@@ -299,6 +299,7 @@ import {
   useReceptions,
   useDeleteReception,
 } from "@/lib/api/hooks/useReception";
+import Link from "next/link";
 
 function Receptions() {
   const { t } = useTranslation("common");
@@ -371,35 +372,13 @@ function Receptions() {
       accessorKey: "actions",
       cell: ({ row }: any) => (
         <div className="flex items-center gap-2">
-          <button
-            onClick={() =>
-              router.push(`/approvisionnement/receptions/${row.original._id}`)
-            }
+          <Link
+            href={`/approvisionnement/receptions/${row.original._id}`}
             className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600"
             title={t("actions.view")}
           >
             <Eye className="w-4 h-4" />
-          </button>
-
-          <button
-            onClick={() =>
-              router.push(
-                `/approvisionnement/receptions/${row.original._id}/edit`,
-              )
-            }
-            className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-600"
-            title={t("actions.edit")}
-          >
-            <Edit className="w-4 h-4" />
-          </button>
-
-          <button
-            onClick={() => handleDeleteClick(row.original._id)}
-            className="bg-red-50 hover:bg-red-100 p-2 rounded-full text-red-500"
-            title={t("actions.delete")}
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
+          </Link>
         </div>
       ),
     },
