@@ -30,10 +30,10 @@ export function TablePagination<TData>({
     externalPagination?.page ||
     (table.getState().pagination?.pageIndex ?? 0) + 1;
   const pageSize =
-    externalPagination?.pageSize || table.getState().pagination?.pageSize || 10;
+    externalPagination?.pageSize || table.getState()?.pagination?.pageSize || 10;
   const totalItems =
     externalPagination?.total || table.getFilteredRowModel().rows.length;
-  const totalPages = externalPagination?.totalPages || table?.getPageCount();
+  const totalPages = externalPagination?.totalPages || table?.getPageCount() || 1;
 
   const handlePageChange = (page: number) => {
     if (page < 1 || page > totalPages) return;

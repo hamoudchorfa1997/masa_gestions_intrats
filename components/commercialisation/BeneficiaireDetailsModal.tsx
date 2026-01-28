@@ -48,65 +48,67 @@ export function BeneficiaireDetailsModal({
         {/* Modal Title */}
         <h2 className="text-[#1a4d2e] text-xl font-bold mb-8">
           Détail de l'allocation des quantités de produits –{" "}
-          {beneficiaire.beneficiaireId?.nameFr || "Ali Mohammed"}
+          {beneficiaire.beneficiaireId?.nameFr || "N/A"}
         </h2>
 
         {/* Table Header */}
-        <div className="grid grid-cols-4 text-slate-400 text-sm mb-4 px-2">
+        <div className="grid grid-cols-3 text-slate-400 text-sm mb-4 px-2">
           <div>Produit</div>
-          <div>Quantité prise</div>
-          <div className="col-span-2">Quantité restante</div>
+          <div>Quantité allouée</div>
+          <div>Unité</div>
         </div>
 
         {/* Product Rows */}
-        <div className="space-y-6">
-          {beneficiaire.productsAllocated?.map(
-            (product: any, index: number) => {
-              const percentage = product.percentage ?? 50;
-              const colors = getProductColorClass(index);
+        <div className="space-y-4">
+          {beneficiaire.productsAllocated?.length > 0 ? (
+            beneficiaire.productsAllocated.map(
+              (product: any, index: number) => {
+                const colors = getProductColorClass(index);
 
-              return (
-                <div
-                  key={index}
-                  className="grid grid-cols-4 items-center px-2 py-3 border-b border-slate-100 last:border-0"
-                >
-                  {/* Product Name */}
-                  <div className="text-slate-700 font-medium">
-                    {product.productId?.name || "DAP"}
-                  </div>
-
-                  {/* Quantity Taken */}
-                  <div className="text-slate-600">
-                    {product.quantityPrise || "76"}{" "}
-                    {product.productId?.unit || "Kg"}
-                  </div>
-
-                  {/* Remaining + Progress */}
-                  <div className="col-span-2 flex items-center gap-4">
-                    <span className="text-slate-600 min-w-[70px]">
-                      {product.quantityRestante || "156"}{" "}
-                      {product.productId?.unit || "Kg"}
-                    </span>
-
-                    {/* Progress Bar */}
-                    <div className="relative flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                      <div
-                        className={`absolute top-0 left-0 h-full ${colors.bg} transition-all duration-300`}
-                        style={{ width: `${percentage}%` }}
-                      />
+                return (
+                  <div
+                    key={index}
+                    className="grid grid-cols-3 items-center px-2 py-3 border-b border-slate-100 last:border-0"
+                  >
+                    {/* Product Name */}
+                    <div className="text-slate-700 font-medium">
+                      {product.productId?.name || "N/A"}
                     </div>
 
-                    {/* Percentage Badge */}
-                    <div
-                      className={`px-3 py-1 rounded-full border-2 ${colors.border} ${colors.text} text-sm font-bold min-w-[60px] text-center bg-white`}
-                    >
-                      {percentage}%
+                    {/* Quantity Allocated */}
+                    <div className={`text-lg font-semibold ${colors.text}`}>
+                      {product.quantity || 0}
+                    </div>
+
+                    {/* Unit */}
+                    <div className="text-slate-600">
+                      {product.productId?.unit || "N/A"}
                     </div>
                   </div>
-                </div>
-              );
-            },
+                );
+              },
+            )
+          ) : (
+            <div className="text-center py-8 text-slate-500">
+              Aucun produit alloué
+            </div>
           )}
+        </div>
+
+        {/* Beneficiary Info */}
+        <div className="mt-6 pt-6 border-t border-slate-200">
+          <div className="grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <span className="text-slate-500">NNI:</span>{" "}
+              <span className="font-medium">{beneficiaire.beneficiaireId?.nni || "N/A"}</span>
+            </div>
+            <div>
+              <span className="text-slate-500">Téléphone:</span>{" "}
+              <span className="font-medium">
+                {beneficiaire.telephone || beneficiaire.beneficiaireId?.phoneNumber || "N/A"}
+              </span>
+            </div>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

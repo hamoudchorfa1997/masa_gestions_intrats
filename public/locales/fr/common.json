@@ -90,7 +90,8 @@
     "quantity": "Quantité",
     "no_products_allocated": "Aucun produit alloué",
     "campaign_info": "Informations de la campagne",
-    "date_added": "Date d'ajout"
+    "date_added": "Date d'ajout",
+    "add": "Ajouter un bénéficiaire"
   },
   "items": "éléments",
   "common": {

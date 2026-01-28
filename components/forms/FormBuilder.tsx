@@ -394,6 +394,7 @@ export const FormBuilder = forwardRef(
       submitButtonText = "common.save",
       resetButtonText = "common.cancel",
       hasResetButton = false,
+      forceEnableSubmit = false,
     }: FormConfig,
     ref,
   ) => {
@@ -414,12 +415,12 @@ export const FormBuilder = forwardRef(
       reset,
       setValue,
       trigger,
-      formState: { errors, isSubmitting },
+      formState: { errors, isSubmitting, isValid },
     } = useForm({
       resolver: zodResolver(schema),
       shouldUnregister: true,
       defaultValues,
-      mode: "onBlur",
+      mode: "onChange",
       reValidateMode: "onChange",
     });
     useImperativeHandle(ref, () => ({
@@ -502,7 +503,7 @@ export const FormBuilder = forwardRef(
           <Button
             type="submit"
             key="submit-button"
-            disabled={isSubmitting}
+            disabled={isSubmitting || (!forceEnableSubmit && !isValid)}
             className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center">
             {isSubmitting ? t("en_cours") : t(submitButtonText)}{" "}
             {locale === "ar" ? (
