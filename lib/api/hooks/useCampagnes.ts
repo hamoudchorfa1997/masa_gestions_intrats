@@ -77,3 +77,12 @@ export const useDeleteCampagne = () => {
     },
   });
 };
+
+// Get beneficiaires for a campaign
+export const useCampagneBeneficiaires = (id: string) => {
+  return useQuery({
+    queryKey: [...campagneKeys.detail(id), "beneficiaires"] as const,
+    queryFn: () => campagneService.getBeneficiaires(id),
+    enabled: !!id,
+  });
+};

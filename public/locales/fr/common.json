@@ -24,7 +24,9 @@
     "edit_besoins": "Modifier expression de besoins ",
     "campaigns": "Campagnes",
     "add_campaign": " Nouvelle campagne",
-    "lettre_de_credit": "Lettre de crédit"
+    "lettre_de_credit": "Lettre de crédit",
+    "beneficiaries_list": "Liste des bénéficiaires",
+    "history": "Historique"
   },
   "auth": {
     "login": "Se connecter",
@@ -64,6 +66,31 @@
     "total": "Total",
     "cancel": "Annuler",
     "save": "Enregistrer"
+  },
+  "beneficiary": {
+    "name": "Nom",
+    "phone": "Téléphone",
+    "products": "Produits",
+    "list_title": "Liste des bénéficiaires",
+    "details": "Détails du bénéficiaire",
+    "personal_info": "Informations personnelles",
+    "nni": "NNI",
+    "name_fr": "Nom (Français)",
+    "name_ar": "Nom (Arabe)",
+    "father_name_fr": "Nom du père (Français)",
+    "father_name_ar": "Nom du père (Arabe)",
+    "gender": "Genre",
+    "male": "Masculin",
+    "female": "Féminin",
+    "date_of_birth": "Date de naissance",
+    "place_of_birth_fr": "Lieu de naissance (Français)",
+    "place_of_birth_ar": "Lieu de naissance (Arabe)",
+    "person_type": "Type de personne",
+    "allocated_products": "Produits alloués",
+    "quantity": "Quantité",
+    "no_products_allocated": "Aucun produit alloué",
+    "campaign_info": "Informations de la campagne",
+    "date_added": "Date d'ajout"
   },
   "items": "éléments",
   "common": {
@@ -115,7 +142,13 @@
     "subsidy_rate": "Taux de subvention",
     "dose_per_ha": "Dose par ha",
     "campagnes": "Campagnes",
-    "not_found": "Campagne introuvable"
+    "not_found": "Campagne introuvable",
+    "select_campaign": "Sélectionner une campagne",
+    "select_placeholder": "Choisissez une campagne",
+    "select_to_view_beneficiaries": "Veuillez sélectionner une campagne pour voir les bénéficiaires",
+    "no_open_campaign": "Aucune campagne ouverte",
+    "no_open_campaign_description": "Il n'y a actuellement aucune campagne avec le statut OUVERT",
+    "current_campaign": "Campagne actuelle"
   },
   "besoins": {
     "products": "Produits",
@@ -192,5 +225,9 @@
     "update": "Mettre à jour"
   },
   "Modifier le produit": "Modifier le produit",
-  "Modifier un produit": "Modifier un produit"
+  "Modifier un produit": "Modifier un produit",
+  "commercialisation": {
+    "current_campaign_desc": "Voir la liste des bénéficiaires de la campagne actuelle ouverte",
+    "history_desc": "Consulter l'historique des campagnes et leurs bénéficiaires"
+  }
 }
