@@ -39,7 +39,7 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
         setIsLanguageDropdownOpen(false);
       }
     },
-    [router]
+    [router],
   );
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -84,14 +84,12 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
     <div
       className="flex items-center gap-1 hover:cursor-pointer  px-2 py-1 text-white hover:bg-white/10 rounded-md relative text-inherit"
       ref={dropdownRef}
-      onClick={() => setIsLanguageDropdownOpen(!isLanguageDropdownOpen)}
-    >
+      onClick={() => setIsLanguageDropdownOpen(!isLanguageDropdownOpen)}>
       <FaGlobe className="w-5 h-5 text-inherit hover:text-inherit" />
       {mounted && otherLocale && (
         <button
           className="text-sm font-medium text-gray-900 transition-colors text-inherit hover:text-inherit"
-          ref={buttonRef}
-        >
+          ref={buttonRef}>
           {showShortLocal && locale && locale.toUpperCase()}
           {!showShortLocal && otherLocale.label}
         </button>
@@ -103,10 +101,8 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.95 }}
             transition={{ duration: 0.15 }}
-            // className="absolute left-0 top-4 mt-2 w-40 bg-white rounded-lg border border-gray-200 shadow-lg overflow-hidden z-50"
-            className="fixed top-14 right-6 w-40 bg-white rounded-lg border border-gray-200 shadow-lg overflow-hidden z-[9999]"
-            role="listbox"
-          >
+            className={`fixed top-14 ${locale === "ar" ? "left-48" : "right-6"} w-40 bg-white rounded-lg border border-gray-200 shadow-lg overflow-hidden z-[9999]`}
+            role="listbox">
             {availableLocales.map((locale) => (
               <button
                 key={locale.code}
@@ -117,8 +113,7 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
                     : "text-gray-700 hover:bg-gray-50"
                 }`}
                 role="option"
-                aria-selected={router.locale === locale.code}
-              >
+                aria-selected={router.locale === locale.code}>
                 {locale.label}
               </button>
             ))}
