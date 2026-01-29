@@ -137,7 +137,24 @@
     "no_data": "Aucune donnée",
     "loading": "Chargement...",
     "not_found": "Introuvable",
-    "new": "Nouveauté"
+    "new": "Nouveauté",
+    "receptions": {
+      "products": "Produits"
+    },
+    "campaign": {
+      "agricole": "Campagne Agricole"
+    },
+    "letterCredit": {
+      "bank": "Bank"
+    },
+    "reception": {
+      "receivedAt": "Date de réception",
+      "receivedproducts": "produits reçus",
+      "qualitystatus": "qualité"
+    },
+    "navigation": {
+      "receptions": "Réceptions"
+    }
   },
   "approvisionnement": {
     "products": "Produits",
@@ -302,6 +319,9 @@
   },
   "Modifier le produit": "Modifier le produit",
   "Modifier un produit": "Modifier un produit",
+  "navigations": {
+    "receptions": "Receptions"
+  },
   "commercialisation": {
     "current_campaign_desc": "Voir la liste des bénéficiaires de la campagne actuelle ouverte",
     "history_desc": "Consulter l'historique des campagnes et leurs bénéficiaires"

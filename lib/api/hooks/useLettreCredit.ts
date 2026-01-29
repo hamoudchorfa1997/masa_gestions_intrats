@@ -7,6 +7,7 @@ import { consultationKeys } from "./useConsultations";
 interface LettreCreditParams extends PaginationParams {
   consultationId?: string;
   isValidatedByCdd?: boolean;
+  isReceived?: boolean;
 }
 
 // Query keys

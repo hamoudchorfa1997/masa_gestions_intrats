@@ -120,8 +120,21 @@
       "record_created": "",
       "creation_error": ""
     },
-
-    "new": "جديد"
+    "new": "جديد",
+    "campaign": {
+      "agricole": "الحملة الزراعية"
+    },
+    "letterCredit": {
+      "bank": "البنك"
+    },
+    "reception": {
+      "receivedAt": "تاريخ الاستلام",
+      "receivedproducts": "المنتجات الواردة",
+      "qualitystatus": "الجودة"
+    },
+    "receptions": {
+      "products": "المنتجات"
+    }
   },
   "actions": {
     "actions": "إجراءات",

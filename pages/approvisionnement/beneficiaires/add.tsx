@@ -95,7 +95,7 @@ function AddBeneficiaires() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-white-50 p-6">
       <div className="max-w-7xl mx-auto">
         <h1 className="text-xl font-semibold mb-6">Ajouter un bénéficiaire</h1>
 
