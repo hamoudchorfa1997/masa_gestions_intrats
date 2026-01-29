@@ -24,7 +24,7 @@
     "edit_besoins": "Modifier expression de besoins ",
     "campaigns": "Campagnes",
     "add_campaign": " Nouvelle campagne",
-    "lettre_de_credit": "Lettre de crédit"
+    "lettres_de_credit": "Lettre de crédit"
   },
   "auth": {
     "login": "Se connecter",

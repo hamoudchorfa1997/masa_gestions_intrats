@@ -214,7 +214,8 @@ function LettresCredit() {
                   <span
                     className={`px-2 py-1 rounded-full text-xs font-medium ${
                       statusColorMap[
-                        creditRequestedConsultations?.data[0]?.status ?? CONSULTATION_STATUS.CREDIT_REQUESTED
+                        (creditRequestedConsultations?.data[0]?.status ??
+                          CONSULTATION_STATUS.CREDIT_REQUESTED) as keyof typeof statusColorMap
                       ]
                     }`}
                   ></span>
@@ -272,7 +273,7 @@ function LettresCredit() {
 }
 
 export default withAppLayout({
-  headerTitle: (t) => t("navigation.lettre_de_credit"),
+  headerTitle: (t) => t("navigation.lettres_de_credit"),
 })(LettresCredit);
 
 export async function getStaticProps({ locale }: GetStaticPropsContext) {
