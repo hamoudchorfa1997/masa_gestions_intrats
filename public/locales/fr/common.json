@@ -28,6 +28,7 @@
     "lettre_de_credit": "Lettre de crédit"
   },
   "auth": {
+    "profile": "Profil",
     "login": "Se connecter",
     "logout": "Se déconnecter",
     "username": "Nom d'utilisateur",
