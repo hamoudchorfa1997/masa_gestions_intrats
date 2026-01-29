@@ -140,6 +140,15 @@
     "no_data": "Aucune donnée",
     "loading": "Chargement...",
     "not_found": "Introuvable",
+    "warehouse": "Entrepôt",
+    "product": "Produit",
+    "theoretical_quantity": "Quantité théorique",
+    "physical_quantity": "Quantité physique",
+    "actual_quantity": "Quantité réelle",
+    "difference": "Différence",
+    "status": "Statut",
+    "date": "Date",
+    "last_verified": "Dernière vérification",
     "new": "Nouveauté",
     "receptions": {
       "products": "Produits"

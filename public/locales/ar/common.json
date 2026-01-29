@@ -124,6 +124,15 @@
       "record_created": "",
       "creation_error": ""
     },
+    "warehouse": "المخزن",
+    "product": "المنتج",
+    "theoretical_quantity": "الكمية النظرية",
+    "physical_quantity": "الكمية الفعلية",
+    "actual_quantity": "الكمية الفعلية",
+    "difference": "الفرق",
+    "status": "الحالة",
+    "date": "التاريخ",
+    "last_verified_at": "تم التحقق آخر مرة في",
     "new": "جديد",
     "campaign": {
       "agricole": "الحملة الزراعية"
