@@ -124,7 +124,7 @@ export function Table<TData>({
         setGlobalFilter(value);
       }
     },
-    [onSearchChange]
+    [onSearchChange],
   );
 
   // Automatically add actions column if enabled
@@ -170,7 +170,7 @@ export function Table<TData>({
                   pageIndex: pagination.page - 1,
                   pageSize: pagination.pageSize,
                 }
-              : { pageIndex: 0, pageSize: initialPageSize }
+              : { pageIndex: 0, pageSize: initialPageSize },
           );
 
           if (newState.pageIndex + 1 !== pagination?.page) {
@@ -192,7 +192,7 @@ export function Table<TData>({
       pagination,
       onPageChange,
       onPageSizeChange,
-    ]
+    ],
   );
 
   const table = useReactTable(tableConfig);
@@ -239,7 +239,7 @@ export function Table<TData>({
                         ? null
                         : flexRender(
                             header.column.columnDef.header,
-                            header.getContext()
+                            header.getContext(),
                           )}
                     </th>
                   );
@@ -289,7 +289,7 @@ export function Table<TData>({
                       >
                         {flexRender(
                           cell.column.columnDef.cell,
-                          cell.getContext()
+                          cell.getContext(),
                         )}
                       </td>
                     );

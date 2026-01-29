@@ -459,7 +459,8 @@ export const FormBuilder = forwardRef(
     return (
       <form
         onSubmit={handleSubmit(onFormSubmit)}
-        className={`space-y-4 ${className}`}>
+        className={`space-y-4 ${className}`}
+      >
         {fields?.map((field) => (
           <FormField
             key={field.name}
@@ -476,7 +477,8 @@ export const FormBuilder = forwardRef(
         <div
           className={`w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-${
             numberCols || 1
-          } gap-4 ${groupsContainerClassName}`}>
+          } gap-4 ${groupsContainerClassName}`}
+        >
           {groups?.map((group, index) => (
             <InputGroup
               key={index}
@@ -489,14 +491,16 @@ export const FormBuilder = forwardRef(
               watch={watch}
               values={watchedValues}
               setValue={setValue}
-              numberCols={numberCols}>
+              numberCols={numberCols}
+            >
               {group.render && group.render()}
             </InputGroup>
           ))}
         </div>
 
         <div
-          className={`flex justify-end gap-10 items-center col-span-${numberCols}  mt-4`}>
+          className={`flex justify-end gap-10 items-center col-span-${numberCols}  mt-4`}
+        >
           <Button variant="outline" type="button" onClick={handleReset}>
             {resetButtonText ? t(resetButtonText) : t("common.cancel")}
           </Button>
@@ -504,7 +508,8 @@ export const FormBuilder = forwardRef(
             type="submit"
             key="submit-button"
             disabled={isSubmitting || (!forceEnableSubmit && !isValid)}
-            className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center">
+            className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+          >
             {isSubmitting ? t("en_cours") : t(submitButtonText)}{" "}
             {locale === "ar" ? (
               <ChevronLeft size={18} className="ml-2" />

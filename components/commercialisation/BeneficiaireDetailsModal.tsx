@@ -100,12 +100,16 @@ export function BeneficiaireDetailsModal({
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
               <span className="text-slate-500">NNI:</span>{" "}
-              <span className="font-medium">{beneficiaire.beneficiaireId?.nni || "N/A"}</span>
+              <span className="font-medium">
+                {beneficiaire.beneficiaireId?.nni || "N/A"}
+              </span>
             </div>
             <div>
               <span className="text-slate-500">Téléphone:</span>{" "}
               <span className="font-medium">
-                {beneficiaire.telephone || beneficiaire.beneficiaireId?.phoneNumber || "N/A"}
+                {beneficiaire.telephone ||
+                  beneficiaire.beneficiaireId?.phoneNumber ||
+                  "N/A"}
               </span>
             </div>
           </div>
