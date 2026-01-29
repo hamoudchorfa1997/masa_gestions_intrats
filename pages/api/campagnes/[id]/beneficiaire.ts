@@ -7,7 +7,7 @@ import Product from "@/models/Product";
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   const { method } = req;
   const { id } = req.query;
@@ -46,7 +46,7 @@ export default async function handler(
             const benef = await Beneficiaire.findById(bc.beneficiaireId).lean();
             (bc as any).beneficiaireId = benef;
           }
-          
+
           if (bc.productsAllocated) {
             for (const pa of bc.productsAllocated) {
               if (pa.productId) {
@@ -145,7 +145,10 @@ export default async function handler(
         //   data: beneficiairesWithCampaigns,
         // });
       } catch (error: any) {
-        console.error("Erreur lors de la récupération des bénéficiaires:", error);
+        console.error(
+          "Erreur lors de la récupération des bénéficiaires:",
+          error,
+        );
         res.status(500).json({
           success: false,
           message: "Erreur lors de la récupération des bénéficiaires",

@@ -7,7 +7,7 @@ import { ICampaign } from "@/models";
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   await dbConnect();
 
@@ -23,7 +23,7 @@ export default async function handler(
 
 async function handleGet(
   req: NextApiRequest,
-  res: NextApiResponse<PaginatedResponse<ICampaign>>
+  res: NextApiResponse<PaginatedResponse<ICampaign>>,
 ) {
   try {
     const { page = 1, limit = 10, search = "" } = req.query;
