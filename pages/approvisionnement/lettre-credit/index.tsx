@@ -308,7 +308,6 @@ function LettresCredit() {
 
 export default withAppLayout({
   headerTitle: (t) => t("navigation.lettres_de_credit"),
-  headerTitle: (t) => t("navigation.lettres_de_credit"),
 })(LettresCredit);
 
 export async function getStaticProps({ locale }: GetStaticPropsContext) {
