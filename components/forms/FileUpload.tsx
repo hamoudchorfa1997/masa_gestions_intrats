@@ -6,8 +6,10 @@ import {
   useImperativeHandle,
   forwardRef,
   useCallback,
+  useEffect,
 } from "react";
-import { X } from "lucide-react";
+import { X, Eye } from "lucide-react";
+import { FilePreviewViewer } from "@/components/media/FilePreviewViewer";
 
 type FileUploadProps = {
   name: string;
@@ -55,6 +57,12 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
     const [uploading, setUploading] = useState(false);
     const [pendingFiles, setPendingFiles] = useState<File[]>([]);
     const [dragActive, setDragActive] = useState(false);
+    const [previewFile, setPreviewFile] = useState<{
+      type: "pending" | "uploaded";
+      data: File | string;
+      name: string;
+      mimeType?: string;
+    } | null>(null);
 
     const uploadToS3 = async (file: File): Promise<string> => {
       const formData = new FormData();
@@ -198,6 +206,7 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
           const removeFile = (index: number) => {
             const newFiles = pendingFiles.filter((_, i) => i !== index);
             setPendingFiles(newFiles);
+            setPreviewFile(null);
           };
 
           return (
@@ -207,6 +216,79 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                   {t(label)}
                   {required && <span className="text-red-500 ml-1">*</span>}
                 </label>
+              )}
+
+              {(pendingFiles.length > 0 || files.length > 0) && (
+                <div className="space-y-2">
+                  {pendingFiles.map((file, index) => (
+                    <div
+                      key={`pending-${index}`}
+                      className="flex items-center justify-between bg-yellow-50 px-3 py-2 rounded-lg border border-yellow-200">
+                      <span className="text-sm text-gray-700 truncate flex-1">
+                        {file.name}
+                        <span className="text-xs text-yellow-600 ml-2">
+                          {uploading ? t("uploading") : t("pending")}
+                        </span>
+                      </span>
+                      <div className="flex gap-1 ml-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPreviewFile({
+                              type: "pending",
+                              data: file,
+                              name: file.name,
+                              mimeType: file.type,
+                            })
+                          }
+                          className="p-1 text-gray-400 hover:text-blue-500 transition-colors">
+                          <Eye className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeFile(index)}
+                          disabled={uploading}
+                          className="p-1 text-gray-400 hover:text-red-500 transition-colors disabled:opacity-50">
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                  {files.map((fileUrl, index) => (
+                    <div
+                      key={`uploaded-${index}`}
+                      className="flex items-center justify-between bg-green-50 px-3 py-2 rounded-lg border border-green-200">
+                      <span className="text-sm text-gray-700 truncate flex-1">
+                        {fileUrl.split("/").pop()}
+                        <span className="text-xs text-green-600 ml-2">
+                          (uploaded)
+                        </span>
+                      </span>
+                      <div className="flex gap-1 ml-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPreviewFile({
+                              type: "uploaded",
+                              data: fileUrl,
+                              name: fileUrl.split("/").pop() || "file",
+                            })
+                          }
+                          className="p-1 text-gray-400 hover:text-blue-500 transition-colors">
+                          <Eye className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            removeFile(index + pendingFiles.length)
+                          }
+                          className="p-1 text-gray-400 hover:text-red-500 transition-colors">
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               )}
 
               {/* Drag and Drop Zone */}
@@ -267,49 +349,17 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                 </label>
               </div>
 
-              {(pendingFiles.length > 0 || files.length > 0) && (
-                <div className="space-y-2">
-                  {pendingFiles.map((file, index) => (
-                    <div
-                      key={`pending-${index}`}
-                      className="flex items-center justify-between bg-yellow-50 px-3 py-2 rounded-lg border border-yellow-200">
-                      <span className="text-sm text-gray-700 truncate flex-1">
-                        {file.name}
-                        <span className="text-xs text-yellow-600 ml-2">
-                          {uploading ? t("uploading") : t("pending")}
-                        </span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => removeFile(index)}
-                        disabled={uploading}
-                        className="ml-2 p-1 text-gray-400 hover:text-red-500 transition-colors disabled:opacity-50">
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
-                  {files.map((fileUrl, index) => (
-                    <div
-                      key={`uploaded-${index}`}
-                      className="flex items-center justify-between bg-green-50 px-3 py-2 rounded-lg border border-green-200">
-                      <span className="text-sm text-gray-700 truncate flex-1">
-                        {fileUrl.split("/").pop()}
-                        <span className="text-xs text-green-600 ml-2">
-                          (uploaded)
-                        </span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => removeFile(index + pendingFiles.length)}
-                        className="ml-2 p-1 text-gray-400 hover:text-red-500 transition-colors">
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-
               {error && <p className="text-red-500 text-sm">{error.message}</p>}
+
+              {/* File Preview Modal */}
+              {previewFile && (
+                <FilePreviewViewer
+                  file={previewFile.data}
+                  fileName={previewFile.name}
+                  mimeType={previewFile.mimeType}
+                  onClose={() => setPreviewFile(null)}
+                />
+              )}
             </div>
           );
         }}
