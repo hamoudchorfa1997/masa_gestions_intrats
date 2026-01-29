@@ -1,4 +1,4 @@
-import React, { forwardRef, useImperativeHandle, useState } from "react";
+import React, { forwardRef, useImperativeHandle, useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -6,6 +6,7 @@ import { FormConfig, FormFieldConfig } from "./types";
 import { FormField } from "./FormField";
 import InputGroup from "./InputGroup";
 import { Button } from "../ui/button";
+import { FileUploadRef } from "./FileUpload";
 
 import { useTranslation } from "react-i18next";
 import { FormGroupLayout } from "../layout/FormGroupLayout";
@@ -400,6 +401,8 @@ export const FormBuilder = forwardRef(
   ) => {
     // const schema = generateZodSchema(fields || []);
     const { locale } = useRouter();
+    const fileUploadRefs = useRef<Record<string, FileUploadRef | null>>({});
+    
     const allFields = [
       ...(fields || []),
       ...(groups?.flatMap((group) => group.fields) || []),
@@ -446,6 +449,16 @@ export const FormBuilder = forwardRef(
     const router = useNavigate();
     const onFormSubmit = async (data: any) => {
       try {
+        // Upload all pending files before form submission
+        const fileUploadPromises = Object.values(fileUploadRefs.current)
+          .filter((ref): ref is FileUploadRef => ref !== null)
+          .map((ref) => ref.uploadPendingFiles());
+        
+        if (fileUploadPromises.length > 0) {
+          await Promise.all(fileUploadPromises);
+        }
+        
+        // Now submit the form with uploaded file URLs
         await onSubmit(data);
       } catch (error) {
         console.error("Form submission error:", error);
@@ -472,6 +485,7 @@ export const FormBuilder = forwardRef(
             watch={watch}
             values={watchedValues}
             setValue={setValue}
+            fileUploadRefs={fileUploadRefs}
           />
         ))}
 
@@ -493,6 +507,7 @@ export const FormBuilder = forwardRef(
               values={watchedValues}
               setValue={setValue}
               numberCols={numberCols}
+              fileUploadRefs={fileUploadRefs}
             >
               {group.render && group.render()}
             </InputGroup>

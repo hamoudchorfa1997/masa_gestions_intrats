@@ -11,7 +11,7 @@ import { DatePicker } from "@/components/forms/DatePicker";
 import { Select } from "@/components/forms/Select";
 import { TextareaField } from "./TextareaField";
 import { useRouter } from "next/router";
-import { FileUpload } from "./FileUpload";
+import { FileUpload, type FileUploadRef } from "./FileUpload";
 import { ProductField } from "./ProductField";
 import { CompoundField } from "./CompoundField";
 
@@ -23,7 +23,11 @@ export function FormField<T extends FieldValues>({
   watch,
   values,
   setValue,
-}: FormFieldProps<T> & { setValue: UseFormSetValue<T> }) {
+  fileUploadRefs,
+}: FormFieldProps<T> & { 
+  setValue: UseFormSetValue<T>;
+  fileUploadRefs?: React.MutableRefObject<Record<string, FileUploadRef | null>>;
+}) {
   const { locale } = useRouter();
   const evaluateCondition = (condition: FieldCondition): boolean => {
     const fieldValue = watch(condition.field);
@@ -175,6 +179,11 @@ export function FormField<T extends FieldValues>({
     case "file":
       return (
         <FileUpload
+          ref={(ref) => {
+            if (fileUploadRefs) {
+              fileUploadRefs.current[field.name] = ref;
+            }
+          }}
           label={field.label}
           name={field.name}
           control={control}
