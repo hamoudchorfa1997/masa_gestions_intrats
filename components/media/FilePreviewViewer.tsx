@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IoClose } from "react-icons/io5";
+import { createPortal } from "react-dom";
 import MediaViewer, {
   detectMediaType,
   MediaType,
@@ -22,6 +23,12 @@ export function FilePreviewViewer({
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  // Ensure component is mounted before rendering portal
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Create file URL
   const fileUrl = typeof file === "string" ? file : URL.createObjectURL(file);
@@ -45,8 +52,16 @@ export function FilePreviewViewer({
 
   const handleBackdropClick = (e: React.MouseEvent) => {
     if (e.target === e.currentTarget) {
+      e.preventDefault();
+      e.stopPropagation();
       onClose();
     }
+  };
+
+  const handleCloseClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onClose();
   };
 
   // Manage loading state
@@ -87,19 +102,28 @@ export function FilePreviewViewer({
     setLoading(false);
   };
 
-  return (
+  // Don't render until mounted to avoid hydration mismatch
+  if (!mounted) {
+    return null;
+  }
+
+  const modalContent = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-      onClick={handleBackdropClick}>
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 pointer-events-auto"
+      onClick={handleBackdropClick}
+      style={{ pointerEvents: "auto" }}>
       <div
-        className="bg-white rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] flex flex-col"
-        onClick={(e) => e.stopPropagation()}>
+        className="bg-white rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] flex flex-col pointer-events-auto"
+        onClick={(e) => {
+          e.stopPropagation();
+        }}
+        style={{ pointerEvents: "auto" }}>
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b">
           <h3 className="truncate text-lg font-semibold">{fileName}</h3>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleCloseClick}
             className="p-2 hover:bg-gray-100 rounded-full transition-colors"
             aria-label="Close preview">
             <IoClose className="w-5 h-5" />
@@ -217,4 +241,6 @@ export function FilePreviewViewer({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }

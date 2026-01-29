@@ -90,7 +90,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         <div className="flex-grow flex flex-col z-10 w-full h-full overflow-hidden">
           <Header />
           <main
-            className={`relative z-20  bg-white/70 flex-grow px-6 py-8 md:py-12 lg:py-16 rounded-xl shadow-lg overflow-hidden`}
+            className={`relative z-0  bg-white/70 flex-grow px-6 py-8 md:py-12 lg:py-16 rounded-xl shadow-lg overflow-hidden`}
           >
             <div className={`relative z-20 w-full top-0 sm:-top-4`}>
               <h2 className="text-primary text-xl sm:text-4xl font-semibold">
