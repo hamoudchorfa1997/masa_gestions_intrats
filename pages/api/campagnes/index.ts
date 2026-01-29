@@ -1,9 +1,10 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Campaign from "@/models/Campaign";
+import Product from "@/models/Product";
 import { PaginatedResponse } from "@/types/api";
 import { ICampaign } from "@/models";
-import { IProduct } from "@/models";
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
@@ -42,7 +43,7 @@ async function handleGet(
       .sort({ createdAt: -1 })
       .skip((Number(page) - 1) * Number(limit))
       .limit(Number(limit))
-      .populate("settings.productId");
+      .lean(); // Use lean() to avoid populate issues
 
     return res.status(200).json({
       data,

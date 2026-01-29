@@ -22,7 +22,8 @@ function Commercialisation() {
       header: t("beneficiaires.fullName"),
       accessorKey: "beneficiaireId.nomComplet",
       cell: ({ row }: any) =>
-        row.original?.beneficiaireId?.nameFr && row.original?.beneficiaireId?.fatherNameFr
+        row.original?.beneficiaireId?.nameFr &&
+        row.original?.beneficiaireId?.fatherNameFr
           ? `${row.original.beneficiaireId.nameFr} ${row.original.beneficiaireId.fatherNameFr}`
           : "-",
     },

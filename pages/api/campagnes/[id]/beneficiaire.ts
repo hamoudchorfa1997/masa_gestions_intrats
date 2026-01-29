@@ -17,30 +17,53 @@ export default async function handler(
   switch (method) {
     case "GET":
       try {
+        console.log("Fetching beneficiaires for campaign:", id);
 
         // Get campaign info
-        const campaign = await Campaign.findById(id);
+        const campaign = await Campaign.findById(id).lean();
         if (!campaign) {
+          console.log("Campaign not found:", id);
           return res.status(404).json({
             success: false,
             message: "Campagne non trouvée",
           });
         }
 
-        // Get all beneficiaires linked to this campaign
+        console.log("Campaign found:", campaign.name);
+
+        // Get all beneficiaires linked to this campaign WITHOUT populate first
+        console.log("About to query BeneficiaireCampaign...");
         const beneficiaireCampaigns = await BeneficiaireCampaign.find({
           campaignId: id,
-        })
-          .populate("beneficiaireId")
-          .populate("productsAllocated.productId")
-          .populate("centreId")
-          .lean();
+        }).lean();
 
-          return res.status(200).json({
-            sucess: true,
-            campaign,
-            beneficiaires: beneficiaireCampaigns,
-          });
+        console.log("Beneficiaires found (raw):", beneficiaireCampaigns.length);
+
+        // Now populate manually
+        console.log("Populating beneficiaires...");
+        for (const bc of beneficiaireCampaigns) {
+          if (bc.beneficiaireId) {
+            const benef = await Beneficiaire.findById(bc.beneficiaireId).lean();
+            (bc as any).beneficiaireId = benef;
+          }
+          
+          if (bc.productsAllocated) {
+            for (const pa of bc.productsAllocated) {
+              if (pa.productId) {
+                const product = await Product.findById(pa.productId).lean();
+                (pa as any).productId = product;
+              }
+            }
+          }
+        }
+
+        console.log("Population complete");
+
+        return res.status(200).json({
+          success: true,
+          campaign,
+          beneficiaires: beneficiaireCampaigns,
+        });
 
         // // Récupérer tous les bénéficiaires de cette campagne avec leurs informations complètes
         // const beneficiaireCampaigns = await BeneficiaireCampaign.find({

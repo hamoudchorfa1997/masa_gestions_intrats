@@ -25,16 +25,18 @@ export const beneficiairesService = {
   },
 
   update: async (id: string, beneficiaire: Partial<IBeneficiaire>) => {
+    // Update BeneficiaireCampaign record (updates beneficiary in campaign)
     const { data } = await apiClient.put<IBeneficiaire>(
-      `beneficiaires/${id}`,
+      `campagnes/beneficiaire/${id}`,
       beneficiaire
     );
     return data;
   },
 
   delete: async (id: string) => {
+    // Delete BeneficiaireCampaign record (removes beneficiary from campaign)
     const { data } = await apiClient.delete<{ message: string }>(
-      `beneficiaires/${id}`
+      `campagnes/beneficiaire/${id}`
     );
     return data;
   },
