@@ -2,6 +2,7 @@
   "app": {
     "title": "Système d'Information de Gestion des Intrants Agricoles"
   },
+
   "navigation": {
     "dashboard": "Tableau de bord",
     "approvisionnement": "Approvisionnement",
@@ -24,25 +25,52 @@
     "edit_besoins": "Modifier expression de besoins ",
     "campaigns": "Campagnes",
     "add_campaign": " Nouvelle campagne",
-    "lettres_de_credit": "Lettre de crédit"
+    "lettres_de_credit": "Lettre de crédit",
+    "beneficiaries_list": "Liste des bénéficiaires",
+    "history": "Historique"
   },
   "auth": {
     "login": "Se connecter",
     "logout": "Se déconnecter",
-    "username": "Username",
+    "username": "Nom d'utilisateur",
     "usernamePlaceholder": "Entrez votre nom d'utilisateur",
     "password": "Mot de passe",
-    "rememberMe": "Mémoriser le mot de passe"
+    "rememberMe": "Mémoriser le mot de passe",
+    "loggingIn": "Connexion en cours...",
+    "errors": {
+      "userNotFound": "Nom d'utilisateur ou mot de passe incorrect",
+      "incorrectPassword": "Nom d'utilisateur ou mot de passe incorrect",
+      "accountDisabled": "Votre compte a été désactivé. Veuillez contacter l'administrateur",
+      "generic": "Une erreur s'est produite. Veuillez réessayer"
+    }
   },
   "language": {
     "french": "Français",
     "arabic": "Arabe"
   },
+
   "all": "Tous",
   "showHideColumns": "Afficher/Masquer les colonnes",
   "showAll": "Tout afficher",
   "hideAll": "Masquer tout",
   "search": "Rechercher",
+  "fullName": "Nom complet",
+  "userName": "Nom d'utilisateur",
+  "phoneNumber": "Numéro de téléphone",
+  "email": "Email",
+  "role": "Rôle",
+  "institution": "Institution",
+  "userDetails": "Détails de l'Utilisateur",
+  "userNotFound": "Utilisateur non trouvé",
+  "back": "Retour",
+  "edit": "Modifier",
+  "update": "Mettre à jour",
+  "isActive": "Actif",
+  "editerUtilisateur": "Éditer l'utilisateur",
+  "cancel": "Annuler",
+  "confirmPassword": "Confirmer le mot de passe",
+  "passwordsDoNotMatch": "Les mots de passe ne correspondent pas",
+  "Actions": "Actions",
   "beneficiaires": {
     "nni": "NNI",
     "fullName": "Nom complet",
@@ -65,8 +93,36 @@
     "cancel": "Annuler",
     "save": "Enregistrer"
   },
+  "beneficiary": {
+    "name": "Nom",
+    "phone": "Téléphone",
+    "products": "Produits",
+    "list_title": "Liste des bénéficiaires",
+    "details": "Détails du bénéficiaire",
+    "personal_info": "Informations personnelles",
+    "nni": "NNI",
+    "name_fr": "Nom (Français)",
+    "name_ar": "Nom (Arabe)",
+    "father_name_fr": "Nom du père (Français)",
+    "father_name_ar": "Nom du père (Arabe)",
+    "gender": "Genre",
+    "male": "Masculin",
+    "female": "Féminin",
+    "date_of_birth": "Date de naissance",
+    "place_of_birth_fr": "Lieu de naissance (Français)",
+    "place_of_birth_ar": "Lieu de naissance (Arabe)",
+    "person_type": "Type de personne",
+    "allocated_products": "Produits alloués",
+    "quantity": "Quantité",
+    "no_products_allocated": "Aucun produit alloué",
+    "campaign_info": "Informations de la campagne",
+    "date_added": "Date d'ajout",
+    "add": "Ajouter un bénéficiaire"
+  },
   "items": "éléments",
   "common": {
+    "pending": "En attente",
+    "validated": "Validé",
     "choose_file": "Choisir fichier",
     "no_file": "Aucun fichier",
     "upload": "Upload",
@@ -81,7 +137,24 @@
     "no_data": "Aucune donnée",
     "loading": "Chargement...",
     "not_found": "Introuvable",
-    "new": "Nouveauté"
+    "new": "Nouveauté",
+    "receptions": {
+      "products": "Produits"
+    },
+    "campaign": {
+      "agricole": "Campagne Agricole"
+    },
+    "letterCredit": {
+      "bank": "Bank"
+    },
+    "reception": {
+      "receivedAt": "Date de réception",
+      "receivedproducts": "produits reçus",
+      "qualitystatus": "qualité"
+    },
+    "navigation": {
+      "receptions": "Réceptions"
+    }
   },
   "approvisionnement": {
     "products": "Produits",
@@ -115,7 +188,13 @@
     "subsidy_rate": "Taux de subvention",
     "dose_per_ha": "Dose par ha",
     "campagnes": "Campagnes",
-    "not_found": "Campagne introuvable"
+    "not_found": "Campagne introuvable",
+    "select_campaign": "Sélectionner une campagne",
+    "select_placeholder": "Choisissez une campagne",
+    "select_to_view_beneficiaries": "Veuillez sélectionner une campagne pour voir les bénéficiaires",
+    "no_open_campaign": "Aucune campagne ouverte",
+    "no_open_campaign_description": "Il n'y a actuellement aucune campagne avec le statut OUVERT",
+    "current_campaign": "Campagne actuelle"
   },
   "besoins": {
     "products": "Produits",
@@ -142,9 +221,11 @@
       "CLOSED": "Clôturée"
     }
   },
-  "letterCredit": {
+  "lettreCredit": {
+    "no_new_consultation": "Aucune nouvelle consultation disponible",
     "consultation_launch_date": "Date de lancement de la consultation",
     "consultation_status": "Statut de la consultation",
+    "selected_fournisseur": "Fournisseur Sélectionné",
     "campaign": "Campagne Agricole",
     "bank": "Banque",
     "openedAt": "Date d'ouverture",
@@ -154,14 +235,59 @@
     "deliveryDate": "Date de livraison",
     "delete_success": "Lettre de crédit supprimée avec succès",
     "delete_error": "Erreur lors de la suppression",
-    "delete_confirm": "Êtes-vous sûr de vouloir supprimer cette lettre de crédit ?"
+    "delete_confirm": "Êtes-vous sûr de vouloir supprimer cette lettre de crédit ?",
+    "consultation": "Consultation",
+    "selectConsultation": "Sélectionner une consultation",
+    "consultationRequired": "La consultation est requise",
+    "bankName": "Nom de la Banque",
+    "enterBankName": "Entrer le nom de la banque",
+    "openedAtRequired": "La date d'ouverture est requise",
+    "confirmedAtRequired": "La date de confirmation est requise",
+    "validatedAt": "Date de Validation",
+    "validatedAtRequired": "La date de validation est requise",
+    "validatedByCdd": "Validé par CDD",
+    "chargedQuantity": "Quantités Chargées",
+    "product": "Produit",
+    "selectProduct": "Sélectionner un produit",
+    "productRequired": "Le produit est requis",
+    "quantity": "Quantité",
+    "enterQuantity": "Entrer la quantité",
+    "quantityRequired": "La quantité est requise",
+    "quantityPositive": "La quantité doit être positive",
+    "documents": "Documents",
+    "newTitle": "Nouvelle Lettre de Crédit",
+    "editTitle": "Modifier la Lettre de Crédit",
+    "createButton": "Créer la lettre de crédit",
+    "updateButton": "Mettre à jour la lettre de crédit",
+    "createSuccess": "Lettre de crédit créée avec succès",
+    "createError": "Erreur lors de la création de la lettre de crédit",
+    "updateSuccess": "Lettre de crédit mise à jour avec succès",
+    "updateError": "Erreur lors de la mise à jour de la lettre de crédit",
+    "generalInfo": "Informations de la Lettre de Crédit",
+    "unknownConsultation": "Consultation sans nom",
+    "selectConsultationFirst": "Veuillez d'abord sélectionner une consultation",
+    "consultationInfo": "Informations de la Consultation",
+
+    "launchDate": "Date de Lancement",
+    "selectedFournisseur": "Fournisseur Sélectionné",
+    "status": "Statut",
+    "productsList": "Liste des Produits",
+    "unit": "Unité",
+    "noProducts": "Aucun produit",
+    "noProductsInConsultation": "Aucun produit dans la consultation",
+    "noConsultationSelected": "Aucune consultation sélectionnée",
+    "goToConsultations": "Aller aux consultations",
+    "notFound": "Lettre de crédit non trouvée",
+    "goBack": "Retour"
   },
+
   "actions": {
     "actions": "Actions",
     "new": "Nouveau",
     "view": "Voir",
     "edit": "Modifier",
     "delete": "Supprimer",
+    "cancel": "Annuler",
     "preview": "Aperçu",
     "download": "Télécharger",
     "details": "Détails",
@@ -192,5 +318,12 @@
     "update": "Mettre à jour"
   },
   "Modifier le produit": "Modifier le produit",
-  "Modifier un produit": "Modifier un produit"
+  "Modifier un produit": "Modifier un produit",
+  "navigations": {
+    "receptions": "Receptions"
+  },
+  "commercialisation": {
+    "current_campaign_desc": "Voir la liste des bénéficiaires de la campagne actuelle ouverte",
+    "history_desc": "Consulter l'historique des campagnes et leurs bénéficiaires"
+  }
 }

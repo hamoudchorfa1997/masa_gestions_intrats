@@ -80,7 +80,18 @@ export const NAVBAR_ITEMS: NavItem[] = [
     id: "commercialisation",
     label: "navigation.commercialisation",
     icon: PiShoppingCart,
-    href: "/commercialisation",
+    children: [
+      {
+        id: "liste-beneficiaires",
+        label: "navigation.beneficiaries_list",
+        href: "/commercialisation/liste",
+      },
+      {
+        id: "historique",
+        label: "navigation.history",
+        href: "/commercialisation/historique",
+      },
+    ],
   },
   {
     id: "inventaire",
@@ -104,11 +115,11 @@ export const NAVBAR_ITEMS: NavItem[] = [
         label: "navigation.settings",
         href: "/administration/settings",
       },
-      // {
-      //   id: "utilisateurs",
-      //   label: "navigation.utilisateurs",
-      //   href: "/administration/utilisateurs",
-      // },
+      {
+        id: "utilisateurs",
+        label: "navigation.utilisateurs",
+        href: "/administration/utilisateurs",
+      },
     ],
   },
 ];

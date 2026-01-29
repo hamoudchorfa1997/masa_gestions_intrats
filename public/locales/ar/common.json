@@ -30,9 +30,17 @@
     "logout": "تسجيل الخروج",
     "username": "اسم المستخدم",
     "usernamePlaceholder": "أدخل اسم المستخدم الخاص بك",
+    "loggingIn": "جاري تسجيل الدخول...",
     "password": "كلمة المرور",
-    "rememberMe": "حفظ كلمة المرور"
+    "rememberMe": "حفظ كلمة المرور",
+    "errors": {
+      "userNotFound": "اسم المستخدم أو كلمة المرور غير صحيحة",
+      "incorrectPassword": "اسم المستخدم أو كلمة المرور غير صحيحة",
+      "accountDisabled": "تم تعطيل حسابك. يرجى الاتصال بالمسؤول",
+      "generic": "حدث خطأ. يرجى المحاولة مرة أخرى"
+    }
   },
+
   "language": {
     "french": "الفرنسية",
     "arabic": "العربية"
@@ -65,6 +73,23 @@
     "cancel": "إلغاء",
     "save": "حفظ"
   },
+
+  "fullName": "الاسم الكامل",
+  "userName": "اسم المستخدم",
+  "phoneNumber": "رقم الهاتف",
+  "email": "البريد الإلكتروني",
+  "role": "الدور",
+  "institution": "المؤسسة",
+  "userDetails": "تفاصيل المستخدم",
+  "back": "رجوع",
+  "edit": "تعديل",
+  "update": "تحديث",
+  "editerUtilisateur": "تعديل المستخدم",
+  "cancel": "إلغاء",
+  "isActive": "نشط",
+  "confirmPassword": "تأكيد كلمة المرور",
+  "passwordsDoNotMatch": "كلمات المرور غير متطابقة",
+  "Actions": "إجراءات",
   "campaign": {
     "name": "الاسم",
     "start_date": "تاريخ البدء",
@@ -77,6 +102,8 @@
     "not_found": "الحملة غير موجودة"
   },
   "common": {
+    "pending": "قيد الانتظار",
+    "validated": "تم التحقق",
     "choose_file": "اختر ملف",
     "no_file": "لا يوجد ملف",
     "save": "حفظ",
@@ -93,8 +120,21 @@
       "record_created": "",
       "creation_error": ""
     },
-
-    "new": "جديد"
+    "new": "جديد",
+    "campaign": {
+      "agricole": "الحملة الزراعية"
+    },
+    "letterCredit": {
+      "bank": "البنك"
+    },
+    "reception": {
+      "receivedAt": "تاريخ الاستلام",
+      "receivedproducts": "المنتجات الواردة",
+      "qualitystatus": "الجودة"
+    },
+    "receptions": {
+      "products": "المنتجات"
+    }
   },
   "actions": {
     "actions": "إجراءات",
@@ -180,9 +220,11 @@
   },
   "Modifier le produit": "تعديل المنتج",
   "Modifier un produit": "تعديل منتج",
-  "letterCredit": {
+  "lettreCredit": {
+    "no_new_consultation": "لا توجد مناقصات جديدة متاحة",
     "consultation_launch_date": "تاريخ إطلاق المناقصة",
     "consultation_status": "حالة المناقصة",
+    "selected_fournisseur": "المورد المحدد",
     "campaign": "الحملة الزراعية",
     "bank": "البنك",
     "openedAt": "تاريخ فتح الاعتماد",
@@ -192,6 +234,49 @@
     "deliveryDate": "تاريخ التسليم",
     "delete_success": "تم حذف الاعتماد المستندي بنجاح",
     "delete_error": "حدث خطأ أثناء حذف الاعتماد المستندي",
-    "delete_confirm": "هل أنت متأكد من رغبتك في حذف هذا الاعتماد المستندي؟"
+    "delete_confirm": "هل أنت متأكد من رغبتك في حذف هذا الاعتماد المستندي؟",
+    "consultation": "المناقصة",
+    "selectConsultation": "اختر المناقصة",
+    "consultationRequired": "المناقصة مطلوبة",
+    "bankName": "اسم البنك",
+    "enterBankName": "أدخل اسم البنك",
+    "openedAtRequired": "تاريخ الفتح مطلوب",
+    "confirmedAtRequired": "تاريخ التأكيد مطلوب",
+    "validatedAt": "تاريخ المصادقة",
+    "validatedAtRequired": "تاريخ المصادقة مطلوب",
+    "validatedByCdd": "تمت المصادقة من قبل CDD",
+    "chargedQuantity": "الكميات المحملة",
+    "product": "المنتج",
+    "selectProduct": "اختر المنتج",
+    "productRequired": "المنتج مطلوب",
+    "quantity": "الكمية",
+    "enterQuantity": "أدخل الكمية",
+    "quantityRequired": "الكمية مطلوبة",
+    "quantityPositive": "يجب أن تكون الكمية موجبة",
+    "documents": "الوثائق",
+    "newTitle": "اعتماد مستندي جديد",
+    "editTitle": "تعديل الاعتماد المستندي",
+    "createButton": "إنشاء الاعتماد المستندي",
+    "updateButton": "تحديث الاعتماد المستندي",
+    "createSuccess": "تم إنشاء الاعتماد المستندي بنجاح",
+    "createError": "خطأ في إنشاء الاعتماد المستندي",
+    "updateSuccess": "تم تحديث الاعتماد المستندي بنجاح",
+    "updateError": "خطأ في تحديث الاعتماد المستندي",
+    "generalInfo": "معلومات الاعتماد المستندي",
+    "unknownConsultation": "مناقصة بدون اسم",
+    "selectConsultationFirst": "يرجى تحديد المناقصة أولاً",
+    "consultationInfo": "معلومات المناقصة",
+    "campaign": "الحملة الزراعية",
+    "launchDate": "تاريخ الإطلاق",
+    "selectedFournisseur": "المورد المختار",
+    "status": "الحالة",
+    "productsList": "قائمة المنتجات",
+    "unit": "الوحدة",
+    "noProducts": "لا توجد منتجات",
+    "noProductsInConsultation": "لا توجد منتجات في المناقصة",
+    "noConsultationSelected": "لم يتم تحديد مناقصة",
+    "goToConsultations": "الذهاب إلى المناقصات",
+    "notFound": "الاعتماد المستندي غير موجود",
+    "goBack": "رجوع"
   }
 }

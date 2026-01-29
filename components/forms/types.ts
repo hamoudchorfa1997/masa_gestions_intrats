@@ -213,6 +213,7 @@ export type FormConfig = {
   resetButtonText?: string;
   hasResetButton?: boolean;
   isSubmitting?: boolean;
+  forceEnableSubmit?: boolean;
 };
 
 export type FormFieldProps<T extends FieldValues> = {

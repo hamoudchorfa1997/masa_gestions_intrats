@@ -137,7 +137,7 @@ export function Table<TData>({
     () => ({
       data,
       columns: enhancedColumns,
-      manualPagination: true,
+      manualPagination: !!pagination,
       state: {
         globalFilter: isSearchable && !useBackendSearch ? searchValue : "",
         pagination: pagination
@@ -145,7 +145,10 @@ export function Table<TData>({
               pageIndex: pagination.page - 1,
               pageSize: pagination.pageSize,
             }
-          : undefined,
+          : {
+              pageIndex: 0,
+              pageSize: initialPageSize,
+            },
       },
       enableGlobalFilter: isSearchable && !useBackendSearch,
       onGlobalFilterChange:

@@ -6,7 +6,7 @@ export const campagneService = {
   getAll: async (params?: PaginationParams) => {
     const { data } = await apiClient.get<PaginatedResponse<ICampaign>>(
       "/campagnes",
-      { params }
+      { params },
     );
     return data;
   },
@@ -24,15 +24,20 @@ export const campagneService = {
   update: async (id: string, campaign: Partial<ICampaign>) => {
     const { data } = await apiClient.put<ICampaign>(
       `/campagnes/${id}`,
-      campaign
+      campaign,
     );
     return data;
   },
 
   delete: async (id: string) => {
     const { data } = await apiClient.delete<{ message: string }>(
-      `/campagnes/${id}`
+      `/campagnes/${id}`,
     );
+    return data;
+  },
+
+  getBeneficiaires: async (id: string) => {
+    const { data } = await apiClient.get(`/campagnes/${id}/beneficiaire`);
     return data;
   },
 };

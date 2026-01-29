@@ -8,7 +8,7 @@ interface IReceivedProduct {
 
 export interface IReception extends Document {
   letterOfCreditId: mongoose.Types.ObjectId;
-  receivedProducts: IReceivedProduct;
+  receivedProducts: IReceivedProduct[];
   receivedAt: Date;
   hasDamages: boolean;
   documents: string[];
@@ -27,10 +27,10 @@ const ReceivedProductSchema = new Schema<IReceivedProduct>(
     },
     qualityStatus: {
       type: String,
-      required: true,
+      //   required: true,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const ReceptionSchema = new Schema<IReception>(
@@ -38,30 +38,30 @@ const ReceptionSchema = new Schema<IReception>(
     letterOfCreditId: {
       type: Schema.Types.ObjectId,
       ref: "LetterOfCredit",
-      required: true,
+      //   required: true,
     },
     receivedProducts: {
-      type: ReceivedProductSchema,
-      required: true,
+      type: [ReceivedProductSchema],
+      //   required: true,
     },
     receivedAt: {
       type: Date,
-      required: true,
+      //   required: true,
     },
     hasDamages: {
       type: Boolean,
-      required: true,
+      //   required: true,
       default: false,
     },
     documents: {
       type: [String],
-      required: true,
+      //   required: true,
       default: [],
     },
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 export default mongoose.models.Reception ||

@@ -3,6 +3,7 @@ import { approvisionnementService } from "../services/approvisionnement";
 import { PaginationParams } from "@/types/api";
 import { IBeneficiaire } from "@/models";
 import { beneficiairesService } from "../services/beneficiaire";
+import { campagneKeys } from "./useCampagnes";
 
 // Query keys
 export const beneficiaireKeys = {
@@ -47,7 +48,7 @@ export const useCreateBeneficiaire = () => {
   });
 };
 
-// Update approvisionnement
+// Update beneficiaire in campaign
 export const useUpdateBeneficiaire = () => {
   const queryClient = useQueryClient();
 
@@ -66,19 +67,26 @@ export const useUpdateBeneficiaire = () => {
       queryClient.invalidateQueries({
         queryKey: beneficiaireKeys.detail(variables.id),
       });
+      queryClient.invalidateQueries({
+        queryKey: campagneKeys.all,
+      });
     },
   });
 };
 
-// Delete approvisionnement
+// Delete beneficiaire from campaign
 export const useDeleteBeneficiaire = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) => approvisionnementService.delete(id),
+    mutationFn: (id: string) => beneficiairesService.delete(id),
     onSuccess: () => {
+      // Invalidate both beneficiaires list and campaign beneficiaires
       queryClient.invalidateQueries({
         queryKey: beneficiaireKeys.lists(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: campagneKeys.all,
       });
     },
   });

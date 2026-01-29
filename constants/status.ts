@@ -19,7 +19,7 @@ export const CONSULTATION_STATUS = {
 } as const;
 export type ConsultationStatus = keyof typeof CONSULTATION_STATUS;
 
-export const statusColorMap: Record<ConsultationStatus, string> = {
+export const statusColorMap: Record<ConsultationStatus, any> = {
   OPEN: "bg-blue-100 text-blue-800",
   INVITED_SUPPLIERS: "bg-yellow-100 text-yellow-800",
   ASSIGNED_SUPPLIER: "bg-purple-100 text-purple-800",

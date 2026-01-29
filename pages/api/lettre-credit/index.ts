@@ -3,6 +3,7 @@ import dbConnect from "@/lib/db";
 import LetterOfCredit from "@/models/LetterOfCredit";
 import Consultation from "@/models/Consultation";
 import Product from "@/models/Product";
+import { Besoin } from "@/models";
 import { PaginatedResponse } from "@/types/api";
 import { ILetterOfCredit } from "@/models/LetterOfCredit";
 
@@ -36,6 +37,7 @@ async function handleGet(
       limit = 10,
       consultationId,
       isValidatedByCdd,
+      isReceived,
     } = req.query;
 
     // Build query
@@ -46,6 +48,15 @@ async function handleGet(
     if (isValidatedByCdd !== undefined) {
       query.isValidatedByCdd = isValidatedByCdd === "true";
     }
+    if (isReceived !== undefined) {
+      query.isReceived = isReceived === "true";
+    }
+
+    // make sure that all models are registered for populate
+    void Consultation;
+    void Product;
+    void Besoin;
+    void LetterOfCredit;
 
     const total = await LetterOfCredit.countDocuments(query);
     const data = await LetterOfCredit.find(query)

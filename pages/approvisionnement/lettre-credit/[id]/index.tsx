@@ -20,7 +20,7 @@ function LettreCreditDetails() {
   const { id } = router.query;
 
   const { data: lettreCredit, isLoading } = useLettreCredit(id as string);
-
+  console.log("Lettre de crédit data:", lettreCredit);
   if (isLoading) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">

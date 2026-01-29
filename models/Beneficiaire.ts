@@ -30,9 +30,13 @@ const BeneficiaireSchema = new Schema<IBeneficiaire>(
       maxLength: 10,
       validate: {
         validator: function (v: string) {
+          // Skip validation in development if SKIP_NNI_VALIDATION is set
+          if (process.env.SKIP_NNI_VALIDATION === 'true') {
+            return true;
+          }
           return Number(v) % 97 === 1;
         },
-        message: "NNI must be a valid NNI",
+        message: "NNI must be a valid NNI (NNI % 97 must equal 1)",
       },
     },
     nameFr: {
