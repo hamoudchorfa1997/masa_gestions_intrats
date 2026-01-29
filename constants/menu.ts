@@ -1,10 +1,11 @@
-import { LuLayoutDashboard } from "react-icons/lu";
+import { LuBanknote, LuLayoutDashboard } from "react-icons/lu";
 import { PiHandCoinsLight } from "react-icons/pi";
 import { TbBrandCodesandbox } from "react-icons/tb";
 import { PiShoppingCart } from "react-icons/pi";
 import { GrDocumentPerformance } from "react-icons/gr";
 import { TbReportAnalytics } from "react-icons/tb";
 import { IoSettingsOutline } from "react-icons/io5";
+import { FaRegMoneyBillAlt } from "react-icons/fa";
 
 export interface ChildItem {
   id: string;
@@ -90,6 +91,23 @@ export const NAVBAR_ITEMS: NavItem[] = [
         id: "historique",
         label: "navigation.history",
         href: "/commercialisation/historique",
+      },
+    ],
+  },
+  {
+    id: "recouvrement",
+    label: "navigation.recouvrement",
+    icon: LuBanknote,
+    children: [
+      {
+        id: "workflow",
+        label: "navigation.workflow",
+        href: "/recouvrement",
+      },
+      {
+        id: "historique",
+        label: "navigation.history",
+        href: "/recouvrement/historique",
       },
     ],
   },

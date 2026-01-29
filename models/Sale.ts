@@ -156,3 +156,6 @@ const SaleSchema = new Schema<ISale>(
   },
   { timestamps: true },
 );
+
+export default mongoose.models.Sale ||
+  mongoose.model<ISale>("Sale", SaleSchema);
