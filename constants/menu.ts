@@ -15,7 +15,7 @@ export interface ChildItem {
 export interface NavItem {
   id: string;
   label: string;
-  icon: React.ComponentType;
+  icon: string;
   href?: string;
   children?: ChildItem[];
 }
@@ -24,13 +24,13 @@ export const NAVBAR_ITEMS: NavItem[] = [
   {
     id: "dashboard",
     label: "navigation.dashboard",
-    icon: LuLayoutDashboard,
+    icon: "/icons/dashboard.svg",
     href: "/",
   },
   {
     id: "approvisionnement",
     label: "navigation.approvisionnement",
-    icon: PiHandCoinsLight,
+    icon: "/icons/approvisionnement.svg",
     children: [
       {
         id: "campagnes",
@@ -73,13 +73,13 @@ export const NAVBAR_ITEMS: NavItem[] = [
   {
     id: "stockage-logistique",
     label: "navigation.stockage-logistique",
-    icon: TbBrandCodesandbox,
+    icon: "/icons/stockage_logistique.svg",
     href: "/stockage-logistique",
   },
   {
     id: "commercialisation",
     label: "navigation.commercialisation",
-    icon: PiShoppingCart,
+    icon: "/icons/commercialisation.svg",
     children: [
       {
         id: "liste-beneficiaires",
@@ -94,21 +94,27 @@ export const NAVBAR_ITEMS: NavItem[] = [
     ],
   },
   {
+    id: "recouvrements",
+    label: "navigation.recouvrements",
+    icon: "/icons/recouvrements.svg",
+    href: "/recouvrements",
+  },
+  {
     id: "inventaire",
     label: "navigation.inventaire",
-    icon: GrDocumentPerformance,
+    icon: "/icons/inventaire.svg",
     href: "/inventaire",
   },
   {
     id: "rapports",
     label: "navigation.rapports",
-    icon: TbReportAnalytics,
+    icon: "/icons/rapports.svg",
     href: "/rapports",
   },
   {
     id: "administration",
     label: "navigation.administration",
-    icon: IoSettingsOutline,
+    icon: "/icons/administration.svg",
     children: [
       {
         id: "settings",

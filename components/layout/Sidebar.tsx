@@ -6,21 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import Image from "next/image";
 import { useSidebar } from "@/context/SidebarContext";
-import { NAVBAR_ITEMS } from "@/constants/menu";
-
-interface ChildItem {
-  id: string;
-  label: string;
-  href: string;
-}
-
-interface NavItem {
-  id: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  href?: string;
-  children?: ChildItem[];
-}
+import { NAVBAR_ITEMS, NavItem } from "@/constants/menu";
 
 export const Sidebar = () => {
   const { t } = useTranslation();
@@ -81,7 +67,7 @@ export const Sidebar = () => {
       <div className="flex-grow overflow-y-auto scrollbar-primary px-4">
         <div className="space-y-2">
           {mounted &&
-            (NAVBAR_ITEMS as NavItem[]).map((item) => {
+            NAVBAR_ITEMS.map((item) => {
               const isMenuOpen = expandedItems.includes(item.id);
               const isItemActive = pathname === item.href;
               const hasActiveChild =
@@ -99,15 +85,19 @@ export const Sidebar = () => {
                         "flex w-full items-center justify-between gap-3 px-2 py-3 text-sm font-medium transition-colors rounded",
                         shouldHighlightParent
                           ? `bg-gradient-to-r from-[rgba(106,154,11,0.17)] to-[rgba(255,255,255,0.17)] text-secondary ${borderClass} border-primary`
-                          : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+                          : "text-gray-500 hover:bg-gray-50 hover:text-gray-900",
                       )}>
                       <div className="flex items-center gap-3">
-                        <item.icon
+                        <Image
+                          src={item.icon}
+                          alt={item.id}
+                          width={20}
+                          height={20}
                           className={cn(
                             "h-5 w-5",
                             shouldHighlightParent
                               ? "text-[#1A4D45]"
-                              : "text-gray-400"
+                              : "text-gray-400",
                           )}
                         />
                         {t(item.label)}
@@ -118,7 +108,7 @@ export const Sidebar = () => {
                           shouldHighlightParent
                             ? "text-[#1A4D45]"
                             : "text-gray-400",
-                          isMenuOpen && "rotate-180"
+                          isMenuOpen && "rotate-180",
                         )}
                       />
                     </button>
@@ -136,7 +126,7 @@ export const Sidebar = () => {
                                 "flex items-center gap-3 px-2 py-3 text-sm transition-colors rounded",
                                 isChildActive
                                   ? "bg-gradient-to-r from-[rgba(106,154,11,0.17)] to-[rgba(255,255,255,0.17)] text-secondary font-medium"
-                                  : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+                                  : "text-gray-500 hover:bg-gray-50 hover:text-gray-900",
                               )}>
                               <span className="w-3 h-3 bg-secondary rounded-full flex-shrink-0" />
                               {t(child.label)}
@@ -158,12 +148,18 @@ export const Sidebar = () => {
                     "flex items-center gap-3 px-2 py-3 text-sm font-medium transition-colors rounded",
                     isItemActive
                       ? `bg-gradient-to-r from-[rgba(106,154,11,0.17)] to-[rgba(255,255,255,0.17)] text-secondary ${borderClass} border-primary`
-                      : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+                      : "text-gray-500 hover:bg-gray-50 hover:text-gray-900",
                   )}>
-                  <item.icon
+                  <Image
+                    src={item.icon}
+                    alt={item.id}
+                    width={20}
+                    height={20}
                     className={cn(
                       "h-5 w-5",
-                      isItemActive ? "text-[#1A4D45]" : "text-gray-400"
+                      shouldHighlightParent
+                        ? "text-[#1A4D45]"
+                        : "text-gray-400",
                     )}
                   />
                   {t(item.label)}
