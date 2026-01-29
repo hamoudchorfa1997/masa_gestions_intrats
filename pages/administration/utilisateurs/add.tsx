@@ -114,7 +114,7 @@ function AddUtilisateur() {
   };
 
   return (
-    <div className="p-8 max-w-[1200px] mx-auto">
+    <div className="p-8 max-w-[700px] mx-auto">
       <h1 className="text-2xl font-bold mb-6">Ajouter un Utilisateur</h1>
       <FormBuilder ref={formRef} {...formConfig} />
     </div>
