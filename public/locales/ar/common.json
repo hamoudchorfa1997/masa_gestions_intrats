@@ -104,8 +104,11 @@
   },
   "common": {
     "pending": "قيد الانتظار",
+    "uploading": "جار التحميل",
+    "upload": "تحميل",
     "validated": "تم التحقق",
     "choose_file": "اختر ملف",
+    "or_drag_drop": "أو اسحب وأفلت",
     "no_file": "لا يوجد ملف",
     "save": "حفظ",
     "cancel": "إلغاء",

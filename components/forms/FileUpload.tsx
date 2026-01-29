@@ -54,6 +54,7 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
     const inputRef = useRef<HTMLInputElement>(null);
     const [uploading, setUploading] = useState(false);
     const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+    const [dragActive, setDragActive] = useState(false);
 
     const uploadToS3 = async (file: File): Promise<string> => {
       const formData = new FormData();
@@ -160,6 +161,38 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
             }
 
             e.target.value = "";
+            setDragActive(false);
+          };
+
+          const handleDrag = (e: React.DragEvent<HTMLDivElement>) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.type === "dragenter" || e.type === "dragover") {
+              setDragActive(true);
+            } else if (e.type === "dragleave") {
+              setDragActive(false);
+            }
+          };
+
+          const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setDragActive(false);
+
+            const droppedFiles = e.dataTransfer?.files;
+            if (!droppedFiles || droppedFiles.length === 0) return;
+
+            const newPendingFiles = Array.from(droppedFiles);
+
+            if (multiple) {
+              const combined = [...pendingFiles, ...newPendingFiles].slice(
+                0,
+                maxFiles,
+              );
+              setPendingFiles(combined);
+            } else {
+              setPendingFiles([newPendingFiles[0]]);
+            }
           };
 
           const removeFile = (index: number) => {
@@ -168,7 +201,7 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
           };
 
           return (
-            <div className={`flex flex-col gap-2 ${className}`}>
+            <div className={`flex flex-col gap-4 ${className}`}>
               {label && (
                 <label className="text-sm font-medium text-gray-700">
                   {t(label)}
@@ -176,55 +209,66 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                 </label>
               )}
 
-              <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white h-11">
-                {/* Choose file */}
-                <label
-                  onClick={() => inputRef.current?.click()}
-                  className={`bg-gray-50 px-4 h-full flex items-center text-gray-600 text-sm font-medium border-r border-gray-200 cursor-pointer
-                ${
-                  disabled || uploading
-                    ? "opacity-50 cursor-not-allowed"
-                    : "hover:bg-gray-100"
+              {/* Drag and Drop Zone */}
+              <div
+                onDragEnter={handleDrag}
+                onDragLeave={handleDrag}
+                onDragOver={handleDrag}
+                onDrop={handleDrop}
+                className={`flex items-center justify-center w-full transition-colors ${
+                  dragActive ? "bg-gray-100" : ""
                 }`}>
-                  {uploading ? t("common.uploading") : t("common.choose_file")}
+                <label
+                  htmlFor={`dropzone-${name}`}
+                  className={`flex flex-col items-center justify-center w-full h-64 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${
+                    disabled || uploading
+                      ? "opacity-50 cursor-not-allowed bg-gray-50 border-gray-200"
+                      : dragActive
+                        ? "bg-gray-100 border-blue-500"
+                        : "bg-gray-50 border-gray-300 hover:bg-gray-100 hover:border-gray-400"
+                  }`}>
+                  <div className="flex flex-col items-center justify-center pt-5 pb-6 px-4">
+                    <svg
+                      className="w-8 h-8 mb-4 text-gray-500"
+                      aria-hidden="true"
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      fill="none"
+                      viewBox="0 0 24 24">
+                      <path
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M15 17h3a3 3 0 0 0 0-6h-.025a5.56 5.56 0 0 0 .025-.5A5.5 5.5 0 0 0 7.207 9.021C7.137 9.017 7.071 9 7 9a4 4 0 1 0 0 8h2.167M12 19v-9m0 0-2 2m2-2 2 2"
+                      />
+                    </svg>
+                    <p className="mb-2 text-sm text-gray-700">
+                      <span className="font-semibold">
+                        {t("common.choose_file")}
+                      </span>{" "}
+                      {t("common.or_drag_drop") || "or drag and drop"}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {accept || "All file types accepted"}
+                    </p>
+                  </div>
+                  <input
+                    ref={inputRef}
+                    id={`dropzone-${name}`}
+                    type="file"
+                    accept={accept || ""}
+                    multiple={multiple}
+                    disabled={disabled || uploading}
+                    className="hidden"
+                    onChange={handleFileChange}
+                  />
                 </label>
-
-                <input
-                  ref={inputRef}
-                  type="file"
-                  accept={accept}
-                  multiple={multiple}
-                  disabled={disabled || uploading}
-                  className="hidden"
-                  onChange={handleFileChange}
-                />
-
-                {/* File name (single file mode) */}
-                {!multiple && (
-                  <div className="flex-grow px-4 text-gray-400 text-sm truncate">
-                    {singleFileName || t("common.no_file")}
-                  </div>
-                )}
-
-                {/* Multiple files indicator */}
-                {multiple && (
-                  <div className="flex-grow px-4 text-gray-400 text-sm truncate">
-                    {pendingFiles.length > 0 || files.length > 0
-                      ? `${pendingFiles.length + files.length} fichier(s) sélectionné(s)`
-                      : t("common.no_file")}
-                  </div>
-                )}
-
-                {/* Upload button */}
-                {/* <div className="bg-gray-50 px-4 h-full flex items-center text-gray-600 text-sm font-medium border-l border-gray-200">
-                {t("common.upload")}
-              </div> */}
               </div>
 
-              {/* Display pending and uploaded files (multiple mode) */}
-              {multiple && (pendingFiles.length > 0 || files.length > 0) && (
+              {(pendingFiles.length > 0 || files.length > 0) && (
                 <div className="space-y-2">
-                  {/* Pending files */}
                   {pendingFiles.map((file, index) => (
                     <div
                       key={`pending-${index}`}
@@ -232,7 +276,7 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                       <span className="text-sm text-gray-700 truncate flex-1">
                         {file.name}
                         <span className="text-xs text-yellow-600 ml-2">
-                          {uploading ? "(uploading...)" : "(pending)"}
+                          {uploading ? t("uploading") : t("pending")}
                         </span>
                       </span>
                       <button
@@ -244,7 +288,6 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                       </button>
                     </div>
                   ))}
-                  {/* Uploaded files */}
                   {files.map((fileUrl, index) => (
                     <div
                       key={`uploaded-${index}`}

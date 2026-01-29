@@ -123,10 +123,12 @@
   "items": "éléments",
   "common": {
     "pending": "En attente",
+    "uploading": "Téléchargement en cours...",
+    "upload": "Télécharger",
     "validated": "Validé",
     "choose_file": "Choisir fichier",
+    "or_drag_drop": "ou glisser-déposer",
     "no_file": "Aucun fichier",
-    "upload": "Upload",
     "download": "Télécharger",
     "save": "Enregistrer",
     "cancel": "Annuler",
