@@ -14,6 +14,7 @@ import { useRouter } from "next/router";
 import { FileUpload, type FileUploadRef } from "./FileUpload";
 import { ProductField } from "./ProductField";
 import { CompoundField } from "./CompoundField";
+import { PasswordInput } from "./PasswordInput";
 
 export function FormField<T extends FieldValues>({
   field,
@@ -24,7 +25,7 @@ export function FormField<T extends FieldValues>({
   values,
   setValue,
   fileUploadRefs,
-}: FormFieldProps<T> & { 
+}: FormFieldProps<T> & {
   setValue: UseFormSetValue<T>;
   fileUploadRefs?: React.MutableRefObject<Record<string, FileUploadRef | null>>;
 }) {
@@ -219,6 +220,22 @@ export function FormField<T extends FieldValues>({
       );
 
     default:
+      // Handle password type with show/hide button
+      if (field.type === "password") {
+        return (
+          <PasswordInput
+            name={field.name}
+            register={register}
+            label={field.label}
+            placeholder={"placeholder" in field ? field.placeholder : undefined}
+            error={errors[field.name]}
+            required={field.isRequired}
+            disabled={field.isDisabled}
+            className={field.className}
+          />
+        );
+      }
+
       return (
         <TextInput
           {...commonProps}
