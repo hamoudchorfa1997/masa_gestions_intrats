@@ -60,6 +60,8 @@
   "fullName": "Nom complet",
   "userName": "Nom d'utilisateur",
   "phoneNumber": "Numéro de téléphone",
+  "professionalInfo": "Informations professionnelles",
+  "contactInformation": "Contact",
   "email": "Email",
   "role": "Rôle",
   "institution": "Institution",

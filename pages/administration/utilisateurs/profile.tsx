@@ -49,15 +49,13 @@ function Profile() {
         <div className="max-w-4xl mx-auto">
           <div className="bg-white rounded-2xl shadow-lg p-8">
             <div className="flex items-center justify-center space-x-2">
-              <div className="w-3 h-3 bg-blue-600 rounded-full animate-bounce"></div>
+              <div className="w-3 h-3 bg-primary/90 rounded-full animate-bounce"></div>
               <div
-                className="w-3 h-3 bg-blue-600 rounded-full animate-bounce"
-                style={{ animationDelay: "0.1s" }}
-              ></div>
+                className="w-3 h-3 bg-primary/90 rounded-full animate-bounce"
+                style={{ animationDelay: "0.1s" }}></div>
               <div
-                className="w-3 h-3 bg-blue-600 rounded-full animate-bounce"
-                style={{ animationDelay: "0.2s" }}
-              ></div>
+                className="w-3 h-3 bg-primary/90 rounded-full animate-bounce"
+                style={{ animationDelay: "0.2s" }}></div>
             </div>
             <p className="text-center text-gray-600 mt-4">
               {tCommon("loading")}
@@ -79,8 +77,7 @@ function Profile() {
                   className="w-8 h-8 text-red-600"
                   fill="none"
                   stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                  viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -110,14 +107,14 @@ function Profile() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4 md:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-primary/10 via-primary/10 to-primary/10 p-4 md:p-8">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Header Card with Avatar */}
         <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
-          <div className="h-32 bg-gradient-to-r from-primary via-primary/90 to-primary/80"></div>
+          <div className="h-32 bg-gradient-to-r from-primary/50 via-primary/90 to-primary/90"></div>
           <div className="px-6 md:px-8 pb-8">
             <div className="flex flex-col md:flex-row items-center md:items-end -mt-16 md:-mt-12 space-y-4 md:space-y-0 md:space-x-6">
-              <div className="w-28 h-28 bg-gradient-to-br from-primary to-primary/90 rounded-2xl shadow-lg flex items-center justify-center text-white text-3xl font-bold ring-4 ring-white">
+              <div className="w-28 h-28 bg-gradient-to-br from-primary/90 to-primary/90 rounded-2xl shadow-lg flex items-center justify-center text-white text-3xl font-bold ring-4 ring-white">
                 {getInitials(utilisateur.fullName || "U")}
               </div>
               <div className="text-center md:text-left flex-1 pt-4">
@@ -137,13 +134,12 @@ function Profile() {
           {/* Contact Information */}
           <div className="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-300">
             <div className="flex items-center space-x-3 mb-6">
-              <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-primary/90 rounded-lg flex items-center justify-center">
                 <svg
                   className="w-5 h-5 text-white"
                   fill="none"
                   stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                  viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -152,7 +148,9 @@ function Profile() {
                   />
                 </svg>
               </div>
-              <h2 className="text-xl font-semibold text-gray-900">Contact</h2>
+              <h2 className="text-xl font-semibold text-gray-900">
+                {tCommon("contactInformation")}
+              </h2>
             </div>
             <div className="space-y-4">
               <div className="group">
@@ -161,11 +159,10 @@ function Profile() {
                 </label>
                 <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg group-hover:bg-gray-100 transition-colors">
                   <svg
-                    className="w-4 h-4 text-white"
+                    className="w-4 h-4 text-gray-400"
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                    viewBox="0 0 24 24">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -187,8 +184,7 @@ function Profile() {
                     className="w-4 h-4 text-gray-400"
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                    viewBox="0 0 24 24">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -207,13 +203,12 @@ function Profile() {
           {/* Professional Information */}
           <div className="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-300">
             <div className="flex items-center space-x-3 mb-6">
-              <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-primary/90 rounded-lg flex items-center justify-center">
                 <svg
-                  className="w-5 h-5 text-primary/90"
+                  className="w-5 h-5 text-white"
                   fill="none"
                   stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                  viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -222,8 +217,8 @@ function Profile() {
                   />
                 </svg>
               </div>
-              <h2 className="text-xl font-semibold text-gray-900">
-                Informations professionnelles
+              <h2 className="text-xl font-semibold text-black">
+                {tCommon("professionalInfo")}
               </h2>
             </div>
             <div className="space-y-4">
@@ -231,13 +226,12 @@ function Profile() {
                 <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
                   {tCommon("role")}
                 </label>
-                <div className="flex items-center space-x-2 p-3 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg group-hover:from-purple-100 group-hover:to-indigo-100 transition-colors">
+                <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg group-hover:bg-gray-100 transition-colors">
                   <svg
-                    className="w-4 h-4 text-primary/90"
+                    className="w-4 h-4 text-gray-400"
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                    viewBox="0 0 24 24">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -257,13 +251,12 @@ function Profile() {
                 <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
                   {tCommon("institution")}
                 </label>
-                <div className="flex items-center space-x-2 p-3 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg group-hover:from-blue-100 group-hover:to-cyan-100 transition-colors">
+                <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg group-hover:bg-gray-100 transition-colors">
                   <svg
-                    className="w-4 h-4 text-blue-500"
+                    className="w-4 h-4 text-gray-400"
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                    viewBox="0 0 24 24">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"

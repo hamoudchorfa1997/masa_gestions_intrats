@@ -79,6 +79,8 @@
   "fullName": "الاسم الكامل",
   "userName": "اسم المستخدم",
   "phoneNumber": "رقم الهاتف",
+  "professionalInfo": "المعلومات المهنية",
+  "contactInformation": "الاتصال",
   "email": "البريد الإلكتروني",
   "role": "الدور",
   "institution": "المؤسسة",
