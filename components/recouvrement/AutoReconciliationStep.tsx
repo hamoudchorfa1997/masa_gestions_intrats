@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "next-i18next";
 import { Play, AlertCircle, CheckCircle, Loader } from "lucide-react";
+import { useAutoReconcile } from "@/lib/api/hooks/useRecouvrements";
 
 interface AutoReconciliationStepProps {
   onReconciliationComplete: (data: any) => void;
@@ -14,31 +15,19 @@ export const AutoReconciliationStep: React.FC<AutoReconciliationStepProps> = ({
   onBack,
 }) => {
   const { t } = useTranslation("common");
-  const [reconciling, setReconciling] = useState(false);
-  const [result, setResult] = useState<any>(null);
   const [error, setError] = useState<string>("");
 
+  const autoReconcileMutation = useAutoReconcile();
+
   const handleAutoReconciliation = async () => {
-    setReconciling(true);
     setError("");
-
     try {
-      const response = await fetch("/api/recouvrement/reconciliation/auto", {
-        method: "POST",
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setResult(data);
-        onReconciliationComplete(data);
-      } else {
-        setError(data.message || t("recouvrement.reconciliation.error"));
-      }
+      const data = await autoReconcileMutation.mutateAsync();
+      onReconciliationComplete(data);
     } catch (err: any) {
-      setError(err.message || t("recouvrement.reconciliation.error"));
-    } finally {
-      setReconciling(false);
+      setError(
+        err.response?.data?.message || t("recouvrement.reconciliation.error"),
+      );
     }
   };
 
@@ -63,12 +52,12 @@ export const AutoReconciliationStep: React.FC<AutoReconciliationStepProps> = ({
         </div>
       </div>
 
-      {!result && !reconciling && (
+      {!autoReconcileMutation.isSuccess && !autoReconcileMutation.isPending && (
         <div className="text-center py-8">
           <button
             onClick={handleAutoReconciliation}
-            disabled={reconciling}
-            className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-400 transition-colors inline-flex items-center gap-2"
+            disabled={autoReconcileMutation.isPending}
+            className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:bg-gray-400 transition-colors inline-flex items-center gap-2"
           >
             <Play className="w-5 h-5" />
             {t("recouvrement.reconciliation.start_auto")}
@@ -76,9 +65,9 @@ export const AutoReconciliationStep: React.FC<AutoReconciliationStepProps> = ({
         </div>
       )}
 
-      {reconciling && (
+      {autoReconcileMutation.isPending && (
         <div className="text-center py-12">
-          <Loader className="w-12 h-12 text-green-600 mx-auto animate-spin" />
+          <Loader className="w-12 h-12 text-primary mx-auto animate-spin" />
           <p className="text-gray-600 mt-4">
             {t("recouvrement.reconciliation.processing")}
           </p>
@@ -94,7 +83,7 @@ export const AutoReconciliationStep: React.FC<AutoReconciliationStepProps> = ({
         </div>
       )}
 
-      {result && (
+      {autoReconcileMutation.isSuccess && autoReconcileMutation.data && (
         <div className="space-y-4">
           <div className="bg-green-50 border border-green-200 rounded-lg p-4">
             <div className="flex items-start gap-3">
@@ -105,12 +94,13 @@ export const AutoReconciliationStep: React.FC<AutoReconciliationStepProps> = ({
                 </h4>
                 <div className="mt-2 text-sm text-green-700">
                   <p>
-                    {t("recouvrement.reconciliation.matched")}: {result.matched}
+                    {t("recouvrement.reconciliation.matched")}:{" "}
+                    {autoReconcileMutation.data.matched}
                   </p>
-                  {result.unmatched > 0 && (
+                  {autoReconcileMutation.data.unmatched > 0 && (
                     <p>
                       {t("recouvrement.reconciliation.unmatched")}:{" "}
-                      {result.unmatched}
+                      {autoReconcileMutation.data.unmatched}
                     </p>
                   )}
                 </div>
@@ -118,7 +108,7 @@ export const AutoReconciliationStep: React.FC<AutoReconciliationStepProps> = ({
             </div>
           </div>
 
-          {result.details?.matched?.length > 0 && (
+          {(autoReconcileMutation.data.reconciliations?.length ?? 0) > 0 && (
             <div className="bg-white border rounded-lg overflow-hidden">
               <div className="px-4 py-3 bg-gray-50 border-b">
                 <h4 className="font-medium text-gray-900">
@@ -126,53 +116,55 @@ export const AutoReconciliationStep: React.FC<AutoReconciliationStepProps> = ({
                 </h4>
               </div>
               <div className="divide-y max-h-64 overflow-auto">
-                {result.details.matched.map((item: any, index: number) => (
-                  <div key={index} className="px-4 py-3 hover:bg-gray-50">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <p className="font-medium text-gray-900">
-                          {item.invoiceNumber}
-                        </p>
-                        <p className="text-sm text-gray-500">
-                          {t("recouvrement.reconciliation.status")}:{" "}
-                          <span
-                            className={`font-medium ${
-                              item.status === "MATCHED"
-                                ? "text-green-600"
-                                : item.status === "UNDERPAID"
+                {autoReconcileMutation.data.reconciliations?.map(
+                  (item: any, index: number) => (
+                    <div key={index} className="px-4 py-3 hover:bg-gray-50">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <p className="font-medium text-gray-900">
+                            {item.invoiceNumber}
+                          </p>
+                          <p className="text-sm text-gray-500">
+                            {t("recouvrement.reconciliation.status")}:{" "}
+                            <span
+                              className={`font-medium ${
+                                item.status === "MATCHED"
+                                  ? "text-green-600"
+                                  : item.status === "UNDERPAID"
+                                    ? "text-orange-600"
+                                    : "text-red-600"
+                              }`}
+                            >
+                              {t(`recouvrement.status.${item.status}`)}
+                            </span>
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm text-gray-500">
+                            {t("recouvrement.reconciliation.expected")}:{" "}
+                            {item.expectedAmount.toLocaleString()} MRU
+                          </p>
+                          <p className="text-sm text-gray-500">
+                            {t("recouvrement.reconciliation.paid")}:{" "}
+                            {item.paidAmount.toLocaleString()} MRU
+                          </p>
+                          {item.difference !== 0 && (
+                            <p
+                              className={`text-sm font-medium ${
+                                item.difference > 0
                                   ? "text-orange-600"
                                   : "text-red-600"
-                            }`}
-                          >
-                            {t(`recouvrement.status.${item.status}`)}
-                          </span>
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-sm text-gray-500">
-                          {t("recouvrement.reconciliation.expected")}:{" "}
-                          {item.expectedAmount.toLocaleString()} MRU
-                        </p>
-                        <p className="text-sm text-gray-500">
-                          {t("recouvrement.reconciliation.paid")}:{" "}
-                          {item.paidAmount.toLocaleString()} MRU
-                        </p>
-                        {item.difference !== 0 && (
-                          <p
-                            className={`text-sm font-medium ${
-                              item.difference > 0
-                                ? "text-orange-600"
-                                : "text-red-600"
-                            }`}
-                          >
-                            {t("recouvrement.reconciliation.difference")}:{" "}
-                            {item.difference.toLocaleString()} MRU
-                          </p>
-                        )}
+                              }`}
+                            >
+                              {t("recouvrement.reconciliation.difference")}:{" "}
+                              {item.difference.toLocaleString()} MRU
+                            </p>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ),
+                )}
               </div>
             </div>
           )}
@@ -186,7 +178,7 @@ export const AutoReconciliationStep: React.FC<AutoReconciliationStepProps> = ({
             </button>
             <button
               onClick={onNext}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex-1"
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 flex-1"
             >
               {t("recouvrement.reconciliation.continue_to_correction")}
             </button>

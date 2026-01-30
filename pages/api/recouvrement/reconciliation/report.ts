@@ -11,11 +11,11 @@ export default async function handler(
     return res.status(405).json({ message: "Méthode non autorisée" });
   }
 
-  const session = await getServerSession(req, res, {});
+  //   const session = await getServerSession(req, res, {});
 
-  if (!session) {
-    return res.status(401).json({ message: "Non authentifié" });
-  }
+  //   if (!session) {
+  //     return res.status(401).json({ message: "Non authentifié" });
+  //   }
 
   await dbConnect();
 

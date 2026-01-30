@@ -337,7 +337,7 @@
       "title": "Importer les Transactions Bancaires",
       "instructions_title": "Instructions d'importation",
       "instructions": "Importez un fichier Excel contenant les transactions bancaires. Le fichier doit contenir les colonnes : reference, amount, paidAt, source, invoiceNumber, label.",
-      "download_template": "Télécharger le modèle CSV",
+      "download_template": "Télécharger le modèle Excel",
       "select_file": "Sélectionner un fichier Excel",
       "or_drag_drop": "ou glisser-déposer un fichier Excel",
       "invalid_file": "Type de fichier invalide. Veuillez sélectionner un fichier Excel (.xlsx, .xls).",

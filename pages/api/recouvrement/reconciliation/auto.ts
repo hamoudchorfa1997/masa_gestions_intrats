@@ -28,6 +28,7 @@ export default async function handler(
         $nin: await Reconciliation.find().distinct("saleId"),
       },
     });
+    console.log("Sales to reconcile:", sales);
 
     // Get all unmatched bank transactions
     const transactions = await BankTransaction.find({
@@ -35,7 +36,10 @@ export default async function handler(
         $nin: await Reconciliation.find().distinct("bankTransactionId"),
       },
     });
-
+    console.log(
+      "Bank transactions available for reconciliation:",
+      transactions,
+    );
     const matched: any[] = [];
     const unmatched: any[] = [];
 
@@ -50,7 +54,7 @@ export default async function handler(
       let transaction = transactions.find(
         (t) => t.invoiceNumber === sale.invoiceNumber,
       );
-
+console.log("Matching transaction for sale", sale.invoiceNumber, ":", transaction);
       // If not found by invoice, try to match by amount and date (within 3 days)
       if (!transaction) {
         transaction = transactions.find((t) => {
