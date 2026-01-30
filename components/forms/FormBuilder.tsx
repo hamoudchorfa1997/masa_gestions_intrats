@@ -1,4 +1,9 @@
-import React, { forwardRef, useImperativeHandle, useState, useRef } from "react";
+import React, {
+  forwardRef,
+  useImperativeHandle,
+  useState,
+  useRef,
+} from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -402,7 +407,7 @@ export const FormBuilder = forwardRef(
     // const schema = generateZodSchema(fields || []);
     const { locale } = useRouter();
     const fileUploadRefs = useRef<Record<string, FileUploadRef | null>>({});
-    
+
     const allFields = [
       ...(fields || []),
       ...(groups?.flatMap((group) => group.fields) || []),
@@ -453,11 +458,11 @@ export const FormBuilder = forwardRef(
         const fileUploadPromises = Object.values(fileUploadRefs.current)
           .filter((ref): ref is FileUploadRef => ref !== null)
           .map((ref) => ref.uploadPendingFiles());
-        
+
         if (fileUploadPromises.length > 0) {
           await Promise.all(fileUploadPromises);
         }
-        
+
         // Now submit the form with uploaded file URLs
         await onSubmit(data);
       } catch (error) {
@@ -473,10 +478,7 @@ export const FormBuilder = forwardRef(
     return (
       <form
         onSubmit={handleSubmit(onFormSubmit)}
-        className={`space-y-4 ${className}`}
-      >
-        className={`space-y-4 ${className}`}
-      >
+        className={`space-y-4 ${className}`}>
         {fields?.map((field) => (
           <FormField
             key={field.name}
@@ -494,8 +496,7 @@ export const FormBuilder = forwardRef(
         <div
           className={`w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-${
             numberCols || 1
-          } gap-4 ${groupsContainerClassName}`}
-        >
+          } gap-4 ${groupsContainerClassName}`}>
           {groups?.map((group, index) => (
             <InputGroup
               key={index}
@@ -509,16 +510,14 @@ export const FormBuilder = forwardRef(
               values={watchedValues}
               setValue={setValue}
               numberCols={numberCols}
-              fileUploadRefs={fileUploadRefs}
-            >
+              fileUploadRefs={fileUploadRefs}>
               {group.render && group.render()}
             </InputGroup>
           ))}
         </div>
 
         <div
-          className={`flex justify-end gap-10 items-center col-span-${numberCols}  mt-4`}
-        >
+          className={`flex justify-end gap-10 items-center col-span-${numberCols}  mt-4`}>
           <Button variant="outline" type="button" onClick={handleReset}>
             {resetButtonText ? t(resetButtonText) : t("common.cancel")}
           </Button>
@@ -526,8 +525,7 @@ export const FormBuilder = forwardRef(
             type="submit"
             key="submit-button"
             disabled={isSubmitting}
-            className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
-          >
+            className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center">
             {isSubmitting ? t("en_cours") : t(submitButtonText)}{" "}
             {locale === "ar" ? (
               <ChevronLeft size={18} className="ml-2" />
