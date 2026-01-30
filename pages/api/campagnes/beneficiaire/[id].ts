@@ -4,7 +4,7 @@ import BeneficiaireCampaign from "@/models/BeneficiaireCampain";
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   const { method } = req;
   const { id } = req.query;
@@ -23,7 +23,7 @@ export default async function handler(
             dateAdded,
             productsAllocated: products,
           },
-          { new: true, runValidators: true }
+          { new: true, runValidators: true },
         ).populate("beneficiaireId campaignId productsAllocated.productId");
 
         if (!updated) {
@@ -49,14 +49,14 @@ export default async function handler(
     case "DELETE":
       try {
         const deleted = await BeneficiaireCampaign.findByIdAndDelete(id);
-        
+
         if (!deleted) {
           return res.status(404).json({
             success: false,
             message: "Bénéficiaire de campagne non trouvé",
           });
         }
-        
+
         return res.status(200).json({
           success: true,
           message: "Bénéficiaire retiré de la campagne avec succès",

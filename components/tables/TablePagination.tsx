@@ -30,10 +30,13 @@ export function TablePagination<TData>({
     externalPagination?.page ||
     (table.getState().pagination?.pageIndex ?? 0) + 1;
   const pageSize =
-    externalPagination?.pageSize || table.getState()?.pagination?.pageSize || 10;
+    externalPagination?.pageSize ||
+    table.getState()?.pagination?.pageSize ||
+    10;
   const totalItems =
     externalPagination?.total || table.getFilteredRowModel().rows.length;
-  const totalPages = externalPagination?.totalPages || table?.getPageCount() || 1;
+  const totalPages =
+    externalPagination?.totalPages || table?.getPageCount() || 1;
 
   const handlePageChange = (page: number) => {
     if (page < 1 || page > totalPages) return;
@@ -56,7 +59,8 @@ export function TablePagination<TData>({
         <button
           onClick={() => handlePageChange(currentPage - 1)}
           disabled={currentPage <= 1}
-          className="h-8 w-8 flex items-center justify-center rounded hover:bg-gray-100 disabled:opacity-50">
+          className="h-8 w-8 flex items-center justify-center rounded hover:bg-gray-100 disabled:opacity-50"
+        >
           {locale === "ar" ? <FaArrowRightLong /> : <FaArrowLeftLong />}
         </button>
 
@@ -77,7 +81,8 @@ export function TablePagination<TData>({
                     currentPage === page
                       ? "bg-[#1A4D45] text-white"
                       : "hover:bg-gray-100"
-                  }`}>
+                  }`}
+                >
                   {page}
                 </button>
               );
@@ -99,7 +104,8 @@ export function TablePagination<TData>({
                 currentPage === page
                   ? "bg-[#1A4D45] text-white"
                   : "hover:bg-gray-100"
-              }`}>
+              }`}
+            >
               {page}
             </button>
           );
@@ -108,7 +114,8 @@ export function TablePagination<TData>({
         <button
           onClick={() => handlePageChange(currentPage + 1)}
           disabled={currentPage >= totalPages}
-          className="h-8 w-8 flex items-center justify-center rounded hover:bg-gray-100 disabled:opacity-50">
+          className="h-8 w-8 flex items-center justify-center rounded hover:bg-gray-100 disabled:opacity-50"
+        >
           {locale === "ar" ? <FaArrowLeftLong /> : <FaArrowRightLong />}
         </button>
       </div>

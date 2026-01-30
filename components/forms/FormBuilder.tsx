@@ -475,6 +475,8 @@ export const FormBuilder = forwardRef(
         onSubmit={handleSubmit(onFormSubmit)}
         className={`space-y-4 ${className}`}
       >
+        className={`space-y-4 ${className}`}
+      >
         {fields?.map((field) => (
           <FormField
             key={field.name}
