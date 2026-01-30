@@ -71,9 +71,9 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
     const { password, ...userData } = req.body;
 
     // Validation du mot de passe
-    if (!password || password.length < 6) {
+    if (!password || password.length < 7) {
       return res.status(400).json({
-        message: "Le mot de passe doit contenir au moins 6 caractères",
+        message: "Le mot de passe doit contenir au moins 7 caractères",
       });
     }
 
