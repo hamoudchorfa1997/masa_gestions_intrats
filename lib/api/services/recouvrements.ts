@@ -115,10 +115,10 @@ export const recouvrementService = {
     return data;
   },
 
-  getReconciliationReport: async () => {
-    const { data } = await apiClient.get<ReconciliationReport>(
-      "/recouvrement/reconciliation/report",
-    );
-    return data;
-  },
+  //   getReconciliationReport: async () => {
+  //     const { data } = await apiClient.get<ReconciliationReport>(
+  //       "/recouvrement/reconciliation/report",
+  //     );
+  //     return data;
+  //   },
 };

@@ -181,9 +181,9 @@ export const usePostponeReconciliations = () => {
 };
 
 // Get reconciliation report
-export const useReconciliationReport = () => {
-  return useQuery({
-    queryKey: recouvrementKeys.report(),
-    queryFn: () => recouvrementService.getReconciliationReport(),
-  });
-};
+// export const useReconciliationReport = () => {
+//   return useQuery({
+//     queryKey: recouvrementKeys.report(),
+//     queryFn: () => recouvrementService.getReconciliationReport(),
+//   });
+// };
