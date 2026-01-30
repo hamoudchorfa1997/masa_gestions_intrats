@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { use, useState } from "react";
 import {
   FieldValues,
   Path,
@@ -6,6 +6,7 @@ import {
   FieldError,
 } from "react-hook-form";
 import { Eye, EyeOff } from "lucide-react";
+import { useRouter } from "next/router";
 
 interface PasswordInputProps<T extends FieldValues> {
   name: keyof T;
@@ -29,6 +30,8 @@ export function PasswordInput<T extends FieldValues>({
   className,
 }: PasswordInputProps<T>) {
   const [showPassword, setShowPassword] = useState(false);
+
+  const { locale } = useRouter();
 
   return (
     <div className={`flex flex-col ${className || ""}`}>
@@ -54,7 +57,7 @@ export function PasswordInput<T extends FieldValues>({
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
+          className={`absolute top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none ${locale === "ar" ? "left-3" : "right-3"}`}
           aria-label={showPassword ? "Hide password" : "Show password"}>
           {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
         </button>
