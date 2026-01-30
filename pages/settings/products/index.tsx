@@ -42,20 +42,20 @@ function Settings() {
 
   const columns = [
     {
-      header: t('name'),
+      header: t("name"),
       accessorKey: "name",
     },
     {
-      header: t('unit'),
+      header: t("unit"),
       accessorKey: "unit",
       cell: ({ row }: any) => (
         <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-           {t(row.original.unit)} 
+          {t(row.original.unit)}
         </span>
       ),
     },
     {
-      header: t('capacite Poduit Par Hictar'),
+      header: t("capacite Poduit Par Hictar"),
       accessorKey: "capacityHa",
     },
     {
@@ -63,10 +63,9 @@ function Settings() {
       accessorKey: "actions",
       cell: ({ row }: any) => (
         <div className="flex items-center">
-            
           <button
             onClick={() =>
-              router.push(`/administration/settings/${row.original._id}`)
+              router.push(`/settings/products/${row.original._id}`)
             }
             className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-500 transition-colors"
             title={t("common.edit")}>
@@ -84,7 +83,7 @@ function Settings() {
       total: data?.pagination.total || 0,
       totalPages: data?.pagination.totalPages || 0,
     }),
-    [data]
+    [data],
   );
 
   return (
@@ -94,8 +93,8 @@ function Settings() {
         data={data?.data || []}
         loading={isLoading}
         addNewRowButton={true}
-        addNewRowButtonHref="/administration/settings/add"
-        addNewRowButtonText= {t("common.add")}
+        addNewRowButtonHref="/settings/products/add"
+        addNewRowButtonText={t("common.add")}
         isSearchable={true}
         searchValue={search}
         onSearchChange={setSearch}
@@ -110,7 +109,7 @@ function Settings() {
 }
 
 export default withAppLayout({
-  headerTitle: (t) => t("navigation.administration"),
+  headerTitle: (t) => t("navigation.products"),
 })(Settings);
 
 export async function getStaticProps({ locale }: GetStaticPropsContext) {

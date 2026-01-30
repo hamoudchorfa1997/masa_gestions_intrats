@@ -8,6 +8,7 @@ import React, { useMemo, useState } from "react";
 import { useUtilisateurs } from "@/lib/api/hooks/useUtilisateurs";
 import { useRouter } from "next/router";
 import { useDebounce } from "use-debounce";
+import Link from "next/link";
 
 function Utilisateurs() {
   const { t } = useTranslation("common");
@@ -56,24 +57,18 @@ function Utilisateurs() {
       accessorKey: "actions",
       cell: ({ row }: any) => (
         <div className="flex items-center gap-2">
-          <button
-            onClick={() =>
-              router.push(`/administration/utilisateurs/${row.original._id}`)
-            }
+          <Link
+            href={`/administration/utilisateurs/${row.original._id}`}
             className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-600 transition-colors"
             title="Voir">
             <Eye className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() =>
-              router.push(
-                `/administration/utilisateurs/${row.original._id}/edit`,
-              )
-            }
+          </Link>
+          <Link
+            href={`/administration/utilisateurs/${row.original._id}/edit`}
             className="bg-green-50 hover:bg-green-100 p-2 rounded-full text-green-600 transition-colors"
             title="Modifier">
             <Edit className="w-4 h-4" />
-          </button>
+          </Link>
         </div>
       ),
     },
