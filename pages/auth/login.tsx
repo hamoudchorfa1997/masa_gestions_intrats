@@ -186,24 +186,6 @@ function Login() {
             </div>
           </div>
 
-          {/* Remember Me Checkbox */}
-          <div className="flex items-center">
-            <input
-              id="remember"
-              type="checkbox"
-              checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
-              className="h-4 w-4 rounded border-gray-300 cursor-pointer accent-primary"
-              disabled={loading}
-            />
-            <label
-              htmlFor="remember"
-              className="ml-2 block text-sm text-gray-700 cursor-pointer"
-              suppressHydrationWarning>
-              {t("auth.rememberMe")}
-            </label>
-          </div>
-
           {/* Login Button */}
           <Button
             type="submit"
