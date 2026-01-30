@@ -55,7 +55,10 @@ const UserMenu: React.FC = () => {
       }
     }
   };
-
+  const handleProfile = () => {
+    setIsDropdownOpen(false);
+    router.push("/administration/utilisateurs/profile");
+  };
   if (!session?.user) return null;
 
   return (
@@ -98,7 +101,14 @@ const UserMenu: React.FC = () => {
                 {session.user.email}
               </p>
             </div>
-
+            <button
+              onClick={handleProfile}
+              // disabled={isLoggingOut}
+              className="w-full flex items-center gap-2 px-4 py-2 text-sm text-black-600 hover:bg-red-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <User className="w-4 h-4" />
+              {t("auth.profile")}
+            </button>
             <button
               onClick={handleLogout}
               disabled={isLoggingOut}
