@@ -96,7 +96,7 @@ export const NAVBAR_ITEMS: NavItem[] = [
   },
   {
     id: "recouvrement",
-    label: "navigation.recouvrement",
+    label: "navigation.recouvrements",
     icon: "/icons/recouvrements.svg",
     children: [
       {
