@@ -26,9 +26,10 @@
     "edit_besoins": "Modifier expression de besoins ",
     "campaigns": "Campagnes",
     "add_campaign": " Nouvelle campagne",
-    "lettre_de_credit": "Lettre de crédit",
+    "lettres_de_credit": "Lettre de crédit",
     "beneficiaries_list": "Liste des bénéficiaires",
-    "history": "Historique"
+    "history": "Historique",
+    "workflow": "Workflow"
   },
   "auth": {
     "profile": "Profil",
@@ -75,6 +76,10 @@
   "confirmPassword": "Confirmer le mot de passe",
   "passwordsDoNotMatch": "Les mots de passe ne correspondent pas",
   "Actions": "Actions",
+  "next": "Suivant",
+  "progress": "Progression",
+  "optional": "optionnel",
+  "saving": "Enregistrement...",
   "beneficiaires": {
     "nni": "NNI",
     "fullName": "Nom complet",
@@ -340,5 +345,84 @@
   "commercialisation": {
     "current_campaign_desc": "Voir la liste des bénéficiaires de la campagne actuelle ouverte",
     "history_desc": "Consulter l'historique des campagnes et leurs bénéficiaires"
+  },
+  "recouvrement": {
+    "workflow": "Workflow de Recouvrement",
+    "import": {
+      "title": "Importer les Transactions Bancaires",
+      "instructions_title": "Instructions d'importation",
+      "instructions": "Importez un fichier Excel contenant les transactions bancaires. Le fichier doit contenir les colonnes : reference, amount, paidAt, source, invoiceNumber, label.",
+      "download_template": "Télécharger le modèle CSV",
+      "select_file": "Sélectionner un fichier Excel",
+      "or_drag_drop": "ou glisser-déposer un fichier Excel",
+      "invalid_file": "Type de fichier invalide. Veuillez sélectionner un fichier Excel (.xlsx, .xls).",
+      "importing": "Importation en cours...",
+      "import": "Importer",
+      "success": "Importation réussie",
+      "imported": "Importées",
+      "duplicates": "Doublons ignorés",
+      "errors": "Erreurs",
+      "error": "Erreur lors de l'importation"
+    },
+    "reconciliation": {
+      "auto_title": "Rapprochement Automatique",
+      "auto_description": "Le système va automatiquement rapprocher les ventes avec les transactions bancaires en utilisant les critères suivants :",
+      "match_invoice": "Correspondance par numéro de facture",
+      "match_amount_date": "Correspondance par montant et date (±3 jours)",
+      "calculate_differences": "Calcul automatique des écarts",
+      "start_auto": "Démarrer le rapprochement automatique",
+      "processing": "Traitement en cours...",
+      "success": "Rapprochement terminé avec succès",
+      "matched": "Rapprochements réussis",
+      "unmatched": "Non rapprochés",
+      "matched_items": "Éléments rapprochés",
+      "status": "Statut",
+      "expected": "Attendu",
+      "paid": "Payé",
+      "difference": "Écart",
+      "continue_to_correction": "Continuer vers la correction",
+      "error": "Erreur lors du rapprochement"
+    },
+    "correction": {
+      "title": "Correction Manuelle",
+      "description": "Vérifiez et corrigez manuellement les rapprochements qui nécessitent une attention particulière."
+    },
+    "continue_to_reconciliation": "Continuer vers le rapprochement",
+    "continue_to_validation": "Continuer vers la validation",
+    "invoice_number": "N° Facture",
+    "beneficiary": "Bénéficiaire",
+    "expected_amount": "Montant Attendu",
+    "paid_amount": "Montant Payé",
+    "difference": "Écart",
+    "status_label": "Statut",
+    "comment": "Commentaire",
+    "add_comment": "Ajouter un commentaire",
+    "search_invoice": "Rechercher une facture...",
+    "all_status": "Tous les statuts",
+    "no_reconciliations": "Aucun rapprochement trouvé",
+    "total_reconciliations": "Total des rapprochements",
+    "needs_attention": "Nécessite attention",
+    "validated": "Validés",
+    "items_selected": "éléments sélectionnés",
+    "postpone": "Reporter",
+    "validate": "Valider",
+    "postpone_title": "Reporter les rapprochements",
+    "postpone_description": "Les éléments sélectionnés seront reportés pour un traitement ultérieur.",
+    "postpone_placeholder": "Raison du report (optionnel)",
+    "confirm_postpone": "Confirmer le report",
+    "complete_workflow": "Terminer le workflow",
+    "status": {
+      "MATCHED": "Correspondant",
+      "UNDERPAID": "Sous-payé",
+      "OVERPAID": "Sur-payé",
+      "UNPAID": "Non payé"
+    },
+    "steps": {
+      "import": "Import",
+      "auto_reconciliation": "Rapprochement Auto",
+      "manual_correction": "Correction Manuelle",
+      "validate": "Valider",
+      "postpone": "Reporter"
+    }
   }
 }
