@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import AutorisationAchat from "@/models/AutorisationAchat";
 import BeneficiaireCampain from "@/models/BeneficiaireCampain";
+import User from "@/models/User";
 import mongoose from "mongoose";
 
 export default async function handler(
@@ -109,10 +110,18 @@ async function handlePost(
       .populate("productsAllocated.productId");
 
     if (!beneficiaireCampaign) {
+      console.error("Beneficiary campaign not found:", beneficiaireCampaignId);
       return res.status(404).json({ 
         message: "Beneficiary campaign not found" 
       });
     }
+
+    console.log("Beneficiary campaign found:", {
+      id: beneficiaireCampaign._id,
+      beneficiaire: beneficiaireCampaign.beneficiaireId?._id,
+      campaign: beneficiaireCampaign.campaignId?._id,
+      products: beneficiaireCampaign.productsAllocated?.length,
+    });
 
     // Check if autorisation already exists
     const existingAutorisation = await AutorisationAchat.findOne({
@@ -121,26 +130,45 @@ async function handlePost(
     });
 
     if (existingAutorisation) {
-      return res.status(400).json({ 
-        message: "Autorisation already exists for this beneficiary in this campaign" 
+      console.log("Autorisation already exists, returning existing:", existingAutorisation._id);
+      
+      // Return existing autorisation instead of error
+      const populatedExisting = await AutorisationAchat.findById(
+        existingAutorisation._id
+      )
+        .populate("beneficiaireId", "nameFr nameAr nni phoneNumber")
+        .populate("campaignId", "name startDate endDate")
+        .populate("products.productId", "name unit")
+        .populate("validatedBy", "name email");
+      
+      return res.status(200).json({
+        success: true,
+        message: "Autorisation already exists",
+        data: populatedExisting,
       });
     }
 
     // Get first product from productsAllocated (based on your schema structure)
     const firstProduct = beneficiaireCampaign.productsAllocated?.[0];
     
-    if (!firstProduct) {
+    if (!firstProduct || !firstProduct.productId) {
+      console.error("No products allocated:", beneficiaireCampaign.productsAllocated);
       return res.status(400).json({ 
         message: "No products allocated to this beneficiary" 
       });
     }
+
+    console.log("Creating autorisation with product:", {
+      productId: firstProduct.productId._id || firstProduct.productId,
+      quantity: firstProduct.quantity,
+    });
 
     // Create autorisation
     const autorisation = await AutorisationAchat.create({
       beneficiaireId: beneficiaireCampaign.beneficiaireId._id,
       campaignId: beneficiaireCampaign.campaignId._id,
       products: {
-        productId: firstProduct.productId._id,
+        productId: firstProduct.productId._id || firstProduct.productId,
         quantity: firstProduct.quantity,
       },
       areaHa: beneficiaireCampaign.areaHa || 0,

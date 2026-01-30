@@ -11,9 +11,11 @@ interface IPayment {
   paidAmount: number;
   paymentMode: string;
   paidAt: Date;
+  paymentProof?: string;
 }
 
 export interface ISale extends Document {
+  invoiceNumber: string;
   autorisationAchatId: mongoose.Types.ObjectId;
   entrepotId: mongoose.Types.ObjectId;
   soldProducts: ISoldProduct;
@@ -60,12 +62,21 @@ const PaymentSchema = new Schema<IPayment>(
       type: Date,
       required: true,
     },
+    paymentProof: {
+      type: String,
+      required: false,
+    },
   },
   { _id: false }
 );
 
 const SaleSchema = new Schema<ISale>(
   {
+    invoiceNumber: {
+      type: String,
+      required: true,
+      unique: true,
+    },
     autorisationAchatId: {
       type: Schema.Types.ObjectId,
       ref: "AutorisationAchat",

@@ -15,7 +15,7 @@ import {
   useValidateBeneficiaire,
   useAutorisationAchat,
 } from "@/lib/api/hooks/useAutorisationAchat";
-import { Pencil, CheckCircle, FileText, Loader2 } from "lucide-react";
+import { Pencil, CheckCircle, FileText, Loader2, Eye, Banknote } from "lucide-react";
 import toast from "react-hot-toast";
 import { generateAutorisationAchatPDF } from "@/lib/pdf-generator";
 import apiClient from "@/lib/api/client";
@@ -132,6 +132,19 @@ function ListeBeneficiaires() {
     e.stopPropagation();
     router.push(
       `/commercialisation/liste/edit/${beneficiaire._id}?campaignId=${currentCampaignId}`,
+    );
+  };
+
+  const handleView = (e: React.MouseEvent, beneficiaire: any) => {
+    e.stopPropagation();
+    setSelectedBeneficiaire(beneficiaire);
+    setIsModalOpen(true);
+  };
+
+  const handlePayment = (e: React.MouseEvent, beneficiaire: any) => {
+    e.stopPropagation();
+    router.push(
+      `/commercialisation/liste/payer/${beneficiaire._id}?campaignId=${currentCampaignId}`,
     );
   };
 
@@ -295,8 +308,16 @@ function ListeBeneficiaires() {
     return (
       <div className="flex gap-2">
         <button
+          onClick={(e) => handleView(e, beneficiaire)}
+          className="p-2 text-gray-600 hover:bg-gray-50 rounded-lg transition-all hover:shadow-sm"
+          title="Voir les détails"
+        >
+          <Eye className="w-4 h-4 group-hover:scale-110 transition-transform" />
+        </button>
+
+        <button
           onClick={(e) => handleEdit(e, beneficiaire)}
-          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-all hover:shadow-sm"
           title={t("common.edit")}
         >
           <Pencil className="w-4 h-4" />
@@ -305,7 +326,7 @@ function ListeBeneficiaires() {
         {!isValidated ? (
           <button
             onClick={(e) => showValidationConfirmation(e, beneficiaire)}
-            disabled={isValidating || isLoading}
+            disabled={isValidating}
             className="group relative p-2 text-green-600 hover:bg-green-50 rounded-lg transition-all hover:shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             title="Valider le bénéficiaire pour l'autorisation d'achat"
           >
@@ -316,18 +337,28 @@ function ListeBeneficiaires() {
             )}
           </button>
         ) : (
-          <button
-            onClick={(e) => handleGeneratePDF(e, beneficiaire)}
-            disabled={isGeneratingPdf}
-            className="group relative p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-all hover:shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Télécharger l'autorisation d'achat (PDF)"
-          >
-            {isGeneratingPdf ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <FileText className="w-4 h-4 group-hover:scale-110 transition-transform" />
-            )}
-          </button>
+          <>
+            <button
+              onClick={(e) => handleGeneratePDF(e, beneficiaire)}
+              disabled={isGeneratingPdf}
+              className="group relative p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-all hover:shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Télécharger l'autorisation d'achat (PDF)"
+            >
+              {isGeneratingPdf ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <FileText className="w-4 h-4 group-hover:scale-110 transition-transform" />
+              )}
+            </button>
+
+            <button
+              onClick={(e) => handlePayment(e, beneficiaire)}
+              className="group relative p-2 text-orange-600 hover:bg-orange-50 rounded-lg transition-all hover:shadow-sm"
+              title="Enregistrer le paiement"
+            >
+              <Banknote className="w-4 h-4 group-hover:scale-110 transition-transform" />
+            </button>
+          </>
         )}
       </div>
     );
