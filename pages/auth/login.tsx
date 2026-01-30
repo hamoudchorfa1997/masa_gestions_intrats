@@ -19,6 +19,7 @@ function Login() {
 
   const { t } = useTranslation();
   const router = useRouter();
+  const isArabic = router.locale === "ar";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,6 +59,7 @@ function Login() {
   return (
     <div
       className="min-h-screen relative flex items-center justify-center"
+      dir={isArabic ? "rtl" : "ltr"}
       suppressHydrationWarning>
       {/* Background Image - Full Screen */}
       <div className="absolute inset-0 z-0">
@@ -73,7 +75,7 @@ function Login() {
 
       {/* Form Card - Centered */}
       <div
-        className="absolute z-10 w-[90%] sm:w-full max-w-lg min-h-[80vh] mx-2 sm:left-[20%] bg-white/60 rounded-lg shadow-xl px-2 sm:px-8 py-16"
+        className={`absolute z-10 w-[90%] sm:w-full max-w-lg min-h-[80vh] mx-2 ${isArabic ? "sm:right-[20%]" : "sm:left-[20%]"} bg-white/60 rounded-lg shadow-xl px-2 sm:px-8 py-16`}
         suppressHydrationWarning>
         {/* Logo Section */}
         <div className="flex flex-col items-center mb-8">
@@ -138,14 +140,14 @@ function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder=""
-                className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white text-gray-900 placeholder-gray-500 pr-10"
+                className={`w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white text-gray-900 placeholder-gray-500 ${isArabic ? "pl-10" : "pr-10"}`}
                 required
                 disabled={loading}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:text-gray-900 focus:outline-none"
+                className={`absolute top-1/2 transform -translate-y-1/2 text-gray-600 hover:text-gray-900 focus:outline-none ${isArabic ? "left-3" : "right-3"}`}
                 disabled={loading}>
                 {showPassword ? (
                   <svg
