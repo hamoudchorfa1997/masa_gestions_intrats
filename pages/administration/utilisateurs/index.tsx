@@ -51,8 +51,7 @@ function Utilisateurs() {
               router.push(`/administration/utilisateurs/${row.original._id}`)
             }
             className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-600 transition-colors"
-            title="Voir"
-          >
+            title="Voir">
             <Eye className="w-4 h-4" />
           </button>
           <button
@@ -62,8 +61,7 @@ function Utilisateurs() {
               )
             }
             className="bg-green-50 hover:bg-green-100 p-2 rounded-full text-green-600 transition-colors"
-            title="Modifier"
-          >
+            title="Modifier">
             <Edit className="w-4 h-4" />
           </button>
         </div>
@@ -78,7 +76,7 @@ function Utilisateurs() {
         data={data?.data || []}
         addNewRowButton={true}
         addNewRowButtonHref="/administration/utilisateurs/add"
-        addNewRowButtonText="Ajouter un utilisateur"
+        addNewRowButtonText={t("common.add")}
         isSearchable={true}
         pageSizeOptions={[5, 10, 20]}
         pagination={
