@@ -130,8 +130,13 @@ export const NAVBAR_ITEMS: NavItem[] = [
     children: [
       {
         id: "settings",
-        label: "navigation.settings",
-        href: "/administration/settings",
+        label: "navigation.products",
+        href: "/administration/products",
+      },
+      {
+        id: "warehouses",
+        label: "navigation.warehouses",
+        href: "/administration/warehouses",
       },
       {
         id: "utilisateurs",

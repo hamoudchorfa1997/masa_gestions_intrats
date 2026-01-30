@@ -4,7 +4,7 @@ import { Eye, Edit } from "lucide-react";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useTranslation } from "next-i18next";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useUtilisateurs } from "@/lib/api/hooks/useUtilisateurs";
 import { useRouter } from "next/router";
 import { useDebounce } from "use-debounce";
@@ -22,11 +22,21 @@ function Utilisateurs() {
     setPage(1);
   }, [debouncedSearch]);
 
-  const { data, isLoading } = useUtilisateurs({
+  const { data: utilisateurs, isLoading } = useUtilisateurs({
     page,
     limit: pageSize,
     search: debouncedSearch,
   });
+
+  const paginationData = useMemo(
+    () => ({
+      page: utilisateurs?.pagination.page || 1,
+      pageSize: utilisateurs?.pagination.limit || 10,
+      total: utilisateurs?.pagination.total || 0,
+      totalPages: utilisateurs?.pagination.totalPages || 0,
+    }),
+    [utilisateurs],
+  );
 
   const columns = [
     {
@@ -73,27 +83,22 @@ function Utilisateurs() {
     <div>
       <Table
         columns={columns}
-        data={data?.data || []}
+        data={utilisateurs?.data || []}
         addNewRowButton={true}
         addNewRowButtonHref="/administration/utilisateurs/add"
         addNewRowButtonText={t("common.add")}
         isSearchable={true}
         pageSizeOptions={[5, 10, 20]}
-        pagination={
-          data?.pagination || {
-            pageSize: pageSize,
-            page: page,
-            total: 0,
-            totalPages: 0,
-          }
-        }
+        pagination={paginationData}
         onPageChange={(newPage) => setPage(newPage)}
         onPageSizeChange={(newSize) => {
           setPageSize(newSize);
           setPage(1);
         }}
         onSearchChange={(searchTerm) => setSearch(searchTerm)}
-        isLoading={isLoading}
+        searchValue={search}
+        useBackendSearch={true}
+        loading={isLoading}
       />
     </div>
   );
