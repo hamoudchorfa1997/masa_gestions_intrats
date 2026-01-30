@@ -11,8 +11,13 @@ export interface ImportResult {
 }
 
 export interface ReconciliationResult {
+  total: number;
   matched: number;
-  unmatched: number;
+  underpaid: number;
+  overpaid: number;
+  partiallyPaid: number;
+  unpaid: number;
+  unmatchedTransactions: number;
   reconciliations?: IReconciliation[];
 }
 
@@ -21,7 +26,9 @@ export interface ReconciliationReport {
   matched: number;
   underpaid: number;
   overpaid: number;
+  partiallyPaid: number;
   unpaid: number;
+  unmatchedTransactions: number;
   totalExpected: number;
   totalReceived: number;
   totalDifference: number;
@@ -96,6 +103,15 @@ export const recouvrementService = {
       message: string;
       validated: number;
     }>("/recouvrement/reconciliation/validate", { ids });
+    return data;
+  },
+
+  postponeReconciliations: async (ids: string[], comment?: string) => {
+    const { data } = await apiClient.post<{
+      success: boolean;
+      message: string;
+      postponed: number;
+    }>("/recouvrement/reconciliation/postpone", { ids, comment });
     return data;
   },
 

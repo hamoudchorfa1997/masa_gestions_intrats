@@ -3,6 +3,7 @@ import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import React, { useState } from "react";
 import { useTranslation } from "next-i18next";
+import { useRouter } from "next/router";
 import {
   ImportStep,
   AutoReconciliationStep,
@@ -13,6 +14,7 @@ import { CheckCircle } from "lucide-react";
 
 function RecouvrementWorkflow() {
   const { t } = useTranslation("common");
+  const router = useRouter();
   const [currentStep, setCurrentStep] = useState(0);
   const [importData, setImportData] = useState<any>(null);
   const [reconciliationData, setReconciliationData] = useState<any>(null);
@@ -49,10 +51,8 @@ function RecouvrementWorkflow() {
   };
 
   const handleComplete = () => {
-    // Reset workflow or redirect to history
-    setCurrentStep(0);
-    setImportData(null);
-    setReconciliationData(null);
+    // Redirect to history page
+    router.push("/recouvrement/historique");
   };
 
   return (

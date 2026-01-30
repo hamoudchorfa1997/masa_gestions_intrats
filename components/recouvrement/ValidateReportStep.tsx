@@ -10,6 +10,7 @@ import {
 import {
   useReconciliations,
   useValidateReconciliations,
+  usePostponeReconciliations,
 } from "@/lib/api/hooks/useRecouvrements";
 
 interface ValidateReportStepProps {
@@ -30,6 +31,7 @@ export const ValidateReportStep: React.FC<ValidateReportStepProps> = ({
   const { data: reconciliationsData, isLoading: loading } =
     useReconciliations();
   const validateMutation = useValidateReconciliations();
+  const postponeMutation = usePostponeReconciliations();
 
   const reconciliations = reconciliationsData?.data || [];
 
@@ -46,7 +48,7 @@ export const ValidateReportStep: React.FC<ValidateReportStepProps> = ({
       underpaid: data.filter((r) => r.status === "UNDERPAID").length,
       overpaid: data.filter((r) => r.status === "OVERPAID").length,
       unpaid: data.filter((r) => r.status === "UNPAID").length,
-      validated: data.filter((r) => r.validatedAt).length,
+      validated: data.filter((r) => r.isValidated).length,
       totalExpected: data.reduce((sum, r) => sum + r.expectedAmount, 0),
       totalPaid: data.reduce((sum, r) => sum + r.paidAmount, 0),
     };
@@ -56,7 +58,7 @@ export const ValidateReportStep: React.FC<ValidateReportStepProps> = ({
   const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.checked) {
       const validIds = reconciliations
-        .filter((r: any) => !r.validatedAt)
+        .filter((r: any) => !r.isValidated)
         .map((r: any) => String(r._id));
       setSelectedIds(validIds);
     } else {
@@ -82,14 +84,19 @@ export const ValidateReportStep: React.FC<ValidateReportStepProps> = ({
   };
 
   const handleReport = async () => {
-    // TODO: Implement report API endpoint
-    console.log("Report feature - to be implemented", {
-      ids: selectedIds,
-      comment: reportComment,
-    });
-    setShowReportModal(false);
-    setReportComment("");
-    setSelectedIds([]);
+    if (selectedIds.length === 0) return;
+
+    try {
+      await postponeMutation.mutateAsync({
+        ids: selectedIds,
+        comment: reportComment,
+      });
+      setShowReportModal(false);
+      setReportComment("");
+      setSelectedIds([]);
+    } catch (error) {
+      console.error("Error postponing:", error);
+    }
   };
 
   const getStatusBadge = (status: string) => {
@@ -97,7 +104,9 @@ export const ValidateReportStep: React.FC<ValidateReportStepProps> = ({
       MATCHED: "bg-green-100 text-green-800",
       UNDERPAID: "bg-orange-100 text-orange-800",
       OVERPAID: "bg-yellow-100 text-yellow-800",
+      PARTIALLY_PAID: "bg-blue-100 text-blue-800",
       UNPAID: "bg-red-100 text-red-800",
+      UNMATCHED_BANK_TRANSACTION: "bg-purple-100 text-purple-800",
     };
 
     return (
@@ -212,7 +221,7 @@ export const ValidateReportStep: React.FC<ValidateReportStepProps> = ({
                     checked={
                       selectedIds.length > 0 &&
                       selectedIds.length ===
-                        reconciliations.filter((r: any) => !r.validatedAt)
+                        reconciliations.filter((r: any) => !r.isValidated)
                           .length
                     }
                     onChange={handleSelectAll}
@@ -265,10 +274,10 @@ export const ValidateReportStep: React.FC<ValidateReportStepProps> = ({
                 reconciliations.map((rec: any) => (
                   <tr
                     key={String(rec._id)}
-                    className={`hover:bg-gray-50 ${rec.validatedAt ? "opacity-50" : ""}`}
+                    className={`hover:bg-gray-50 ${rec.isValidated ? "opacity-50" : ""}`}
                   >
                     <td className="px-4 py-3">
-                      {!rec.validatedAt && (
+                      {!rec.isValidated && (
                         <input
                           type="checkbox"
                           checked={selectedIds.includes(String(rec._id))}
@@ -281,7 +290,7 @@ export const ValidateReportStep: React.FC<ValidateReportStepProps> = ({
                       <span className="font-medium text-gray-900">
                         {rec.invoiceNumber}
                       </span>
-                      {rec.validatedAt && (
+                      {rec.isValidated && (
                         <div className="flex items-center gap-1 text-xs text-green-600 mt-1">
                           <CheckCircle className="w-3 h-3" />
                           {t("recouvrement.validated")}

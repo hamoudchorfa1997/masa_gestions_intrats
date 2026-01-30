@@ -22,27 +22,42 @@ export default async function handler(
   await dbConnect();
 
   try {
-    // Get all sales that don't have reconciliation yet
-    const sales = await Sale.find({
-      _id: {
-        $nin: await Reconciliation.find().distinct("saleId"),
-      },
-    });
-    console.log("Sales to reconcile:", sales);
+    // Get all sales (including those already reconciled but not validated)
+    const allSales = await Sale.find();
 
-    // Get all unmatched bank transactions
-    const transactions = await BankTransaction.find({
-      _id: {
-        $nin: await Reconciliation.find().distinct("bankTransactionId"),
-      },
+    // Get already reconciled sale IDs (validated ones should not be re-reconciled)
+    const validatedReconciliations = await Reconciliation.find({
+      isValidated: true,
     });
-    console.log(
-      "Bank transactions available for reconciliation:",
-      transactions,
+    const validatedSaleIds = validatedReconciliations
+      .filter((r) => r.saleId)
+      .map((r) => r.saleId.toString());
+
+    // Sales to process (exclude validated ones)
+    const sales = allSales.filter(
+      (sale) => !validatedSaleIds.includes(sale._id.toString()),
     );
-    const matched: any[] = [];
-    const unmatched: any[] = [];
 
+    // Get all bank transactions
+    const allTransactions = await BankTransaction.find();
+
+    // Get already used transaction IDs (validated ones)
+    const usedTransactionIds = validatedReconciliations
+      .filter((r) => r.bankTransactionId)
+      .map((r) => r.bankTransactionId!.toString());
+
+    // Available transactions (exclude validated ones)
+    const availableTransactions = allTransactions.filter(
+      (t) => !usedTransactionIds.includes(t._id.toString()),
+    );
+
+    const reconciliations: any[] = [];
+    const usedTransactionIdsInThisRun = new Set<string>();
+
+    // Delete previous non-validated reconciliations to recreate them
+    await Reconciliation.deleteMany({ isValidated: false });
+
+    // CASE 1: Process each sale
     for (const sale of sales) {
       const totalPaid = sale.payments.reduce(
         (sum: number, payment: { paidAmount: number }) =>
@@ -51,33 +66,54 @@ export default async function handler(
       );
 
       // Try to find matching transaction by invoice number
-      let transaction = transactions.find(
-        (t) => t.invoiceNumber === sale.invoiceNumber,
+      let transaction = availableTransactions.find(
+        (t) =>
+          t.invoiceNumber === sale.invoiceNumber &&
+          !usedTransactionIdsInThisRun.has(t._id.toString()),
       );
-console.log("Matching transaction for sale", sale.invoiceNumber, ":", transaction);
+
       // If not found by invoice, try to match by amount and date (within 3 days)
       if (!transaction) {
-        transaction = transactions.find((t) => {
+        transaction = availableTransactions.find((t) => {
+          if (usedTransactionIdsInThisRun.has(t._id.toString())) return false;
+
           const dateDiff = Math.abs(
             new Date(t.paidAt).getTime() - new Date(sale.soldAt).getTime(),
           );
           const daysDiff = dateDiff / (1000 * 60 * 60 * 24);
-          return Math.abs(t.amount - totalPaid) < 0.01 && daysDiff <= 3;
+          return Math.abs(t.amount - sale.totalAmount) < 0.01 && daysDiff <= 3;
         });
       }
 
       const paidAmount = transaction?.amount || totalPaid;
       const difference = paidAmount - sale.totalAmount;
 
-      let status: "MATCHED" | "UNDERPAID" | "OVERPAID" | "UNPAID";
-      if (Math.abs(difference) < 0.01) {
+      let status:
+        | "MATCHED"
+        | "UNDERPAID"
+        | "OVERPAID"
+        | "PARTIALLY_PAID"
+        | "UNPAID";
+
+      if (!transaction && totalPaid === 0) {
+        // No bank transaction and no payment
+        status = "UNPAID";
+      } else if (
+        !transaction &&
+        totalPaid > 0 &&
+        totalPaid < sale.totalAmount
+      ) {
+        // Partial payment without bank transaction
+        status = "PARTIALLY_PAID";
+      } else if (Math.abs(difference) < 0.01) {
+        // Exact match
         status = "MATCHED";
       } else if (difference < 0) {
-        status = "UNDERPAID";
-      } else if (difference > 0) {
-        status = "OVERPAID";
+        // Paid less than expected
+        status = totalPaid > 0 ? "PARTIALLY_PAID" : "UNDERPAID";
       } else {
-        status = "UNPAID";
+        // Paid more than expected
+        status = "OVERPAID";
       }
 
       const reconciliation = {
@@ -88,26 +124,64 @@ console.log("Matching transaction for sale", sale.invoiceNumber, ":", transactio
         paidAmount,
         difference,
         status,
+        isValidated: false,
       };
 
-      try {
-        const created = await Reconciliation.create(reconciliation);
-        matched.push(created);
-      } catch (error) {
-        unmatched.push({ sale, error });
+      reconciliations.push(reconciliation);
+
+      if (transaction) {
+        usedTransactionIdsInThisRun.add(transaction._id.toString());
       }
     }
 
+    // CASE 2: Process unmatched bank transactions
+    const unmatchedTransactions = availableTransactions.filter(
+      (t) => !usedTransactionIdsInThisRun.has(t._id.toString()),
+    );
+
+    for (const transaction of unmatchedTransactions) {
+      const reconciliation = {
+        saleId: undefined,
+        bankTransactionId: transaction._id,
+        invoiceNumber: transaction.invoiceNumber || undefined,
+        expectedAmount: 0,
+        paidAmount: transaction.amount,
+        difference: transaction.amount,
+        status: "UNMATCHED_BANK_TRANSACTION" as const,
+        isValidated: false,
+        comment:
+          transaction.rawLabel ||
+          `Transaction non rapprochée: ${transaction.reference}`,
+      };
+
+      reconciliations.push(reconciliation);
+    }
+
+    // Create all reconciliations
+    const created = await Reconciliation.insertMany(reconciliations);
+
+    // Calculate statistics
+    const stats = {
+      total: created.length,
+      matched: created.filter((r) => r.status === "MATCHED").length,
+      underpaid: created.filter((r) => r.status === "UNDERPAID").length,
+      overpaid: created.filter((r) => r.status === "OVERPAID").length,
+      partiallyPaid: created.filter((r) => r.status === "PARTIALLY_PAID")
+        .length,
+      unpaid: created.filter((r) => r.status === "UNPAID").length,
+      unmatchedTransactions: created.filter(
+        (r) => r.status === "UNMATCHED_BANK_TRANSACTION",
+      ).length,
+    };
+
     return res.status(200).json({
       success: true,
-      matched: matched.length,
-      unmatched: unmatched.length,
-      details: {
-        matched: matched.slice(0, 10),
-        unmatched: unmatched.slice(0, 10),
-      },
+      message: "Rapprochement automatique effectué",
+      ...stats,
+      reconciliations: created,
     });
   } catch (error: any) {
+    console.error("Auto reconciliation error:", error);
     return res.status(500).json({ message: error.message });
   }
 }

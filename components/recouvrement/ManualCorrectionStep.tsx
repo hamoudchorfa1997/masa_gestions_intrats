@@ -83,7 +83,9 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
       MATCHED: "bg-green-100 text-green-800",
       UNDERPAID: "bg-orange-100 text-orange-800",
       OVERPAID: "bg-yellow-100 text-yellow-800",
+      PARTIALLY_PAID: "bg-blue-100 text-blue-800",
       UNPAID: "bg-red-100 text-red-800",
+      UNMATCHED_BANK_TRANSACTION: "bg-purple-100 text-purple-800",
     };
 
     return (
@@ -132,8 +134,6 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
       key: "paidAmount",
       header: t("recouvrement.paid_amount"),
       cell: (row: any) => {
-        console.log("ROW paidAmount:", row.row.original.paidAmount);
-
         return editingId === row.row.original.id ? (
           <input
             type="number"
@@ -144,7 +144,9 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
                 paidAmount: Number(e.target.value),
               })
             }
-            className="w-full px-2 py-1 border rounded"
+            autoFocus
+            onClick={(e) => e.stopPropagation()}
+            className="w-full px-2 py-1 border rounded focus:ring-2 focus:ring-primary"
           />
         ) : (
           <span className="text-gray-900">
@@ -196,8 +198,9 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
             onChange={(e) =>
               setEditForm({ ...editForm, comment: e.target.value })
             }
+            onClick={(e) => e.stopPropagation()}
             placeholder={t("recouvrement.add_comment")}
-            className="w-full px-2 py-1 border rounded"
+            className="w-full px-2 py-1 border rounded focus:ring-2 focus:ring-primary"
           />
         ) : (
           <span className="text-sm text-gray-600">
@@ -210,10 +213,10 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
       key: "actions",
       header: t("common.actions"),
       cell: (row: any) =>
-        editingId === row._id ? (
+        editingId === row.row.original._id ? (
           <div className="flex gap-2">
             <button
-              onClick={() => handleSave(row._id)}
+              onClick={() => handleSave(row.row.original._id)}
               className="p-1 text-green-600 hover:bg-green-50 rounded"
               title={t("common.save")}
             >
@@ -229,7 +232,7 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
           </div>
         ) : (
           <button
-            onClick={() => handleEdit(row)}
+            onClick={() => handleEdit(row.row.original)}
             className="p-1 text-primary hover:bg-primary/10 rounded"
             title={t("common.edit")}
           >
@@ -277,7 +280,13 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
             {t("recouvrement.status.UNDERPAID")}
           </option>
           <option value="OVERPAID">{t("recouvrement.status.OVERPAID")}</option>
+          <option value="PARTIALLY_PAID">
+            {t("recouvrement.status.PARTIALLY_PAID")}
+          </option>
           <option value="UNPAID">{t("recouvrement.status.UNPAID")}</option>
+          <option value="UNMATCHED_BANK_TRANSACTION">
+            {t("recouvrement.status.UNMATCHED_BANK_TRANSACTION")}
+          </option>
         </select>
       </div>
 

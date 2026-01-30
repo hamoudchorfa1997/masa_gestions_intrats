@@ -22,19 +22,20 @@ export default async function handler(
   await dbConnect();
 
   try {
-    const { reconciliationIds } = req.body;
+    const { ids } = req.body;
 
-    if (!Array.isArray(reconciliationIds) || reconciliationIds.length === 0) {
+    if (!Array.isArray(ids) || ids.length === 0) {
       return res.status(400).json({ message: "IDs invalides" });
     }
 
     const result = await Reconciliation.updateMany(
       {
-        _id: { $in: reconciliationIds },
-        status: { $in: ["MATCHED", "UNDERPAID", "OVERPAID"] },
+        _id: { $in: ids },
+        isValidated: false,
       },
       {
         $set: {
+          isValidated: true,
           validatedBy: new Types.ObjectId("69733df78d38aaa54c725d85"), // Replace with actual user ID
           validatedAt: new Date(),
         },

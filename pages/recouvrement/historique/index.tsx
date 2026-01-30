@@ -46,10 +46,20 @@ function HistoriqueRecouvrement() {
         text: "text-yellow-800",
         icon: <AlertCircle className="w-4 h-4" />,
       },
+      PARTIALLY_PAID: {
+        bg: "bg-blue-100",
+        text: "text-blue-800",
+        icon: <Clock className="w-4 h-4" />,
+      },
       UNPAID: {
         bg: "bg-red-100",
         text: "text-red-800",
         icon: <Clock className="w-4 h-4" />,
+      },
+      UNMATCHED_BANK_TRANSACTION: {
+        bg: "bg-purple-100",
+        text: "text-purple-800",
+        icon: <AlertCircle className="w-4 h-4" />,
       },
     };
 
@@ -76,9 +86,13 @@ function HistoriqueRecouvrement() {
       cell: ({ row }: any) => (
         <div>
           <span className="font-medium text-gray-900">
-            {row.original.invoiceNumber}
+            {row.original.invoiceNumber || (
+              <span className="italic text-gray-500">
+                {t("recouvrement.no_invoice")}
+              </span>
+            )}
           </span>
-          {row.original.validatedAt && (
+          {row.original.isValidated && (
             <div className="flex items-center gap-1 text-xs text-green-600 mt-1">
               <CheckCircle className="w-3 h-3" />
               {t("recouvrement.validated")}
@@ -91,21 +105,31 @@ function HistoriqueRecouvrement() {
       header: t("recouvrement.beneficiary"),
       cell: ({ row }: any) => {
         const sale = row.original.saleId;
-        const beneficiary = sale?.autorisationAchatId?.beneficiaireId;
 
-        // if (!beneficiary) {
-        //   return (
-        //     <div>
-        //       <p className="text-sm text-gray-600">{t("common.no_data")}</p>
-        //       <p className="text-xs text-gray-400">{beneficiary?.name || ""}</p>
-        //     </div>
-        //   );
-        // }
+        // Case: Unmatched bank transaction (no sale)
+        if (!sale) {
+          return (
+            <div>
+              <p className="text-sm italic text-purple-600">
+                {t("recouvrement.no_sale")}
+              </p>
+              {row.original.bankTransactionId?.reference && (
+                <p className="text-xs text-gray-500">
+                  Réf: {row.original.bankTransactionId.reference}
+                </p>
+              )}
+            </div>
+          );
+        }
+
+        const beneficiary = sale?.autorisationAchatId?.beneficiaireId;
 
         return (
           <div>
             <p className="font-medium text-gray-900">
-              {beneficiary?.nameFr || beneficiary?.nameAr || "-"}
+              {beneficiary?.nameFr ||
+                beneficiary?.nameAr ||
+                t("common.no_data")}
             </p>
             {beneficiary?.phoneNumber && (
               <p className="text-xs text-gray-500">{beneficiary.phoneNumber}</p>
@@ -188,7 +212,13 @@ function HistoriqueRecouvrement() {
       .length,
     overpaid: reconciliations.filter((r: any) => r.status === "OVERPAID")
       .length,
+    partiallyPaid: reconciliations.filter(
+      (r: any) => r.status === "PARTIALLY_PAID",
+    ).length,
     unpaid: reconciliations.filter((r: any) => r.status === "UNPAID").length,
+    unmatchedTransactions: reconciliations.filter(
+      (r: any) => r.status === "UNMATCHED_BANK_TRANSACTION",
+    ).length,
   };
 
   return (
@@ -237,11 +267,31 @@ function HistoriqueRecouvrement() {
             </p>
           </div>
 
-          <div className="text-center p-4 border border-gray-200 rounded-lg col-span-2 md:col-span-1">
+          <div className="text-center p-4 border border-gray-200 rounded-lg">
+            <Clock className="w-6 h-6 text-gray-400 mx-auto mb-2" />
+            <p className="text-2xl font-bold text-gray-900">
+              {summary.partiallyPaid}
+            </p>
+            <p className="text-xs text-gray-600 mt-1">
+              {t("recouvrement.status.PARTIALLY_PAID")}
+            </p>
+          </div>
+
+          <div className="text-center p-4 border border-gray-200 rounded-lg">
             <Clock className="w-6 h-6 text-gray-400 mx-auto mb-2" />
             <p className="text-2xl font-bold text-gray-900">{summary.unpaid}</p>
             <p className="text-xs text-gray-600 mt-1">
               {t("recouvrement.status.UNPAID")}
+            </p>
+          </div>
+
+          <div className="text-center p-4 border border-gray-200 rounded-lg">
+            <AlertCircle className="w-6 h-6 text-gray-400 mx-auto mb-2" />
+            <p className="text-2xl font-bold text-gray-900">
+              {summary.unmatchedTransactions}
+            </p>
+            <p className="text-xs text-gray-600 mt-1">
+              {t("recouvrement.status.UNMATCHED_BANK_TRANSACTION")}
             </p>
           </div>
         </div>
@@ -295,7 +345,13 @@ function HistoriqueRecouvrement() {
               <option value="OVERPAID">
                 {t("recouvrement.status.OVERPAID")}
               </option>
+              <option value="PARTIALLY_PAID">
+                {t("recouvrement.status.PARTIALLY_PAID")}
+              </option>
               <option value="UNPAID">{t("recouvrement.status.UNPAID")}</option>
+              <option value="UNMATCHED_BANK_TRANSACTION">
+                {t("recouvrement.status.UNMATCHED_BANK_TRANSACTION")}
+              </option>
             </select>
           </div>
         </div>

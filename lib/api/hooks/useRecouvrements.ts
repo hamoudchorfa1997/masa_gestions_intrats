@@ -83,10 +83,21 @@ export const useAutoReconcile = () => {
       queryClient.invalidateQueries({
         queryKey: recouvrementKeys.reconciliations(),
       });
-      toast.success(`${data.matched} réconciliations créées`);
-      if (data.unmatched > 0) {
-        toast(`${data.unmatched} ventes non rapprochées`, { icon: "ℹ️" });
-      }
+
+      const messages = [];
+      if (data.matched > 0)
+        messages.push(`${data.matched} rapprochements exacts`);
+      if (data.partiallyPaid > 0)
+        messages.push(`${data.partiallyPaid} paiements partiels`);
+      if (data.underpaid > 0) messages.push(`${data.underpaid} sous-payés`);
+      if (data.overpaid > 0) messages.push(`${data.overpaid} sur-payés`);
+      if (data.unpaid > 0) messages.push(`${data.unpaid} impayés`);
+      if (data.unmatchedTransactions > 0)
+        messages.push(
+          `${data.unmatchedTransactions} transactions non rapprochées`,
+        );
+
+      toast.success(`Rapprochement effectué: ${messages.join(", ")}`);
     },
     onError: (error: any) => {
       toast.error(
@@ -146,6 +157,25 @@ export const useValidateReconciliations = () => {
       toast.error(
         error.response?.data?.message || "Erreur lors de la validation",
       );
+    },
+  });
+};
+
+// Postpone reconciliations
+export const usePostponeReconciliations = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ ids, comment }: { ids: string[]; comment?: string }) =>
+      recouvrementService.postponeReconciliations(ids, comment),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({
+        queryKey: recouvrementKeys.reconciliations(),
+      });
+      toast.success(`${data.postponed} réconciliations reportées`);
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || "Erreur lors du report");
     },
   });
 };
