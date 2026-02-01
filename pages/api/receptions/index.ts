@@ -115,7 +115,7 @@ async function handleGet(
 async function handlePost(req: NextApiRequest, res: NextApiResponse) {
   try {
     console.log("Creating reception with data:", req.body);
-    const { letterOfCreditId } = req.body;
+    const { letterOfCreditId, entrepotId } = req.body;
     // 1️⃣ Vérification présence
     if (!letterOfCreditId) {
       return res.status(400).json({ message: "letterOfCreditId is required" });
@@ -134,6 +134,10 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
     }
 
     const reception = await Reception.create(req.body);
+
+    const receivedProducts = req.body.receivedProducts || [];
+
+    // Mettre a jour le stock des produits reçus
 
     // 5️⃣ Mettre à jour la lettre de crédit
     letterOfCredit.isReceived = true;

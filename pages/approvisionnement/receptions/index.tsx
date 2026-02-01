@@ -300,6 +300,7 @@ import {
   useDeleteReception,
 } from "@/lib/api/hooks/useReception";
 import Link from "next/link";
+import { useLettresCredit } from "@/lib/api/hooks/useLettreCredit";
 
 function Receptions() {
   const { t } = useTranslation("common");
@@ -316,6 +317,13 @@ function Receptions() {
   const { data, isLoading } = useReceptions({
     page,
     limit: pageSize,
+  });
+
+  const {
+    data: lettreCreditToReceive,
+    isLoading: isLoadLettreCreditToReceive,
+  } = useLettresCredit({
+    isReceived: false,
   });
 
   const deleteMutation = useDeleteReception();
@@ -397,6 +405,45 @@ function Receptions() {
 
   return (
     <div>
+      {(lettreCreditToReceive?.data?.length ?? 0) > 0 && (
+        <div className="mb-6 bg-red-500">
+          <div className="bg-white rounded-lg shadow-sm border relative overflow-hidden">
+            {/* Badge NEW */}
+            <div className="absolute -left-8 top-4 z-10">
+              <div className="bg-[#de5b5b] text-white text-xs font-bold px-10 py-1 -rotate-45">
+                {t("actions.new")}
+              </div>
+            </div>
+
+            <div className="pl-16 pr-6 py-4 flex justify-between items-center">
+              <div className="space-y-1">
+                <p className="text-sm text-gray-600">
+                  {t("letterCredit.consultation_launch_date")} :
+                  <span className="ml-2 font-medium">
+                    {lettreCreditToReceive?.data[0]?.openedAt
+                      ? format(
+                          new Date(lettreCreditToReceive.data[0].openedAt),
+                          "dd/MM/yyyy",
+                        )
+                      : "-"}
+                  </span>
+                </p>
+
+                <p className="text-sm text-gray-600">
+                  {t("letterCredit.bank")} :
+                  {lettreCreditToReceive?.data[0]?.bankName || "-"}
+                </p>
+              </div>
+
+              <Link
+                href={`/approvisionnement/receptions/add?letterOfCreditId=${lettreCreditToReceive?.data[0]._id}`}
+              >
+                <Button>{t("actions.add")}</Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
       {/* TABLE */}
       <Table
         columns={columns}

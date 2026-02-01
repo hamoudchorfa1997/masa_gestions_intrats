@@ -8,6 +8,7 @@ interface IReceivedProduct {
 
 export interface IReception extends Document {
   letterOfCreditId: mongoose.Types.ObjectId;
+  entrepotId?: mongoose.Types.ObjectId;
   receivedProducts: IReceivedProduct[];
   receivedAt: Date;
   hasDamages: boolean;
@@ -39,6 +40,10 @@ const ReceptionSchema = new Schema<IReception>(
       type: Schema.Types.ObjectId,
       ref: "LetterOfCredit",
       //   required: true,
+    },
+    entrepotId: {
+      type: Schema.Types.ObjectId,
+      ref: "Entrepot",
     },
     receivedProducts: {
       type: [ReceivedProductSchema],
