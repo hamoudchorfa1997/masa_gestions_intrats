@@ -88,10 +88,12 @@ function EditUtilisateur() {
             name: "role",
             type: "select",
             label: tCommon("role"),
-            options: (roles || []).map((role: any) => ({
-              label: role.name,
-              value: role._id,
-            })),
+            options: (roles && "data" in roles ? roles.data : roles || []).map(
+              (role: any) => ({
+                label: role.name,
+                value: role._id,
+              }),
+            ),
             // placeholder: "Ex: Mauritanie",
 
             isRequired: true,

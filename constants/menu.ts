@@ -154,6 +154,11 @@ export const NAVBAR_ITEMS: NavItem[] = [
         label: "navigation.utilisateurs",
         href: "/administration/utilisateurs",
       },
+      {
+        id: "roles",
+        label: "navigation.roles",
+        href: "/administration/roles",
+      },
     ],
   },
 ];

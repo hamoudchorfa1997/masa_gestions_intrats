@@ -2,11 +2,25 @@
   "app": {
     "title": "نظام معلومات إدارة المدخلات الزراعية"
   },
+  "titleAr": "العنوان (بالعربية)",
+  "titleFr": "العنوان (بالفرنسية)",
+  "roleDetails": "تفاصيل الدور",
+  "roleNotFound": "الدور غير موجود",
+  "managePermissionsFor": "إدارة الأذونات لـ",
+  "addPermission": "إضافة إذن",
+  "selectPermission": "اختر إذن",
+  "ajouter": "إضافة",
+  "assignedPermissions": "الأذونات المخصصة",
+  "assignedAt": "تم التخصيص في",
+  "assignedBy": "تم التخصيص بواسطة",
+
+  "createdAt": "تم الإنشاء في",
   "navigation": {
     "dashboard": "لوحة القيادة",
     "approvisionnement": "الإمداد",
     "capagnes": "الحملات",
     "besoins": "المتطلبات",
+    "roles": "الأدوار",
     "consultations": "المناقصات",
     "beneficiaires": "المستفيدون",
     "fournisseurs": "الموردون",
