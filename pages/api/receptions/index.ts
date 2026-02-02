@@ -4,6 +4,8 @@ import { PaginatedResponse } from "@/types/api";
 import { IReception, Reception } from "@/models";
 import { LetterOfCredit } from "@/models";
 import path from "path";
+import Stock from "@/models/Stock";
+import mongoose from "mongoose";
 
 export default async function handler(
   req: NextApiRequest,
@@ -138,6 +140,36 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
     const receivedProducts = req.body.receivedProducts || [];
 
     // Mettre a jour le stock des produits reçus
+    // 🔄 Mise à jour du stock
+    for (const receivedProduct of receivedProducts) {
+      const { productId, quantity } = receivedProduct;
+
+      if (!entrepotId || !productId || !quantity) continue;
+
+      const stock = await Stock.findOne({
+        entrepotId,
+        productId,
+      });
+
+      if (stock) {
+        // ✅ Stock existant → on additionne
+        stock.theoreticalQuantity += quantity;
+        stock.actualQuantity += quantity;
+        stock.lastUpdatedAt = new Date();
+
+        await stock.save();
+      } else {
+        // 🆕 Nouveau stock
+        await Stock.create({
+          entrepotId,
+          productId,
+          theoreticalQuantity: quantity,
+          actualQuantity: quantity,
+          lastUpdatedAt: new Date(),
+          lastVerifiedAt: new Date(),
+        });
+      }
+    }
 
     // 5️⃣ Mettre à jour la lettre de crédit
     letterOfCredit.isReceived = true;
