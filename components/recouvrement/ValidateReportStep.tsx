@@ -7,43 +7,39 @@ import {
   Calendar,
   MessageSquare,
 } from "lucide-react";
+import {
+  useReconciliations,
+  useValidateReconciliations,
+  usePostponeReconciliations,
+} from "@/lib/api/hooks/useRecouvrements";
 
-interface ValidatePostponeStepProps {
+interface ValidateReportStepProps {
   onBack: () => void;
   onComplete: () => void;
 }
 
-export const ValidatePostponeStep: React.FC<ValidatePostponeStepProps> = ({
+export const ValidateReportStep: React.FC<ValidateReportStepProps> = ({
   onBack,
   onComplete,
 }) => {
   const { t } = useTranslation("common");
-  const [reconciliations, setReconciliations] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [validating, setValidating] = useState(false);
-  const [postponing, setPostponing] = useState(false);
-  const [postponeComment, setPostponeComment] = useState("");
-  const [showPostponeModal, setShowPostponeModal] = useState(false);
+  const [reportComment, setReportComment] = useState("");
+  const [showReportModal, setShowReportModal] = useState(false);
   const [summary, setSummary] = useState<any>(null);
 
-  useEffect(() => {
-    loadReconciliations();
-  }, []);
+  const { data: reconciliationsData, isLoading: loading } =
+    useReconciliations();
+  const validateMutation = useValidateReconciliations();
+  const postponeMutation = usePostponeReconciliations();
 
-  const loadReconciliations = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch("/api/recouvrement/reconciliation");
-      const data = await response.json();
-      setReconciliations(data.reconciliations || []);
-      calculateSummary(data.reconciliations || []);
-    } catch (error) {
-      console.error("Error loading reconciliations:", error);
-    } finally {
-      setLoading(false);
+  const reconciliations = reconciliationsData?.data || [];
+
+  useEffect(() => {
+    if (reconciliations.length > 0) {
+      calculateSummary(reconciliations);
     }
-  };
+  }, [reconciliations]);
 
   const calculateSummary = (data: any[]) => {
     const summary = {
@@ -52,7 +48,7 @@ export const ValidatePostponeStep: React.FC<ValidatePostponeStepProps> = ({
       underpaid: data.filter((r) => r.status === "UNDERPAID").length,
       overpaid: data.filter((r) => r.status === "OVERPAID").length,
       unpaid: data.filter((r) => r.status === "UNPAID").length,
-      validated: data.filter((r) => r.validatedAt).length,
+      validated: data.filter((r) => r.isValidated).length,
       totalExpected: data.reduce((sum, r) => sum + r.expectedAmount, 0),
       totalPaid: data.reduce((sum, r) => sum + r.paidAmount, 0),
     };
@@ -62,8 +58,8 @@ export const ValidatePostponeStep: React.FC<ValidatePostponeStepProps> = ({
   const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.checked) {
       const validIds = reconciliations
-        .filter((r) => !r.validatedAt)
-        .map((r) => r._id);
+        .filter((r: any) => !r.isValidated)
+        .map((r: any) => String(r._id));
       setSelectedIds(validIds);
     } else {
       setSelectedIds([]);
@@ -79,55 +75,27 @@ export const ValidatePostponeStep: React.FC<ValidatePostponeStepProps> = ({
   const handleValidate = async () => {
     if (selectedIds.length === 0) return;
 
-    setValidating(true);
     try {
-      const response = await fetch(
-        "/api/recouvrement/reconciliation/validate",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ reconciliationIds: selectedIds }),
-        },
-      );
-
-      if (response.ok) {
-        setSelectedIds([]);
-        loadReconciliations();
-      }
+      await validateMutation.mutateAsync(selectedIds);
+      setSelectedIds([]);
     } catch (error) {
       console.error("Error validating:", error);
-    } finally {
-      setValidating(false);
     }
   };
 
-  const handlePostpone = async () => {
+  const handleReport = async () => {
     if (selectedIds.length === 0) return;
 
-    setPostponing(true);
     try {
-      const response = await fetch(
-        "/api/recouvrement/reconciliation/postpone",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            reconciliationIds: selectedIds,
-            comment: postponeComment,
-          }),
-        },
-      );
-
-      if (response.ok) {
-        setSelectedIds([]);
-        setShowPostponeModal(false);
-        setPostponeComment("");
-        loadReconciliations();
-      }
+      await postponeMutation.mutateAsync({
+        ids: selectedIds,
+        comment: reportComment,
+      });
+      setShowReportModal(false);
+      setReportComment("");
+      setSelectedIds([]);
     } catch (error) {
       console.error("Error postponing:", error);
-    } finally {
-      setPostponing(false);
     }
   };
 
@@ -136,7 +104,9 @@ export const ValidatePostponeStep: React.FC<ValidatePostponeStepProps> = ({
       MATCHED: "bg-green-100 text-green-800",
       UNDERPAID: "bg-orange-100 text-orange-800",
       OVERPAID: "bg-yellow-100 text-yellow-800",
+      PARTIALLY_PAID: "bg-blue-100 text-blue-800",
       UNPAID: "bg-red-100 text-red-800",
+      UNMATCHED_BANK_TRANSACTION: "bg-purple-100 text-purple-800",
     };
 
     return (
@@ -220,17 +190,16 @@ export const ValidatePostponeStep: React.FC<ValidatePostponeStepProps> = ({
             </p>
             <div className="flex gap-2">
               <button
-                onClick={() => setShowPostponeModal(true)}
-                disabled={postponing}
+                onClick={() => setShowReportModal(true)}
                 className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:bg-gray-400 transition-colors inline-flex items-center gap-2"
               >
                 <Clock className="w-4 h-4" />
-                {t("recouvrement.postpone")}
+                {t("recouvrement.report")}
               </button>
               <button
                 onClick={handleValidate}
-                disabled={validating}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-400 transition-colors inline-flex items-center gap-2"
+                disabled={validateMutation.isPending}
+                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:bg-gray-400 transition-colors inline-flex items-center gap-2"
               >
                 <CheckCircle className="w-4 h-4" />
                 {t("recouvrement.validate")}
@@ -252,7 +221,8 @@ export const ValidatePostponeStep: React.FC<ValidatePostponeStepProps> = ({
                     checked={
                       selectedIds.length > 0 &&
                       selectedIds.length ===
-                        reconciliations.filter((r) => !r.validatedAt).length
+                        reconciliations.filter((r: any) => !r.isValidated)
+                          .length
                     }
                     onChange={handleSelectAll}
                     className="rounded border-gray-300"
@@ -301,17 +271,17 @@ export const ValidatePostponeStep: React.FC<ValidatePostponeStepProps> = ({
                   </td>
                 </tr>
               ) : (
-                reconciliations.map((rec) => (
+                reconciliations.map((rec: any) => (
                   <tr
-                    key={rec._id}
-                    className={`hover:bg-gray-50 ${rec.validatedAt ? "opacity-50" : ""}`}
+                    key={String(rec._id)}
+                    className={`hover:bg-gray-50 ${rec.isValidated ? "opacity-50" : ""}`}
                   >
                     <td className="px-4 py-3">
-                      {!rec.validatedAt && (
+                      {!rec.isValidated && (
                         <input
                           type="checkbox"
-                          checked={selectedIds.includes(rec._id)}
-                          onChange={() => handleSelectOne(rec._id)}
+                          checked={selectedIds.includes(String(rec._id))}
+                          onChange={() => handleSelectOne(String(rec._id))}
                           className="rounded border-gray-300"
                         />
                       )}
@@ -320,7 +290,7 @@ export const ValidatePostponeStep: React.FC<ValidatePostponeStepProps> = ({
                       <span className="font-medium text-gray-900">
                         {rec.invoiceNumber}
                       </span>
-                      {rec.validatedAt && (
+                      {rec.isValidated && (
                         <div className="flex items-center gap-1 text-xs text-green-600 mt-1">
                           <CheckCircle className="w-3 h-3" />
                           {t("recouvrement.validated")}
@@ -362,8 +332,8 @@ export const ValidatePostponeStep: React.FC<ValidatePostponeStepProps> = ({
         </div>
       </div>
 
-      {/* Postpone Modal */}
-      {showPostponeModal && (
+      {/* Report Modal */}
+      {showReportModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg max-w-md w-full p-6">
             <div className="flex items-center gap-3 mb-4">
@@ -380,31 +350,28 @@ export const ValidatePostponeStep: React.FC<ValidatePostponeStepProps> = ({
                 {t("recouvrement.comment")} ({t("common.optional")})
               </label>
               <textarea
-                value={postponeComment}
-                onChange={(e) => setPostponeComment(e.target.value)}
+                value={reportComment}
+                onChange={(e) => setReportComment(e.target.value)}
                 rows={3}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500"
-                placeholder={t("recouvrement.postpone_placeholder")}
+                placeholder={t("recouvrement.report_placeholder")}
               />
             </div>
             <div className="flex gap-3">
               <button
                 onClick={() => {
-                  setShowPostponeModal(false);
-                  setPostponeComment("");
+                  setShowReportModal(false);
+                  setReportComment("");
                 }}
                 className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 {t("common.cancel")}
               </button>
               <button
-                onClick={handlePostpone}
-                disabled={postponing}
+                onClick={handleReport}
                 className="flex-1 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:bg-gray-400"
               >
-                {postponing
-                  ? t("common.saving")
-                  : t("recouvrement.confirm_postpone")}
+                {t("recouvrement.confirm_report")}
               </button>
             </div>
           </div>
@@ -421,7 +388,7 @@ export const ValidatePostponeStep: React.FC<ValidatePostponeStepProps> = ({
         </button>
         <button
           onClick={onComplete}
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex-1"
+          className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 flex-1"
         >
           {t("recouvrement.complete_workflow")}
         </button>

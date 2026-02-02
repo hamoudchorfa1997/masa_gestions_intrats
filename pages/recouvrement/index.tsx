@@ -3,16 +3,18 @@ import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import React, { useState } from "react";
 import { useTranslation } from "next-i18next";
+import { useRouter } from "next/router";
 import {
   ImportStep,
   AutoReconciliationStep,
   ManualCorrectionStep,
-  ValidatePostponeStep,
+  ValidateReportStep,
 } from "@/components/recouvrement";
 import { CheckCircle } from "lucide-react";
 
 function RecouvrementWorkflow() {
   const { t } = useTranslation("common");
+  const router = useRouter();
   const [currentStep, setCurrentStep] = useState(0);
   const [importData, setImportData] = useState<any>(null);
   const [reconciliationData, setReconciliationData] = useState<any>(null);
@@ -49,10 +51,8 @@ function RecouvrementWorkflow() {
   };
 
   const handleComplete = () => {
-    // Reset workflow or redirect to history
-    setCurrentStep(0);
-    setImportData(null);
-    setReconciliationData(null);
+    // Redirect to history page
+    router.push("/recouvrement/historique");
   };
 
   return (
@@ -79,9 +79,9 @@ function RecouvrementWorkflow() {
                   <div
                     className={`w-12 h-12 rounded-full flex items-center justify-center font-semibold transition-all duration-300 ${
                       index === currentStep
-                        ? "bg-green-600 text-white ring-4 ring-green-100 scale-110"
+                        ? "bg-primary text-primary-foreground ring-4 ring-primary/20 scale-110"
                         : index < currentStep
-                          ? "bg-green-600 text-white"
+                          ? "bg-primary text-primary-foreground"
                           : "bg-gray-200 text-gray-500"
                     }`}
                   >
@@ -98,9 +98,9 @@ function RecouvrementWorkflow() {
                   <p
                     className={`text-sm font-medium ${
                       index === currentStep
-                        ? "text-green-700"
+                        ? "text-primary"
                         : index < currentStep
-                          ? "text-green-600"
+                          ? "text-primary"
                           : "text-gray-500"
                     }`}
                   >
@@ -119,7 +119,7 @@ function RecouvrementWorkflow() {
                 <div className="flex-1 px-4 pb-8">
                   <div
                     className={`h-1 rounded-full transition-all duration-300 ${
-                      index < currentStep ? "bg-green-600" : "bg-gray-200"
+                      index < currentStep ? "bg-primary" : "bg-gray-200"
                     }`}
                   ></div>
                 </div>
@@ -151,7 +151,7 @@ function RecouvrementWorkflow() {
           />
         )}
         {currentStep === 3 && (
-          <ValidatePostponeStep
+          <ValidateReportStep
             onBack={() => setCurrentStep(2)}
             onComplete={handleComplete}
           />
@@ -169,7 +169,7 @@ function RecouvrementWorkflow() {
           </span>
           <div className="flex-1 mx-4 h-2 bg-gray-200 rounded-full overflow-hidden">
             <div
-              className="h-full bg-green-600 transition-all duration-300"
+              className="h-full bg-primary transition-all duration-300"
               style={{
                 width: `${((currentStep + 1) / steps.length) * 100}%`,
               }}

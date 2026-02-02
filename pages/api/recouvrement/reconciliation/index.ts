@@ -35,11 +35,12 @@ export default async function handler(
       const reconciliations = await Reconciliation.find(query)
         .populate({
           path: "saleId",
-          populate: [
-            { path: "autorisationAchatId", populate: "beneficiaireId" },
-            { path: "entrepotId" },
-          ],
+          populate: {
+            path: "autorisationAchatId",
+            populate: { path: "beneficiaireId" },
+          },
         })
+
         .populate("bankTransactionId")
         .populate("validatedBy", "fullName")
         .sort({ createdAt: -1 })
