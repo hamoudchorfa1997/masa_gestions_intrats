@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
 import dbConnect from "@/lib/db";
 import User from "@/models/User";
+import RolePermission from "@/models/RolePermission";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -43,6 +44,11 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Nom d'utilisateur ou mot de passe incorrect");
         }
 
+        // Fetch permissions for this role
+        const permissions = await RolePermission.find({
+          roleId: user.roleId,
+        }).select("permission");
+
         // Retourner les données de l'utilisateur
         return {
           id: user._id.toString(),
@@ -51,6 +57,7 @@ export const authOptions: NextAuthOptions = {
           fullName: user.fullName,
           roleId: user.roleId.toString(),
           institutionId: user.institutionId.toString(),
+          permissions: permissions.map((p) => p.permission),
         };
       },
     }),
@@ -63,6 +70,7 @@ export const authOptions: NextAuthOptions = {
         token.fullName = user.fullName;
         token.roleId = user.roleId;
         token.institutionId = user.institutionId;
+        token.permissions = user.permissions;
       }
       return token;
     },
@@ -73,6 +81,7 @@ export const authOptions: NextAuthOptions = {
         session.user.fullName = token.fullName as string;
         session.user.roleId = token.roleId as string;
         session.user.institutionId = token.institutionId as string;
+        session.user.permissions = token.permissions as string[];
       }
       return session;
     },
