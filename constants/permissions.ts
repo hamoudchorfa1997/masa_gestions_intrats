@@ -6,20 +6,12 @@ export const PERMISSIONS = {
     DELETE: "user:delete",
     RESET_PASSWORD: "user:reset_password",
   },
-  // ROLE: {
-  //   READ: "role:read",
-  //   CREATE: "role:create",
-  //   UPDATE: "role:update",
-  //   DELETE: "role:delete",
-  // },
-
-  // UTILISATEURS: {
-  //   READ: "utilisateur:read",
-  //   CREATE: "utilisateur:create",
-  //   UPDATE: "utilisateur:update",
-  //   DELETE: "utilisateur:delete",
-  //   RESET_PASSWORD: "utilisateur:reset_password",
-  // },
+  ROLE: {
+    READ: "role:read",
+    CREATE: "role:create",
+    UPDATE: "role:update",
+    DELETE: "role:delete",
+  },
 } as const;
 
 export const getAllPermissions = (): string[] => {

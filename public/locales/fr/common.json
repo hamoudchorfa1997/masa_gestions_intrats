@@ -2,7 +2,11 @@
   "app": {
     "title": "Système d'Information de Gestion des Intrants Agricoles"
   },
-
+  "titleAr": "Titre (Arabe)",
+  "titleFr": "Titre (Français)",
+  "roleDetails": "Détails du rôle",
+  "roleNotFound": "Rôle non trouvé",
+  "createdAt": "Créé le",
   "navigation": {
     "dashboard": "Tableau de bord",
     "approvisionnement": "Approvisionnement",
@@ -12,6 +16,7 @@
     "beneficiaires": "Bénéficiaires",
     "fournisseurs": "Fournisseurs",
     "receptions": "Réceptions",
+    "roles": "Rôles",
     "recouvrements": "Recouvrements",
     "stockage-logistique": "Stockage et Logistique",
     "commercialisation": "Commercialisation",

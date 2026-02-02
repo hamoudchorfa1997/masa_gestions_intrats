@@ -2,11 +2,17 @@
   "app": {
     "title": "نظام معلومات إدارة المدخلات الزراعية"
   },
+  "titleAr": "العنوان (بالعربية)",
+  "titleFr": "العنوان (بالفرنسية)",
+  "roleDetails": "تفاصيل الدور",
+  "roleNotFound": "الدور غير موجود",
+  "createdAt": "تم الإنشاء في",
   "navigation": {
     "dashboard": "لوحة القيادة",
     "approvisionnement": "الإمداد",
     "capagnes": "الحملات",
     "besoins": "المتطلبات",
+    "roles": "الأدوار",
     "consultations": "المناقصات",
     "beneficiaires": "المستفيدون",
     "fournisseurs": "الموردون",
