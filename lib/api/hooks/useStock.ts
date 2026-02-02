@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { stockService, IEntrepotWithStocks } from "../services/stock";
 import { PaginationParams } from "@/types/api";
 import { IStock } from "@/models";
-
+import { IStockMovement } from "@/models/StockMovement";
 // Query keys
 export const stockKeys = {
   all: ["stocks"] as const,
@@ -31,11 +31,12 @@ export const useStock = (id: string) => {
 };
 
 // Create stock
-export const useCreateStock = () => {
+export const useMoveStock = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (stock: Partial<IStock>) => stockService.create(stock),
+    mutationFn: (stockMovement: IStockMovement) =>
+      stockService.moveStock(stockMovement),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: stockKeys.lists(),

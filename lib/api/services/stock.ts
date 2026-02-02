@@ -1,6 +1,6 @@
 import apiClient from "../client";
 import { PaginatedResponse, PaginationParams } from "@/types/api";
-import { IStock } from "@/models";
+import { IStock, IStockMovement } from "@/models";
 
 export interface IEntrepotWithStocks {
   _id: string;
@@ -28,10 +28,10 @@ export const stockService = {
     return data;
   },
 
-  create: async (stock: Partial<IStock>) => {
+  moveStock: async (stockMovement: IStockMovement) => {
     const { data } = await apiClient.post<IStock>(
-      "/stockage-logistique",
-      stock,
+      "/stockage-logistique/move-stock",
+      stockMovement,
     );
     return data;
   },

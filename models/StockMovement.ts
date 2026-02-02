@@ -1,41 +1,46 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface IStockMovement extends Document {
-  stockId: mongoose.Types.ObjectId;
-  type: string;
-  quantity: number;
-  referenceId: mongoose.Types.ObjectId;
+  entreportDepartId: mongoose.Types.ObjectId;
+  entrepotDestinationId: mongoose.Types.ObjectId;
+  products: {
+    productId: mongoose.Types.ObjectId;
+    quantity: number;
+  }[];
+  movedAt: Date;
+  movedBy?: mongoose.Types.ObjectId;
   createdAt: Date;
+  updatedAt: Date;
 }
 
 const StockMovementSchema = new Schema<IStockMovement>(
   {
-    stockId: {
+    entreportDepartId: {
       type: Schema.Types.ObjectId,
-      ref: "Stock",
+      ref: "Warehouse",
       required: true,
     },
-    type: {
-      type: String,
-      required: true,
-    },
-    quantity: {
-      type: Number,
-      required: true,
-    },
-    referenceId: {
+    entrepotDestinationId: {
       type: Schema.Types.ObjectId,
+      ref: "Warehouse",
       required: true,
     },
-    createdAt: {
-      type: Date,
-      required: true,
-      default: Date.now,
-    },
+    products: [
+      {
+        productId: {
+          type: Schema.Types.ObjectId,
+          ref: "Product",
+          required: true,
+        },
+        quantity: { type: Number, required: true },
+      },
+    ],
+    movedAt: { type: Date, required: true },
+    movedBy: { type: Schema.Types.ObjectId, ref: "User" },
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Index for efficient queries by stock

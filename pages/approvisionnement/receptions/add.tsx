@@ -7,11 +7,15 @@ import { FormBuilder, FormConfig } from "@/components/forms";
 import toast from "react-hot-toast";
 import { useRouter } from "next/router";
 import { useCreateReception } from "@/lib/api/hooks/useReception";
+import { useEntrepots } from "@/lib/api/hooks/useEntrepots";
 
 function AddReceptions() {
   const { t } = useTranslation("common");
   const router = useRouter();
   const createReception = useCreateReception();
+
+  // entrepos (entrepotId, entrepotName)
+  const { data: entrepots } = useEntrepots();
 
   const formConfig: FormConfig = {
     numberCols: 2,
@@ -20,6 +24,16 @@ function AddReceptions() {
         label: "",
         name: "letterOfCreditId",
         type: "hidden",
+      },
+      {
+        label: "Entrepôt de réception",
+        name: "entrepotId",
+        type: "select",
+        options: ((entrepots?.data as any) ?? []).map((e: any) => ({
+          label: e.name,
+          value: e._id,
+        })),
+        isRequired: true,
       },
       {
         label: "Date de réception",
@@ -48,6 +62,7 @@ function AddReceptions() {
       try {
         const payload = {
           letterOfCreditId: data.letterOfCreditId,
+          entrepotId: data.entrepotId,
           receivedAt: data.receivedAt,
           receivedProducts,
           hasDamages: false,
