@@ -2,10 +2,15 @@ import { withAppLayout } from "@/components/layout/withAppLayout";
 import { GetServerSidePropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useRouter } from "next/router";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useTranslation } from "next-i18next";
 import { IUser } from "@/models";
 import { useSession } from "next-auth/react";
+import { FormBuilder } from "@/components/forms";
+import type { FormConfig } from "@/components/forms/types";
+import { useUpdateUtilisateur } from "@/lib/api/hooks/useUtilisateurs";
+import { useRoles } from "@/lib/api/hooks/useRoles";
+import { useInstitutions } from "@/lib/api/hooks/useInstitutions";
 
 function Profile() {
   const router = useRouter();
@@ -14,6 +19,91 @@ function Profile() {
   const [utilisateur, setUtilisateur] = useState<IUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [isPasswordMode, setIsPasswordMode] = useState(false);
+  const formRef = useRef<any>(null);
+  const passwordFormRef = useRef<any>(null);
+  const updateMutation = useUpdateUtilisateur();
+  const { data: roles } = useRoles();
+  const { data: institutions } = useInstitutions();
+
+  const isActives = [
+    { _id: "true", name: tCommon("active") },
+    { _id: "false", name: tCommon("inactive") },
+  ];
+
+  const passwordFormConfig: FormConfig = {
+    groups: [
+      {
+        fields: [
+          {
+            name: "currentPassword",
+            type: "password",
+            label: tCommon("currentPassword"),
+            isRequired: true,
+          },
+          {
+            name: "newPassword",
+            type: "password",
+            label: tCommon("newPassword"),
+            isRequired: true,
+            validation: {
+              minLength: 6,
+            },
+          },
+          {
+            name: "confirmPassword",
+            type: "password",
+            label: tCommon("confirmPassword"),
+            isRequired: true,
+          },
+        ],
+      },
+    ],
+    submitButtonText: tCommon("save"),
+    hasResetButton: true,
+    resetButtonText: tCommon("cancel"),
+    onSubmit: async (data) => {
+      try {
+        if (data.newPassword !== data.confirmPassword) {
+          setError(tCommon("passwordMismatch") || "Passwords do not match");
+          return;
+        }
+
+        const response = await fetch("/api/users/profile/password", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({
+            currentPassword: data.currentPassword,
+            newPassword: data.newPassword,
+          }),
+        });
+
+        const responseData = await response.json();
+
+        if (!response.ok) {
+          console.error("API Error Response:", {
+            status: response.status,
+            statusText: response.statusText,
+            data: responseData,
+          });
+          throw new Error(responseData?.message || "Failed to update password");
+        }
+
+        setIsPasswordMode(false);
+        setError(null);
+        if (passwordFormRef.current) {
+          passwordFormRef.current.resetForm();
+        }
+      } catch (error) {
+        console.error("Failed to update password:", error);
+        setError(error instanceof Error ? error.message : "An error occurred");
+      }
+    },
+  };
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -43,6 +133,134 @@ function Profile() {
     fetchProfile();
   }, [session]);
 
+  // Update form values when user data is loaded
+  useEffect(() => {
+    if (utilisateur && formRef.current && isEditMode) {
+      formRef.current.reset({
+        fullName: utilisateur.fullName,
+        userName: utilisateur.userName,
+        phoneNumber: utilisateur.phoneNumber,
+        email: utilisateur.email,
+        isActive: utilisateur.isActive ? "true" : "false",
+        role:
+          typeof utilisateur.roleId === "object" && utilisateur.roleId !== null
+            ? (utilisateur.roleId as any)._id
+            : utilisateur.roleId,
+        institution:
+          typeof utilisateur.institutionId === "object" &&
+          utilisateur.institutionId !== null
+            ? (utilisateur.institutionId as any)._id
+            : utilisateur.institutionId,
+      });
+    }
+  }, [utilisateur, isEditMode]);
+
+  const formConfig: FormConfig = {
+    groups: [
+      {
+        fields: [
+          {
+            name: "fullName",
+            type: "text",
+            label: tCommon("fullName"),
+            isRequired: true,
+          },
+          {
+            name: "userName",
+            type: "text",
+            label: tCommon("userName"),
+            isRequired: true,
+          },
+          {
+            name: "phoneNumber",
+            type: "text",
+            label: tCommon("phoneNumber"),
+            isRequired: true,
+          },
+          {
+            name: "email",
+            type: "text",
+            label: tCommon("email"),
+            isRequired: true,
+          },
+          {
+            name: "isActive",
+            type: "select",
+            label: tCommon("isActive"),
+            options: (isActives || []).map((isActive: any) => ({
+              label: isActive.name,
+              value: isActive._id,
+            })),
+            isRequired: true,
+          },
+          {
+            name: "role",
+            type: "select",
+            label: tCommon("role"),
+            options: (roles || []).map((role: any) => ({
+              label: role.name,
+              value: role._id,
+            })),
+            isRequired: true,
+          },
+          {
+            name: "institution",
+            type: "select",
+            label: tCommon("institution"),
+            options: (institutions || []).map((institution: any) => ({
+              label: institution.name,
+              value: institution._id,
+            })),
+            isRequired: true,
+          },
+        ],
+      },
+    ],
+    submitButtonText: tCommon("save"),
+    hasResetButton: true,
+    resetButtonText: tCommon("cancel"),
+    onSubmit: async (data) => {
+      try {
+        const submitData = {
+          fullName: data.fullName,
+          userName: data.userName,
+          phoneNumber: data.phoneNumber,
+          email: data.email,
+          isActive: data.isActive === "true",
+          roleId: data.role,
+          institutionId: data.institution,
+        };
+
+        const response = await fetch("/api/users/profile", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify(submitData),
+        });
+
+        const responseData = await response.json();
+
+        if (!response.ok) {
+          console.error("API Error Response:", {
+            status: response.status,
+            statusText: response.statusText,
+            data: responseData,
+          });
+          throw new Error(responseData?.message || "Failed to update profile");
+        }
+
+        setUtilisateur(responseData);
+        setIsEditMode(false);
+        setError(null);
+      } catch (error) {
+        console.error("Failed to update profile:", error);
+        setError(error instanceof Error ? error.message : "An error occurred");
+      }
+    },
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
@@ -52,10 +270,12 @@ function Profile() {
               <div className="w-3 h-3 bg-primary/90 rounded-full animate-bounce"></div>
               <div
                 className="w-3 h-3 bg-primary/90 rounded-full animate-bounce"
-                style={{ animationDelay: "0.1s" }}></div>
+                style={{ animationDelay: "0.1s" }}
+              ></div>
               <div
                 className="w-3 h-3 bg-primary/90 rounded-full animate-bounce"
-                style={{ animationDelay: "0.2s" }}></div>
+                style={{ animationDelay: "0.2s" }}
+              ></div>
             </div>
             <p className="text-center text-gray-600 mt-4">
               {tCommon("loading")}
@@ -77,7 +297,8 @@ function Profile() {
                   className="w-8 h-8 text-red-600"
                   fill="none"
                   stroke="currentColor"
-                  viewBox="0 0 24 24">
+                  viewBox="0 0 24 24"
+                >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -109,9 +330,52 @@ function Profile() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/10 via-primary/10 to-primary/10 p-4 md:p-8">
       <div className="max-w-5xl mx-auto space-y-6">
-        {/* Header Card with Avatar */}
+        {/* Header Card with Avatar and Edit Button */}
         <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
-          <div className="h-32 bg-gradient-to-r from-primary/50 via-primary/90 to-primary/90"></div>
+          <div className="h-32 bg-gradient-to-r from-primary/50 via-primary/90 to-primary/90 flex justify-end items-start p-4 gap-2">
+            {!isEditMode && !isPasswordMode && (
+              <>
+                <button
+                  onClick={() => setIsPasswordMode(true)}
+                  className="bg-white text-primary px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition-colors flex items-center gap-2"
+                >
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                    />
+                  </svg>
+                  {tCommon("changePassword")}
+                </button>
+                <button
+                  onClick={() => setIsEditMode(true)}
+                  className="bg-white text-primary px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition-colors flex items-center gap-2"
+                >
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                    />
+                  </svg>
+                  {tCommon("profile")}
+                </button>
+              </>
+            )}
+          </div>
           <div className="px-6 md:px-8 pb-8">
             <div className="flex flex-col md:flex-row items-center md:items-end -mt-16 md:-mt-12 space-y-4 md:space-y-0 md:space-x-6">
               <div className="w-28 h-28 bg-gradient-to-br from-primary/90 to-primary/90 rounded-2xl shadow-lg flex items-center justify-center text-white text-3xl font-bold ring-4 ring-white">
@@ -129,6 +393,66 @@ function Profile() {
           </div>
         </div>
 
+        {/* Error Message */}
+        {error && (
+          <div className="bg-red-50 border border-red-200 rounded-2xl shadow-lg p-6">
+            <div className="flex items-start gap-4">
+              <div className="flex-shrink-0">
+                <svg
+                  className="w-5 h-5 text-red-600"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <p className="text-red-800 font-medium">{error}</p>
+              </div>
+              <button
+                onClick={() => setError(null)}
+                className="text-red-400 hover:text-red-600"
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Edit Form */}
+        {isEditMode && (
+          <div className="bg-white rounded-2xl shadow-xl p-6">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">
+              {tCommon("editProfile")}
+            </h2>
+            <FormBuilder ref={formRef} {...formConfig} />
+          </div>
+        )}
+
+        {/* Password Form */}
+        {isPasswordMode && (
+          <div className="bg-white rounded-2xl shadow-xl p-6">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">
+              {tCommon("changePassword")}
+            </h2>
+            <FormBuilder ref={passwordFormRef} {...passwordFormConfig} />
+          </div>
+        )}
+
         {/* Info Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Contact Information */}
@@ -139,7 +463,8 @@ function Profile() {
                   className="w-5 h-5 text-white"
                   fill="none"
                   stroke="currentColor"
-                  viewBox="0 0 24 24">
+                  viewBox="0 0 24 24"
+                >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -162,7 +487,8 @@ function Profile() {
                     className="w-4 h-4 text-gray-400"
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24">
+                    viewBox="0 0 24 24"
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -184,7 +510,8 @@ function Profile() {
                     className="w-4 h-4 text-gray-400"
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24">
+                    viewBox="0 0 24 24"
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -208,7 +535,8 @@ function Profile() {
                   className="w-5 h-5 text-white"
                   fill="none"
                   stroke="currentColor"
-                  viewBox="0 0 24 24">
+                  viewBox="0 0 24 24"
+                >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -231,7 +559,8 @@ function Profile() {
                     className="w-4 h-4 text-gray-400"
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24">
+                    viewBox="0 0 24 24"
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -256,7 +585,8 @@ function Profile() {
                     className="w-4 h-4 text-gray-400"
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24">
+                    viewBox="0 0 24 24"
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"

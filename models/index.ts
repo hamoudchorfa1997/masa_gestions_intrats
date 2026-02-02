@@ -18,6 +18,8 @@ export { default as Stock } from "./Stock";
 export { default as StockMovement } from "./StockMovement";
 export { default as Ecart } from "./Ecart";
 export { default as Approvisionnement } from "./Approvisionnement";
+export { default as BankTransaction } from "./BankTransaction";
+export { default as Reconciliation } from "./Reconciliation";
 
 // Export types
 export type { IInstitution } from "./Institution";
@@ -39,3 +41,5 @@ export type { IStock } from "./Stock";
 export type { IStockMovement } from "./StockMovement";
 export type { IEcart } from "./Ecart";
 export type { IApprovisionnement } from "./Approvisionnement";
+export type { IBankTransaction } from "./BankTransaction";
+export type { IReconciliation } from "./Reconciliation";

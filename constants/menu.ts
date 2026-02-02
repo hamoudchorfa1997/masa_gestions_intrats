@@ -34,12 +34,6 @@ export const NAVBAR_ITEMS: NavItem[] = [
     icon: "/icons/approvisionnement.svg",
     children: [
       {
-        id: "campagnes",
-        label: "navigation.campaigns",
-        href: "/approvisionnement/campagnes",
-      },
-
-      {
         id: "besoins",
         label: "navigation.besoins",
         href: "/approvisionnement/besoins",
@@ -54,16 +48,16 @@ export const NAVBAR_ITEMS: NavItem[] = [
         label: "navigation.lettres_de_credit",
         href: "/approvisionnement/lettre-credit",
       },
-      {
-        id: "beneficiaires",
-        label: "navigation.beneficiaires",
-        href: "/approvisionnement/beneficiaires",
-      },
-      {
-        id: "fournisseurs",
-        label: "navigation.fournisseurs",
-        href: "/approvisionnement/fournisseurs",
-      },
+      // {
+      //   id: "beneficiaires",
+      //   label: "navigation.beneficiaires",
+      //   href: "/approvisionnement/beneficiaires",
+      // },
+      // {
+      //   id: "fournisseurs",
+      //   label: "navigation.fournisseurs",
+      //   href: "/approvisionnement/fournisseurs",
+      // },
       {
         id: "receptions",
         label: "navigation.receptions",
@@ -124,15 +118,37 @@ export const NAVBAR_ITEMS: NavItem[] = [
     href: "/rapports",
   },
   {
-    id: "administration",
-    label: "navigation.administration",
-    icon: "/icons/administration.svg",
+    id: "settings",
+    label: "navigation.settings",
+    icon: "/icons/settings.svg",
     children: [
       {
-        id: "settings",
-        label: "navigation.settings",
-        href: "/administration/settings",
+        id: "campagnes",
+        label: "navigation.campaigns",
+        href: "/settings/campagnes",
       },
+      {
+        id: "products",
+        label: "navigation.products",
+        href: "/settings/products",
+      },
+      {
+        id: "warehouses",
+        label: "navigation.warehouses",
+        href: "/settings/warehouses",
+      },
+      {
+        id: "fournisseurs",
+        label: "navigation.fournisseurs",
+        href: "/settings/fournisseurs",
+      },
+    ],
+  },
+  {
+    id: "administration",
+    label: "navigation.administration",
+    icon: "/icons/admin.svg",
+    children: [
       {
         id: "utilisateurs",
         label: "navigation.utilisateurs",

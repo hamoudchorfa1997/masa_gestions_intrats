@@ -1,13 +1,13 @@
 import React, { useState, ReactElement } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "next-i18next";
 import { GetServerSidePropsContext, GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/router";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../api/auth/[...nextauth]";
+import { authOptions } from "@/lib/auth/config";
 
 function Login() {
   const [username, setUsername] = useState("");
@@ -17,7 +17,7 @@ function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const { t } = useTranslation();
+  const { t } = useTranslation("common");
   const router = useRouter();
   const isArabic = router.locale === "ar";
 

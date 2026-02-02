@@ -8,6 +8,7 @@ import { format } from "date-fns";
 import { Edit, ArrowLeft } from "lucide-react";
 import { useUtilisateur } from "@/lib/api/hooks/useUtilisateurs";
 import { useTranslation } from "next-i18next";
+import Link from "next/link";
 
 function ViewUtilisateur() {
   const router = useRouter();
@@ -37,20 +38,16 @@ function ViewUtilisateur() {
         <div className="flex gap-3">
           <button
             onClick={() => router.back()}
-            className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
-          >
+            className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200">
             <ArrowLeft className="w-4 h-4" />
             {tCommon("back")}
           </button>
-          <button
-            onClick={() =>
-              router.push(`/administration/utilisateurs/${id}/edit`)
-            }
-            className="flex items-center gap-2 px-4 py-2 text-white bg-green-600 rounded-md hover:bg-green-700"
-          >
+          <Link
+            href={`/administration/utilisateurs/${id}/edit`}
+            className="flex items-center gap-2 px-4 py-2 text-white bg-green-600 rounded-md hover:bg-green-700">
             <Edit className="w-4 h-4" />
             {tCommon("edit")}
-          </button>
+          </Link>
         </div>
       </div>
 

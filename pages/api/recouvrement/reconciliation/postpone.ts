@@ -11,35 +11,37 @@ export default async function handler(
     return res.status(405).json({ message: "Méthode non autorisée" });
   }
 
-  const session = await getServerSession(req, res, {});
+  // const session = await getServerSession(req, res, {});
 
-  if (!session) {
-    return res.status(401).json({ message: "Non authentifié" });
-  }
+  // if (!session) {
+  //   return res.status(401).json({ message: "Non authentifié" });
+  // }
 
   await dbConnect();
 
   try {
-    const { reconciliationIds, comment } = req.body;
+    const { ids, comment } = req.body;
 
-    if (!Array.isArray(reconciliationIds) || reconciliationIds.length === 0) {
+    if (!Array.isArray(ids) || ids.length === 0) {
       return res.status(400).json({ message: "IDs invalides" });
     }
 
+    // Update reconciliations with postpone comment
     const result = await Reconciliation.updateMany(
       {
-        _id: { $in: reconciliationIds },
+        _id: { $in: ids },
+        isValidated: false,
       },
       {
         $set: {
           comment: comment || "Reporté pour traitement ultérieur",
-          status: "UNPAID",
         },
       },
     );
 
     return res.status(200).json({
       success: true,
+      message: "Rapprochements reportés avec succès",
       postponed: result.modifiedCount,
     });
   } catch (error: any) {

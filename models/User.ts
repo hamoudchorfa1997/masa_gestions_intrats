@@ -1,4 +1,6 @@
 import mongoose, { Schema, Document } from "mongoose";
+import { IRole } from "./Role";
+import { IInstitution } from "./Institution";
 
 export interface IUser extends Document {
   fullName: string;
@@ -10,6 +12,14 @@ export interface IUser extends Document {
   institutionId: mongoose.Types.ObjectId;
   isActive: boolean;
   createdAt: Date;
+}
+
+export interface IUserPopulated extends Omit<
+  IUser,
+  "roleId" | "institutionId"
+> {
+  roleId: IRole;
+  institutionId: IInstitution;
 }
 
 const UserSchema = new Schema<IUser>(

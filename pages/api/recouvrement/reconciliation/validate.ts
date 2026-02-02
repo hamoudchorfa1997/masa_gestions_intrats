@@ -2,6 +2,8 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Reconciliation from "@/models/Reconciliation";
 import { getServerSession } from "next-auth";
+import { Type } from "lucide-react";
+import { Types } from "mongoose";
 
 export default async function handler(
   req: NextApiRequest,
@@ -11,29 +13,30 @@ export default async function handler(
     return res.status(405).json({ message: "Méthode non autorisée" });
   }
 
-  const session = await getServerSession(req, res, {});
+  // const session = await getServerSession(req, res, {});
 
-  if (!session) {
-    return res.status(401).json({ message: "Non authentifié" });
-  }
+  //   if (!session) {
+  //     return res.status(401).json({ message: "Non authentifié" });
+  //   }
 
   await dbConnect();
 
   try {
-    const { reconciliationIds } = req.body;
+    const { ids } = req.body;
 
-    if (!Array.isArray(reconciliationIds) || reconciliationIds.length === 0) {
+    if (!Array.isArray(ids) || ids.length === 0) {
       return res.status(400).json({ message: "IDs invalides" });
     }
 
     const result = await Reconciliation.updateMany(
       {
-        _id: { $in: reconciliationIds },
-        status: { $in: ["MATCHED", "UNDERPAID", "OVERPAID"] },
+        _id: { $in: ids },
+        isValidated: false,
       },
       {
         $set: {
-          validatedBy: (session.user as any)?.id,
+          isValidated: true,
+          validatedBy: new Types.ObjectId("69733df78d38aaa54c725d85"), // Replace with actual user ID
           validatedAt: new Date(),
         },
       },

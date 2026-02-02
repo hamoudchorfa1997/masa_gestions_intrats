@@ -55,6 +55,14 @@ function AddUtilisateur() {
         label: t("password"),
         placeholder: "Ex: ********",
         isRequired: true,
+        validation: {
+          custom: (value) => {
+            if (value && value.length < 6) {
+              return "Le mot de passe doit contenir au moins 6 caractères";
+            }
+            return true;
+          },
+        },
       },
       {
         name: "confirmPassword",
@@ -90,7 +98,6 @@ function AddUtilisateur() {
         isRequired: true,
       },
     ],
-    submitButtonText: "Créer",
     onSubmit: async (data) => {
       try {
         if (data.password !== data.confirmPassword) {
@@ -101,12 +108,23 @@ function AddUtilisateur() {
           return;
         }
         const { confirmPassword, ...submissionData } = data;
-        await toast.promise(createMutation.mutateAsync(submissionData), {
-          loading: "Création de l'utilisateur...",
-          success: "Utilisateur créé avec succès",
-          error: (err) => err.message || "Erreur lors de la création",
-        });
-        router.push("/administration/utilisateurs");
+        try {
+          await toast.promise(createMutation.mutateAsync(submissionData), {
+            loading: "Création de l'utilisateur...",
+            success: "Utilisateur créé avec succès",
+            error: (err: any) => {
+              // Handle API error response
+              if (err.response?.data?.message) {
+                return err.response.data.message;
+              }
+              return err.message || "Erreur lors de la création";
+            },
+          });
+          router.push("/administration/utilisateurs");
+        } catch (error: any) {
+          // Error is already handled by toast.promise
+          console.error("Failed to create user", error);
+        }
       } catch (error) {
         console.error("Failed to create user", error);
       }

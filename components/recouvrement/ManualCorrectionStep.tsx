@@ -2,6 +2,10 @@ import React, { useState, useEffect } from "react";
 import { useTranslation } from "next-i18next";
 import { Search, Edit2, Save, X, AlertCircle } from "lucide-react";
 import { Table } from "@/components/tables";
+import {
+  useReconciliations,
+  useUpdateReconciliation,
+} from "@/lib/api/hooks/useRecouvrements";
 
 interface ManualCorrectionStepProps {
   onNext: () => void;
@@ -13,41 +17,22 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
   onBack,
 }) => {
   const { t } = useTranslation("common");
-  const [reconciliations, setReconciliations] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<any>({});
 
-  useEffect(() => {
-    loadReconciliations();
-  }, [statusFilter, searchTerm]);
+  const { data: reconciliationsData, isLoading: loading } = useReconciliations({
+    search: searchTerm || undefined,
+    ...(statusFilter !== "ALL" && { status: statusFilter }),
+  } as any);
 
-  const loadReconciliations = async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (statusFilter !== "ALL") params.append("status", statusFilter);
-      if (searchTerm) params.append("search", searchTerm);
+  const updateMutation = useUpdateReconciliation();
 
-      const response = await fetch(
-        `/api/recouvrement/reconciliation?${params.toString()}`,
-      );
-      const data = await response.json();
-      //   setReconciliations(data.reconciliations || []);
-      setReconciliations(
-        (data.reconciliations || []).map((r: any) => ({
-          ...r,
-          id: r._id,
-        })),
-      );
-    } catch (error) {
-      console.error("Error loading reconciliations:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const reconciliations = (reconciliationsData?.data || []).map((r: any) => ({
+    ...r,
+    id: r._id,
+  }));
 
   const handleEdit = (reconciliation: any) => {
     setEditingId(reconciliation._id);
@@ -61,7 +46,7 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
   const handleSave = async (id: string) => {
     try {
       const expectedAmount =
-        reconciliations.find((r) => r._id === id)?.expectedAmount || 0;
+        reconciliations.find((r: any) => r.id === id)?.expectedAmount || 0;
       const difference = editForm.paidAmount - expectedAmount;
 
       let newStatus = editForm.status;
@@ -73,20 +58,16 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
         newStatus = "OVERPAID";
       }
 
-      const response = await fetch(`/api/recouvrement/reconciliation/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      await updateMutation.mutateAsync({
+        id,
+        data: {
           ...editForm,
           difference,
           status: newStatus,
-        }),
+        },
       });
 
-      if (response.ok) {
-        setEditingId(null);
-        loadReconciliations();
-      }
+      setEditingId(null);
     } catch (error) {
       console.error("Error saving:", error);
     }
@@ -102,7 +83,9 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
       MATCHED: "bg-green-100 text-green-800",
       UNDERPAID: "bg-orange-100 text-orange-800",
       OVERPAID: "bg-yellow-100 text-yellow-800",
+      PARTIALLY_PAID: "bg-blue-100 text-blue-800",
       UNPAID: "bg-red-100 text-red-800",
+      UNMATCHED_BANK_TRANSACTION: "bg-purple-100 text-purple-800",
     };
 
     return (
@@ -151,8 +134,6 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
       key: "paidAmount",
       header: t("recouvrement.paid_amount"),
       cell: (row: any) => {
-        console.log("ROW paidAmount:", row.row.original.paidAmount);
-
         return editingId === row.row.original.id ? (
           <input
             type="number"
@@ -163,7 +144,9 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
                 paidAmount: Number(e.target.value),
               })
             }
-            className="w-full px-2 py-1 border rounded"
+            autoFocus
+            onClick={(e) => e.stopPropagation()}
+            className="w-full px-2 py-1 border rounded focus:ring-2 focus:ring-primary"
           />
         ) : (
           <span className="text-gray-900">
@@ -215,8 +198,9 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
             onChange={(e) =>
               setEditForm({ ...editForm, comment: e.target.value })
             }
+            onClick={(e) => e.stopPropagation()}
             placeholder={t("recouvrement.add_comment")}
-            className="w-full px-2 py-1 border rounded"
+            className="w-full px-2 py-1 border rounded focus:ring-2 focus:ring-primary"
           />
         ) : (
           <span className="text-sm text-gray-600">
@@ -229,10 +213,10 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
       key: "actions",
       header: t("common.actions"),
       cell: (row: any) =>
-        editingId === row._id ? (
+        editingId === row.row.original._id ? (
           <div className="flex gap-2">
             <button
-              onClick={() => handleSave(row._id)}
+              onClick={() => handleSave(row.row.original._id)}
               className="p-1 text-green-600 hover:bg-green-50 rounded"
               title={t("common.save")}
             >
@@ -248,8 +232,8 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
           </div>
         ) : (
           <button
-            onClick={() => handleEdit(row)}
-            className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+            onClick={() => handleEdit(row.row.original)}
+            className="p-1 text-primary hover:bg-primary/10 rounded"
             title={t("common.edit")}
           >
             <Edit2 className="w-4 h-4" />
@@ -282,13 +266,13 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
             placeholder={t("recouvrement.search_invoice")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500"
+            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500"
+          className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary"
         >
           <option value="ALL">{t("recouvrement.all_status")}</option>
           <option value="MATCHED">{t("recouvrement.status.MATCHED")}</option>
@@ -296,7 +280,13 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
             {t("recouvrement.status.UNDERPAID")}
           </option>
           <option value="OVERPAID">{t("recouvrement.status.OVERPAID")}</option>
+          <option value="PARTIALLY_PAID">
+            {t("recouvrement.status.PARTIALLY_PAID")}
+          </option>
           <option value="UNPAID">{t("recouvrement.status.UNPAID")}</option>
+          <option value="UNMATCHED_BANK_TRANSACTION">
+            {t("recouvrement.status.UNMATCHED_BANK_TRANSACTION")}
+          </option>
         </select>
       </div>
 
@@ -319,7 +309,7 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
         </button>
         <button
           onClick={onNext}
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex-1"
+          className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 flex-1"
         >
           {t("recouvrement.continue_to_validation")}
         </button>

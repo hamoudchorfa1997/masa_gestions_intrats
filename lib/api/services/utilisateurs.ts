@@ -1,6 +1,6 @@
 import apiClient from "../client";
 import { PaginatedResponse, PaginationParams } from "@/types/api";
-import { IUser } from "@/models";
+import { IUser, IUserPopulated } from "@/models/User";
 
 export const utilisateurService = {
   getAll: async (params?: PaginationParams) => {
@@ -11,7 +11,7 @@ export const utilisateurService = {
   },
 
   getById: async (id: string) => {
-    const { data } = await apiClient.get<IUser>(`/users/${id}`);
+    const { data } = await apiClient.get<IUserPopulated>(`/users/${id}`);
     return data;
   },
 

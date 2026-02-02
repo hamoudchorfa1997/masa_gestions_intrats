@@ -1,6 +1,8 @@
 import React, { useState, useRef } from "react";
 import { useTranslation } from "next-i18next";
 import { Upload, FileText, AlertCircle, CheckCircle } from "lucide-react";
+import { useImportBankTransactions } from "@/lib/api/hooks/useRecouvrements";
+import * as XLSX from "xlsx";
 
 interface ImportStepProps {
   onImportComplete: (data: any) => void;
@@ -13,10 +15,10 @@ export const ImportStep: React.FC<ImportStepProps> = ({
 }) => {
   const { t } = useTranslation("common");
   const [file, setFile] = useState<File | null>(null);
-  const [importing, setImporting] = useState(false);
-  const [result, setResult] = useState<any>(null);
   const [error, setError] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const importMutation = useImportBankTransactions();
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -41,38 +43,16 @@ export const ImportStep: React.FC<ImportStepProps> = ({
   const handleImport = async () => {
     if (!file) return;
 
-    setImporting(true);
-    setError("");
-
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const response = await fetch(
-        "/api/recouvrement/bank-transactions/import",
-        {
-          method: "POST",
-          body: formData,
-        },
-      );
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setResult(data);
-        onImportComplete(data);
-      } else {
-        setError(data.message || t("recouvrement.import.error"));
-      }
+      const data = await importMutation.mutateAsync(file);
+      onImportComplete(data);
     } catch (err: any) {
-      setError(err.message || t("recouvrement.import.error"));
-    } finally {
-      setImporting(false);
+      setError(err.response?.data?.message || t("recouvrement.import.error"));
     }
   };
 
   const handleDownloadTemplate = () => {
-    // Create Excel template using simple data structure
+    // Create Excel template with sample data
     const template = [
       {
         reference: "REF001",
@@ -92,23 +72,17 @@ export const ImportStep: React.FC<ImportStepProps> = ({
       },
     ];
 
-    // Convert to CSV for simple download
-    const headers = "reference,amount,paidAt,source,invoiceNumber,label\n";
-    const rows = template
-      .map(
-        (row) =>
-          `${row.reference},${row.amount},${row.paidAt},${row.source},${row.invoiceNumber},${row.label}`,
-      )
-      .join("\n");
-    const csvContent = headers + rows;
+    // Create a new workbook
+    const workbook = XLSX.utils.book_new();
 
-    const blob = new Blob([csvContent], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "template_import_transactions.csv";
-    a.click();
-    URL.revokeObjectURL(url);
+    // Convert data to worksheet
+    const worksheet = XLSX.utils.json_to_sheet(template);
+
+    // Add worksheet to workbook
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Transactions");
+
+    // Generate Excel file and trigger download
+    XLSX.writeFile(workbook, "template_import_transactions.xlsx");
   };
 
   return (
@@ -133,7 +107,7 @@ export const ImportStep: React.FC<ImportStepProps> = ({
         </div>
       </div>
 
-      <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-green-500 transition-colors">
+      <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-primary transition-colors">
         <input
           ref={fileInputRef}
           type="file"
@@ -148,7 +122,7 @@ export const ImportStep: React.FC<ImportStepProps> = ({
             <div>
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
               >
                 {t("recouvrement.import.select_file")}
               </button>
@@ -159,7 +133,7 @@ export const ImportStep: React.FC<ImportStepProps> = ({
           </div>
         ) : (
           <div className="space-y-4">
-            <FileText className="w-12 h-12 text-green-600 mx-auto" />
+            <FileText className="w-12 h-12 text-primary mx-auto" />
             <div>
               <p className="font-medium text-gray-900">{file.name}</p>
               <p className="text-sm text-gray-500">
@@ -170,7 +144,7 @@ export const ImportStep: React.FC<ImportStepProps> = ({
               <button
                 onClick={() => {
                   setFile(null);
-                  setResult(null);
+                  setError("");
                   if (fileInputRef.current) fileInputRef.current.value = "";
                 }}
                 className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
@@ -179,10 +153,10 @@ export const ImportStep: React.FC<ImportStepProps> = ({
               </button>
               <button
                 onClick={handleImport}
-                disabled={importing}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-400 transition-colors"
+                disabled={importMutation.isPending}
+                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:bg-gray-400 transition-colors"
               >
-                {importing
+                {importMutation.isPending
                   ? t("recouvrement.import.importing")
                   : t("recouvrement.import.import")}
               </button>
@@ -200,7 +174,7 @@ export const ImportStep: React.FC<ImportStepProps> = ({
         </div>
       )}
 
-      {result && (
+      {importMutation.isSuccess && importMutation.data && (
         <div className="bg-green-50 border border-green-200 rounded-lg p-4">
           <div className="flex items-start gap-3">
             <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
@@ -210,20 +184,23 @@ export const ImportStep: React.FC<ImportStepProps> = ({
               </h4>
               <div className="mt-2 space-y-1 text-sm text-green-700">
                 <p>
-                  {t("recouvrement.import.imported")}: {result.imported}
+                  {t("recouvrement.import.imported")}:{" "}
+                  {importMutation.data.imported}
                 </p>
                 <p>
-                  {t("recouvrement.import.duplicates")}: {result.duplicates}
+                  {t("recouvrement.import.duplicates")}:{" "}
+                  {importMutation.data.duplicates}
                 </p>
-                {result.errors > 0 && (
+                {importMutation.data.errors > 0 && (
                   <p>
-                    {t("recouvrement.import.errors")}: {result.errors}
+                    {t("recouvrement.import.errors")}:{" "}
+                    {importMutation.data.errors}
                   </p>
                 )}
               </div>
               <button
                 onClick={onNext}
-                className="mt-4 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                className="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"
               >
                 {t("recouvrement.continue_to_reconciliation")}
               </button>

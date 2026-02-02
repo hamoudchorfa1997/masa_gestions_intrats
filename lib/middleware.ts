@@ -1,14 +1,16 @@
 import { withAuth } from "next-auth/middleware";
-import { NextResponse } from "next/server";
 
 export default withAuth(
   function middleware(req) {
     // Cette fonction sera appelée si l'utilisateur est authentifié
-    return NextResponse.next();
+    return;
   },
   {
     callbacks: {
       authorized: ({ token }) => !!token,
+    },
+    pages: {
+      signIn: "/auth/login",
     },
   },
 );
