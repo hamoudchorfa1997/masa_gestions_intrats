@@ -7,11 +7,13 @@ import {
   useCampagnes,
   useCampagneBeneficiaires,
 } from "@/lib/api/hooks/useCampagnes";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import toast from "react-hot-toast";
 import { useAutorisationAchat } from "@/lib/api/hooks/useAutorisationAchat";
 import apiClient from "@/lib/api/client";
 import { Image as ImageIcon, ChevronRight, AlertCircle } from "lucide-react";
+import { FormBuilder } from "@/components/forms";
+import type { FormConfig } from "@/components/forms/types";
 
 function PayerBeneficiaire() {
   const { t } = useTranslation("common");
@@ -27,10 +29,9 @@ function PayerBeneficiaire() {
   const [beneficiaire, setBeneficiaire] = useState<any>(null);
   const [quantities, setQuantities] = useState<{ [key: string]: number }>({});
   const [paymentType, setPaymentType] = useState<"CASH" | "OTHER">("CASH");
-  const [paymentMode, setPaymentMode] = useState<string>("BANK_TRANSFER");
   const [paymentProof, setPaymentProof] = useState<string>("");
-  const [proofFile, setProofFile] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const paymentFormRef = useRef<any>(null);
 
   useEffect(() => {
     if (campaignsData?.data && campaignId) {
@@ -115,6 +116,34 @@ function PayerBeneficiaire() {
 
   const hasMissingPricing = pricingDetails.some((p) => !p.hasPricing);
 
+  // FormBuilder config for payment proof
+  const paymentFormConfig: FormConfig = {
+    numberCols: 1,
+    groups: [
+      {
+        fields: [
+          {
+            name: "paymentProof",
+            type: "file",
+            accept: "image/*,application/pdf",
+            label: "Preuve de paiement (document)",
+            isRequired: false,
+            resourceType: "payment-proof",
+            subFolder: beneficiaire?._id || "",
+            placeholder:
+              "Cliquez pour télécharger un document (PDF, PNG, JPG - Max 5MB)",
+          },
+        ],
+      },
+    ],
+    submitButtonText: "",
+    hasResetButton: false,
+    hasSubmitButton: false,
+    onSubmit: async (data: any) => {
+      setPaymentProof(data.paymentProof);
+    },
+  };
+
   const handleSubmit = async () => {
     if (!isValidated) {
       return toast.error("Le bénéficiaire doit être validé avant l'achat.");
@@ -134,8 +163,34 @@ function PayerBeneficiaire() {
       );
     }
 
+    let finalPaymentProof = paymentProof;
+
+    // For OTHER payment type, trigger FormBuilder submit to get uploaded file URL
+    if (paymentType === "OTHER" && paymentFormRef.current) {
+      try {
+        console.log("Calling submitForm...");
+        const formData = await paymentFormRef.current.submitForm();
+        console.log("Form data received:", formData);
+        if (formData && formData.paymentProof) {
+          finalPaymentProof = formData.paymentProof;
+          setPaymentProof(formData.paymentProof);
+          console.log("Payment proof set:", finalPaymentProof);
+        } else {
+          console.error("No payment proof in form data");
+          return toast.error(
+            "Le document de preuve de paiement est obligatoire pour les paiements non-espèces.",
+          );
+        }
+      } catch (error) {
+        console.error("Error submitting form:", error);
+        return toast.error(
+          "Veuillez télécharger un document de preuve de paiement.",
+        );
+      }
+    }
+
     // Validate document proof is required for non-cash payments
-    if (paymentType === "OTHER" && !proofFile) {
+    if (paymentType === "OTHER" && !finalPaymentProof) {
       return toast.error(
         "Le document de preuve de paiement est obligatoire pour les paiements non-espèces.",
       );
@@ -154,8 +209,9 @@ function PayerBeneficiaire() {
           subsidyRate: p.subsidyRate,
         })),
         totalAmount: grandTotal,
-        paymentMode: paymentType === "CASH" ? "CASH" : paymentMode,
-        paymentProof: paymentType === "CASH" ? "CASH_PAYMENT" : paymentProof,
+        paymentMode: paymentType === "CASH" ? "CASH" : "OTHER",
+        paymentProof:
+          paymentType === "CASH" ? "CASH_PAYMENT" : finalPaymentProof,
       };
 
       await toast.promise(apiClient.post("/sales", saleData), {
@@ -373,75 +429,7 @@ function PayerBeneficiaire() {
 
               {paymentType === "OTHER" && (
                 <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Mode de paiement
-                    </label>
-                    <select
-                      value={paymentMode}
-                      onChange={(e) => setPaymentMode(e.target.value)}
-                      className="w-full p-3 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                      disabled={!isValidated}
-                    >
-                      <option value="BANKILY">Bankily</option>
-                      <option value="SEDAD">Sedad</option>
-                      <option value="MASRVI">Masrvi</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Preuve de paiement (document){" "}
-                      <span className="text-red-600">*</span>
-                    </label>
-                    <input
-                      type="file"
-                      accept="image/*,application/pdf"
-                      onChange={(e) =>
-                        setProofFile(e.target.files?.[0] || null)
-                      }
-                      className="hidden"
-                      id="proof-file-upload"
-                      disabled={!isValidated}
-                    />
-                    <label
-                      htmlFor="proof-file-upload"
-                      className={`block w-full p-4 border-2 border-dashed rounded-lg text-center cursor-pointer transition-all ${
-                        proofFile
-                          ? "border-green-500 bg-green-50"
-                          : "border-gray-300 bg-gray-50 hover:border-blue-400 hover:bg-blue-50"
-                      } ${!isValidated ? "opacity-50 cursor-not-allowed" : ""}`}
-                    >
-                      {proofFile ? (
-                        <div className="flex items-center justify-center gap-2 text-green-700 font-medium text-sm">
-                          <svg
-                            className="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                            />
-                          </svg>
-                          {proofFile.name}
-                        </div>
-                      ) : (
-                        <div className="text-gray-600">
-                          <ImageIcon className="w-6 h-6 mx-auto mb-1 text-gray-400" />
-                          <p className="text-sm font-medium">
-                            Cliquez pour télécharger
-                          </p>
-                          <p className="text-xs text-gray-400 mt-1">
-                            PDF, PNG, JPG (Max 5MB)
-                          </p>
-                        </div>
-                      )}
-                    </label>
-                  </div>
+                  <FormBuilder ref={paymentFormRef} {...paymentFormConfig} />
                 </div>
               )}
 
