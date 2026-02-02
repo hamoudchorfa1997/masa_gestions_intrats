@@ -244,6 +244,13 @@
   },
   "Modifier le produit": "تعديل المنتج",
   "Modifier un produit": "تعديل منتج",
+  "en_cours": "قيد التنفيذ",
+  "changePassword": "تغيير كلمة المرور",
+  "newPassword": "كلمة المرور الجديدة",
+  "confirmNewPassword": "تأكيد كلمة المرور الجديدة",
+  "passwordChanged": "تم تغيير كلمة المرور بنجاح",
+  "changePasswordError": "حدث خطأ أثناء تغيير كلمة المرور",
+  "editProfile": "تعديل الملف الشخصي",
   "lettreCredit": {
     "no_new_consultation": "لا توجد مناقصات جديدة متاحة",
     "consultation_launch_date": "تاريخ إطلاق المناقصة",

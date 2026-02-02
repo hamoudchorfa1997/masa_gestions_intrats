@@ -7,7 +7,7 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/router";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../api/auth/[...nextauth]";
+import { authOptions } from "@/lib/auth/config";
 
 function Login() {
   const [username, setUsername] = useState("");
@@ -60,7 +60,8 @@ function Login() {
     <div
       className="min-h-screen relative flex items-center justify-center"
       dir={isArabic ? "rtl" : "ltr"}
-      suppressHydrationWarning>
+      suppressHydrationWarning
+    >
       {/* Background Image - Full Screen */}
       <div className="absolute inset-0 z-0">
         <Image
@@ -76,7 +77,8 @@ function Login() {
       {/* Form Card - Centered */}
       <div
         className={`absolute z-10 w-[90%] sm:w-full max-w-lg min-h-[80vh] mx-2 ${isArabic ? "sm:right-[20%]" : "sm:left-[20%]"} bg-white/60 rounded-lg shadow-xl px-2 sm:px-8 py-16`}
-        suppressHydrationWarning>
+        suppressHydrationWarning
+      >
         {/* Logo Section */}
         <div className="flex flex-col items-center mb-8">
           <div className="mb-4">
@@ -90,7 +92,8 @@ function Login() {
           </div>
           <h1
             className="text-center text-xl font-semibold text-gray-900 my-5"
-            suppressHydrationWarning>
+            suppressHydrationWarning
+          >
             {t("app.title")}
           </h1>
         </div>
@@ -109,7 +112,8 @@ function Login() {
             <label
               htmlFor="username"
               className="block text-sm font-medium text-gray-700 mb-2"
-              suppressHydrationWarning>
+              suppressHydrationWarning
+            >
               {t("auth.username")}
             </label>
             <input
@@ -130,7 +134,8 @@ function Login() {
             <label
               htmlFor="password"
               className="block text-sm font-medium text-gray-700 mb-2"
-              suppressHydrationWarning>
+              suppressHydrationWarning
+            >
               {t("auth.password")}
             </label>
             <div className="relative">
@@ -148,13 +153,15 @@ function Login() {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className={`absolute top-1/2 transform -translate-y-1/2 text-gray-600 hover:text-gray-900 focus:outline-none ${isArabic ? "left-3" : "right-3"}`}
-                disabled={loading}>
+                disabled={loading}
+              >
                 {showPassword ? (
                   <svg
                     className="w-5 h-5"
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24">
+                    viewBox="0 0 24 24"
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -167,7 +174,8 @@ function Login() {
                     className="w-5 h-5"
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24">
+                    viewBox="0 0 24 24"
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -192,7 +200,8 @@ function Login() {
             className="w-full h-12 text-base font-semibold"
             variant="default"
             disabled={loading}
-            suppressHydrationWarning>
+            suppressHydrationWarning
+          >
             {loading ? t("auth.loggingIn") || "Connexion..." : t("auth.login")}
           </Button>
         </form>
