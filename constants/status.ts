@@ -19,6 +19,13 @@ export const CONSULTATION_STATUS = {
 } as const;
 export type ConsultationStatus = keyof typeof CONSULTATION_STATUS;
 
+export const SALE_STATUS = {
+  UNPAID: "UNPAID",
+  PARTIAL: "PARTIAL",
+  PAID: "PAID",
+} as const;
+export type SaleStatus = (typeof SALE_STATUS)[keyof typeof SALE_STATUS];
+
 export const statusColorMap: Record<ConsultationStatus, any> = {
   OPEN: "bg-blue-100 text-blue-800",
   INVITED_SUPPLIERS: "bg-yellow-100 text-yellow-800",
@@ -31,3 +38,14 @@ export const statusColorMap: Record<ConsultationStatus, any> = {
   RECEIVED: "bg-emerald-100 text-emerald-800",
   CLOSED: "bg-gray-200 text-gray-700",
 };
+
+export const RAPPROCHEMENT_STATUS = {
+  MATCHED: "MATCHED",
+  UNDERPAID: "UNDERPAID",
+  OVERPAID: "OVERPAID",
+  PARTIALLY_PAID: "PARTIALLY_PAID",
+  UNPAID: "UNPAID",
+  UNMATCHED_BANK_TRANSACTION: "UNMATCHED_BANK_TRANSACTION",
+} as const;
+export type RapprochementStatus =
+  (typeof RAPPROCHEMENT_STATUS)[keyof typeof RAPPROCHEMENT_STATUS];

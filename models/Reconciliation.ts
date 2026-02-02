@@ -1,3 +1,4 @@
+import { RAPPROCHEMENT_STATUS, RapprochementStatus } from "@/constants/status";
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface IReconciliation extends Document {
@@ -7,13 +8,7 @@ export interface IReconciliation extends Document {
   expectedAmount: number;
   paidAmount: number;
   difference: number;
-  status:
-    | "MATCHED"
-    | "UNDERPAID"
-    | "OVERPAID"
-    | "PARTIALLY_PAID"
-    | "UNPAID"
-    | "UNMATCHED_BANK_TRANSACTION";
+  status: RapprochementStatus;
   isValidated: boolean;
   comment?: string;
   validatedBy?: mongoose.Types.ObjectId;
@@ -57,14 +52,7 @@ const ReconciliationSchema = new Schema<IReconciliation>(
     },
     status: {
       type: String,
-      enum: [
-        "MATCHED",
-        "UNDERPAID",
-        "OVERPAID",
-        "PARTIALLY_PAID",
-        "UNPAID",
-        "UNMATCHED_BANK_TRANSACTION",
-      ],
+      enum: RAPPROCHEMENT_STATUS,
       required: true,
       index: true,
     },

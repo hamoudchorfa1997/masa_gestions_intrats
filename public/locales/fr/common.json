@@ -2,7 +2,6 @@
   "app": {
     "title": "Système d'Information de Gestion des Intrants Agricoles"
   },
-
   "navigation": {
     "dashboard": "Tableau de bord",
     "approvisionnement": "Approvisionnement",
@@ -49,7 +48,6 @@
     "french": "Français",
     "arabic": "Arabe"
   },
-
   "all": "Tous",
   "showHideColumns": "Afficher/Masquer les colonnes",
   "showAll": "Tout afficher",
@@ -159,7 +157,11 @@
     },
     "navigation": {
       "receptions": "Réceptions"
-    }
+    },
+    "common": {
+      "back": "Retour"
+    },
+    "filters": "Filtres communs"
   },
   "approvisionnement": {
     "products": "Produits",
@@ -272,7 +274,6 @@
     "unknownConsultation": "Consultation sans nom",
     "selectConsultationFirst": "Veuillez d'abord sélectionner une consultation",
     "consultationInfo": "Informations de la Consultation",
-
     "launchDate": "Date de Lancement",
     "selectedFournisseur": "Fournisseur Sélectionné",
     "status": "Statut",
@@ -285,7 +286,6 @@
     "notFound": "Lettre de crédit non trouvée",
     "goBack": "Retour"
   },
-
   "actions": {
     "actions": "Actions",
     "new": "Nouveau",

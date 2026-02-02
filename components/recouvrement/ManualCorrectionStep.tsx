@@ -1,81 +1,92 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import { useTranslation } from "next-i18next";
-import { Search, Edit2, Save, X, AlertCircle } from "lucide-react";
+import { Search, Save, X, AlertCircle } from "lucide-react";
 import { Table } from "@/components/tables";
 import {
   useReconciliations,
   useUpdateReconciliation,
 } from "@/lib/api/hooks/useRecouvrements";
+import EditableCell from "./EditableCell";
+import { IReconciliation } from "@/models";
 
 interface ManualCorrectionStepProps {
   onNext: () => void;
   onBack: () => void;
 }
 
+type EditedRow = Partial<Pick<IReconciliation, "paidAmount" | "comment">>;
+
 export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
   onNext,
   onBack,
 }) => {
   const { t } = useTranslation("common");
+
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editForm, setEditForm] = useState<any>({});
+
+  const [editedRows, setEditedRows] = useState<Record<string, EditedRow>>({});
 
   const { data: reconciliationsData, isLoading: loading } = useReconciliations({
     search: searchTerm || undefined,
     ...(statusFilter !== "ALL" && { status: statusFilter }),
+    isValidated: false,
   } as any);
 
   const updateMutation = useUpdateReconciliation();
 
-  const reconciliations = (reconciliationsData?.data || []).map((r: any) => ({
-    ...r,
-    id: r._id,
-  }));
+  /** 🔒 Data stable pour éviter le re-render des inputs */
+  const reconciliations = useMemo(() => {
+    return (reconciliationsData?.data || []).map((r: any) => ({
+      ...r,
+      id: r._id,
+    }));
+  }, [reconciliationsData]);
 
-  const handleEdit = (reconciliation: any) => {
-    setEditingId(reconciliation._id);
-    setEditForm({
-      paidAmount: reconciliation.paidAmount,
-      status: reconciliation.status,
-      comment: reconciliation.comment || "",
-    });
-  };
+  // Cell update (local only)
 
-  const handleSave = async (id: string) => {
-    try {
-      const expectedAmount =
-        reconciliations.find((r: any) => r.id === id)?.expectedAmount || 0;
-      const difference = editForm.paidAmount - expectedAmount;
-
-      let newStatus = editForm.status;
-      if (Math.abs(difference) < 0.01) {
-        newStatus = "MATCHED";
-      } else if (difference < 0) {
-        newStatus = "UNDERPAID";
-      } else if (difference > 0) {
-        newStatus = "OVERPAID";
-      }
-
-      await updateMutation.mutateAsync({
-        id,
-        data: {
-          ...editForm,
-          difference,
-          status: newStatus,
+  const handleCellSave = useCallback(
+    (rowId: string, field: "paidAmount" | "comment", value: string) => {
+      setEditedRows((prev) => ({
+        ...prev,
+        [rowId]: {
+          ...prev[rowId],
+          [field]: field === "paidAmount" ? Number(value) : value,
         },
-      });
+      }));
+    },
+    [],
+  );
 
-      setEditingId(null);
-    } catch (error) {
-      console.error("Error saving:", error);
-    }
-  };
+  const handleSaveRow = async (rowId: string) => {
+    const original = reconciliations.find((r: any) => r._id === rowId);
+    const edited = editedRows[rowId];
+    if (!original || !edited) return;
 
-  const handleCancel = () => {
-    setEditingId(null);
-    setEditForm({});
+    const paidAmount = edited.paidAmount ?? Number(original.paidAmount ?? 0);
+    const expectedAmount = Number(original.expectedAmount ?? 0);
+
+    const difference = paidAmount - expectedAmount;
+
+    let status = original.status;
+    if (Math.abs(difference) < 0.01) status = "MATCHED";
+    else if (difference < 0) status = "UNDERPAID";
+    else if (difference > 0) status = "OVERPAID";
+
+    await updateMutation.mutateAsync({
+      id: rowId,
+      data: {
+        paidAmount,
+        difference,
+        status,
+        comment: edited.comment ?? original.comment,
+      },
+    });
+
+    setEditedRows((prev) => {
+      const { [rowId]: _, ...rest } = prev;
+      return rest;
+    });
   };
 
   const getStatusBadge = (status: string) => {
@@ -90,7 +101,9 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
 
     return (
       <span
-        className={`px-2 py-1 text-xs font-medium rounded-full ${colors[status] || "bg-gray-100 text-gray-800"}`}
+        className={`px-2 py-1 text-xs font-medium rounded-full ${
+          colors[status] || "bg-gray-100 text-gray-800"
+        }`}
       >
         {t(`recouvrement.status.${status}`)}
       </span>
@@ -100,71 +113,44 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
   const columns = [
     {
       id: "invoiceNumber",
-      key: "invoiceNumber",
+      accessorKey: "invoiceNumber",
       header: t("recouvrement.invoice_number"),
-      cell: (row: any) => (
-        <span className="font-medium text-gray-900">
-          {row.row.original.invoiceNumber}
-        </span>
-      ),
-    },
-    {
-      id: "beneficiary",
-      key: "beneficiary",
-      header: t("recouvrement.beneficiary"),
-      cell: (row: any) => (
-        <span className="text-gray-700">
-          {row.row.original.saleId?.autorisationAchatId?.beneficiaireId
-            ?.fullName || "-"}
-        </span>
+      cell: ({ row }: any) => (
+        <span className="font-medium">{row.original.invoiceNumber}</span>
       ),
     },
     {
       id: "expectedAmount",
-      key: "expectedAmount",
+      accessorKey: "expectedAmount",
       header: t("recouvrement.expected_amount"),
-      cell: (row: any) => (
-        <span className="text-gray-900">
-          {row.row.original.expectedAmount} MRU
-        </span>
-      ),
+      cell: ({ row }: any) => <span>{row.original.expectedAmount} MRU</span>,
     },
     {
       id: "paidAmount",
-      key: "paidAmount",
+      accessorKey: "paidAmount",
       header: t("recouvrement.paid_amount"),
-      cell: (row: any) => {
-        return editingId === row.row.original.id ? (
-          <input
-            type="number"
-            value={editForm.paidAmount}
-            onChange={(e) =>
-              setEditForm({
-                ...editForm,
-                paidAmount: Number(e.target.value),
-              })
-            }
-            autoFocus
-            onClick={(e) => e.stopPropagation()}
-            className="w-full px-2 py-1 border rounded focus:ring-2 focus:ring-primary"
+      cell: ({ row, getValue }: any) => {
+        const rowId = row.original._id;
+        return (
+          <EditableCell
+            value={String(editedRows[rowId]?.paidAmount ?? getValue() ?? "")}
+            hasError={false}
+            placeholder="0"
+            onSave={(val) => handleCellSave(rowId, "paidAmount", val)}
           />
-        ) : (
-          <span className="text-gray-900">
-            {row.row.original.paidAmount} MRU
-          </span>
         );
       },
     },
-
     {
       id: "difference",
-      key: "difference",
+      accessorKey: "difference",
       header: t("recouvrement.difference"),
-      cell: (row: any) => {
-        const diff =
-          editingId === row.row.original.id
-            ? editForm.paidAmount - row.row.original.expectedAmount
-            : row.row.original.difference;
+      cell: ({ row }: any) => {
+        const rowId = row.original._id;
+        const paid =
+          editedRows[rowId]?.paidAmount ?? Number(row.original.paidAmount ?? 0);
+        const diff = paid - Number(row.original.expectedAmount ?? 0);
+
         return (
           <span
             className={`font-medium ${
@@ -182,97 +168,98 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
     },
     {
       id: "status",
-      key: "status",
+      accessorKey: "status",
       header: t("recouvrement.status_header"),
-      cell: (row: any) => getStatusBadge(row.row.original.status),
+      cell: ({ row }: any) => getStatusBadge(row.original.status),
     },
     {
       id: "comment",
-      key: "comment",
+      accessorKey: "comment",
       header: t("recouvrement.comment"),
-      cell: (row: any) =>
-        editingId === row.row.original.id ? (
-          <input
-            type="text"
-            value={editForm.comment}
-            onChange={(e) =>
-              setEditForm({ ...editForm, comment: e.target.value })
-            }
-            onClick={(e) => e.stopPropagation()}
+      cell: ({ row, getValue }: any) => {
+        const rowId = row.original._id;
+        return (
+          <EditableCell
+            value={editedRows[rowId]?.comment ?? getValue() ?? ""}
+            hasError={false}
             placeholder={t("recouvrement.add_comment")}
-            className="w-full px-2 py-1 border rounded focus:ring-2 focus:ring-primary"
+            onSave={(val) => handleCellSave(rowId, "comment", val)}
           />
-        ) : (
-          <span className="text-sm text-gray-600">
-            {row.row.original.comment || "-"}
-          </span>
-        ),
+        );
+      },
     },
     {
       id: "actions",
-      key: "actions",
       header: t("common.actions"),
-      cell: (row: any) =>
-        editingId === row.row.original._id ? (
+      cell: ({ row }: any) => {
+        const rowId = row.original._id;
+        const isDirty = !!editedRows[rowId];
+
+        if (!isDirty) return null;
+
+        return (
           <div className="flex gap-2">
             <button
-              onClick={() => handleSave(row.row.original._id)}
+              onClick={() => handleSaveRow(rowId)}
               className="p-1 text-green-600 hover:bg-green-50 rounded"
-              title={t("common.save")}
             >
               <Save className="w-4 h-4" />
             </button>
             <button
-              onClick={handleCancel}
+              onClick={() =>
+                setEditedRows((p) => {
+                  const { [rowId]: _, ...rest } = p;
+                  return rest;
+                })
+              }
               className="p-1 text-gray-600 hover:bg-gray-50 rounded"
-              title={t("common.cancel")}
             >
               <X className="w-4 h-4" />
             </button>
           </div>
-        ) : (
-          <button
-            onClick={() => handleEdit(row.row.original)}
-            className="p-1 text-primary hover:bg-primary/10 rounded"
-            title={t("common.edit")}
-          >
-            <Edit2 className="w-4 h-4" />
-          </button>
-        ),
+        );
+      },
     },
   ];
 
+  const paginationData = useMemo(
+    () => ({
+      page: reconciliationsData?.pagination.page || 1,
+      pageSize: reconciliationsData?.pagination.limit || 10,
+      total: reconciliationsData?.pagination.total || 0,
+      totalPages: reconciliationsData?.pagination.totalPages || 0,
+    }),
+    [reconciliationsData],
+  );
+
   return (
     <div className="space-y-6">
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
-          <div>
-            <h3 className="font-medium text-blue-900">
-              {t("recouvrement.correction.title")}
-            </h3>
-            <p className="text-sm text-blue-700 mt-1">
-              {t("recouvrement.correction.description")}
-            </p>
-          </div>
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex gap-3">
+        <AlertCircle className="w-5 h-5 text-blue-600" />
+        <div>
+          <h3 className="font-medium text-blue-900">
+            {t("recouvrement.correction.title")}
+          </h3>
+          <p className="text-sm text-blue-700">
+            {t("recouvrement.correction.description")}
+          </p>
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-4">
+      <div className="flex gap-4">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
           <input
-            type="text"
-            placeholder={t("recouvrement.search_invoice")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary"
+            placeholder={t("recouvrement.search_invoice")}
+            className="w-full pl-10 pr-4 py-2 border rounded-lg"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary"
+          className="px-4 py-2 border rounded-lg"
         >
           <option value="ALL">{t("recouvrement.all_status")}</option>
           <option value="MATCHED">{t("recouvrement.status.MATCHED")}</option>
@@ -280,36 +267,24 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
             {t("recouvrement.status.UNDERPAID")}
           </option>
           <option value="OVERPAID">{t("recouvrement.status.OVERPAID")}</option>
-          <option value="PARTIALLY_PAID">
-            {t("recouvrement.status.PARTIALLY_PAID")}
-          </option>
-          <option value="UNPAID">{t("recouvrement.status.UNPAID")}</option>
-          <option value="UNMATCHED_BANK_TRANSACTION">
-            {t("recouvrement.status.UNMATCHED_BANK_TRANSACTION")}
-          </option>
         </select>
       </div>
 
-      <div className="bg-white border rounded-lg overflow-hidden">
-        <Table
-          data={reconciliations}
-          columns={columns}
-          loading={loading}
-          //   getRowId={(row: any) => row._id}
-          //   emptyMessage={t("recouvrement.no_reconciliations")}
-        />
-      </div>
+      <Table
+        data={reconciliations}
+        columns={columns}
+        loading={loading}
+        pageSizeOptions={[5, 10, 20, 50]}
+        pagination={paginationData}
+      />
 
       <div className="flex gap-3">
-        <button
-          onClick={onBack}
-          className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
-        >
+        <button onClick={onBack} className="px-4 py-2 border rounded-lg">
           {t("common.back")}
         </button>
         <button
           onClick={onNext}
-          className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 flex-1"
+          className="flex-1 px-4 py-2 bg-primary text-white rounded-lg"
         >
           {t("recouvrement.continue_to_validation")}
         </button>
