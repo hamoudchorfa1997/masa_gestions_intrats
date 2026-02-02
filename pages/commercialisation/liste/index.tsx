@@ -15,7 +15,14 @@ import {
   useValidateBeneficiaire,
   useAutorisationAchat,
 } from "@/lib/api/hooks/useAutorisationAchat";
-import { Pencil, CheckCircle, FileText, Loader2, Eye, Banknote } from "lucide-react";
+import {
+  Pencil,
+  CheckCircle,
+  FileText,
+  Loader2,
+  Eye,
+  Banknote,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import { generateAutorisationAchatPDF } from "@/lib/pdf-generator";
 import apiClient from "@/lib/api/client";

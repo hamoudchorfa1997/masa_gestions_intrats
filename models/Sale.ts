@@ -45,7 +45,7 @@ const SoldProductSchema = new Schema<ISoldProduct>(
       required: true,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const PaymentSchema = new Schema<IPayment>(
@@ -67,7 +67,7 @@ const PaymentSchema = new Schema<IPayment>(
       required: false,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const SaleSchema = new Schema<ISale>(
@@ -111,7 +111,7 @@ const SaleSchema = new Schema<ISale>(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 export default mongoose.models.Sale ||

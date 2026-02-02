@@ -7,7 +7,7 @@ import mongoose from "mongoose";
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   await dbConnect();
 
@@ -22,16 +22,13 @@ export default async function handler(
 }
 
 // Get autorisation by beneficiaire and campaign
-async function handleGet(
-  req: NextApiRequest,
-  res: NextApiResponse
-) {
+async function handleGet(req: NextApiRequest, res: NextApiResponse) {
   try {
     const { beneficiaireId, campaignId } = req.query;
 
     if (!beneficiaireId || !campaignId) {
-      return res.status(400).json({ 
-        message: "beneficiaireId and campaignId are required" 
+      return res.status(400).json({
+        message: "beneficiaireId and campaignId are required",
       });
     }
 
@@ -45,9 +42,9 @@ async function handleGet(
       .populate("validatedBy", "name email");
 
     if (!autorisation) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         message: "Autorisation not found",
-        exists: false 
+        exists: false,
       });
     }
 
@@ -58,36 +55,34 @@ async function handleGet(
     });
   } catch (error) {
     console.error("Error fetching autorisation:", error);
-    return res.status(500).json({ 
+    return res.status(500).json({
       message: "Internal server error",
-      error: error instanceof Error ? error.message : "Unknown error"
+      error: error instanceof Error ? error.message : "Unknown error",
     });
   }
 }
 
 // Create autorisation (validate beneficiary)
-async function handlePost(
-  req: NextApiRequest,
-  res: NextApiResponse
-) {
+async function handlePost(req: NextApiRequest, res: NextApiResponse) {
   try {
     const { beneficiaireCampaignId } = req.body;
 
     if (!beneficiaireCampaignId) {
-      return res.status(400).json({ 
-        message: "beneficiaireCampaignId is required" 
+      return res.status(400).json({
+        message: "beneficiaireCampaignId is required",
       });
     }
 
     // TODO: Get current user from session/auth when available
     // For now, we'll use a default system user or the first user in the database
     let validatorUserId: mongoose.Types.ObjectId;
-    
+
     try {
       // Try to get the first user from the database as validator
-      const User = mongoose.models.User || (await import("@/models/User")).default;
+      const User =
+        mongoose.models.User || (await import("@/models/User")).default;
       const firstUser = await User.findOne({});
-      
+
       if (!firstUser) {
         // If no user exists, create a temporary ObjectId
         // In production, this should be replaced with proper auth
@@ -103,7 +98,7 @@ async function handlePost(
 
     // Fetch beneficiary campaign data
     const beneficiaireCampaign = await BeneficiaireCampain.findById(
-      beneficiaireCampaignId
+      beneficiaireCampaignId,
     )
       .populate("beneficiaireId")
       .populate("campaignId")
@@ -111,8 +106,8 @@ async function handlePost(
 
     if (!beneficiaireCampaign) {
       console.error("Beneficiary campaign not found:", beneficiaireCampaignId);
-      return res.status(404).json({ 
-        message: "Beneficiary campaign not found" 
+      return res.status(404).json({
+        message: "Beneficiary campaign not found",
       });
     }
 
@@ -130,17 +125,20 @@ async function handlePost(
     });
 
     if (existingAutorisation) {
-      console.log("Autorisation already exists, returning existing:", existingAutorisation._id);
-      
+      console.log(
+        "Autorisation already exists, returning existing:",
+        existingAutorisation._id,
+      );
+
       // Return existing autorisation instead of error
       const populatedExisting = await AutorisationAchat.findById(
-        existingAutorisation._id
+        existingAutorisation._id,
       )
         .populate("beneficiaireId", "nameFr nameAr nni phoneNumber")
         .populate("campaignId", "name startDate endDate")
         .populate("products.productId", "name unit")
         .populate("validatedBy", "name email");
-      
+
       return res.status(200).json({
         success: true,
         message: "Autorisation already exists",
@@ -150,11 +148,14 @@ async function handlePost(
 
     // Get first product from productsAllocated (based on your schema structure)
     const firstProduct = beneficiaireCampaign.productsAllocated?.[0];
-    
+
     if (!firstProduct || !firstProduct.productId) {
-      console.error("No products allocated:", beneficiaireCampaign.productsAllocated);
-      return res.status(400).json({ 
-        message: "No products allocated to this beneficiary" 
+      console.error(
+        "No products allocated:",
+        beneficiaireCampaign.productsAllocated,
+      );
+      return res.status(400).json({
+        message: "No products allocated to this beneficiary",
       });
     }
 
@@ -179,7 +180,7 @@ async function handlePost(
 
     // Populate the created autorisation for response
     const populatedAutorisation = await AutorisationAchat.findById(
-      autorisation._id
+      autorisation._id,
     )
       .populate("beneficiaireId", "nameFr nameAr nni phoneNumber")
       .populate("campaignId", "name startDate endDate")
@@ -193,9 +194,9 @@ async function handlePost(
     });
   } catch (error) {
     console.error("Error creating autorisation:", error);
-    return res.status(500).json({ 
+    return res.status(500).json({
       message: "Internal server error",
-      error: error instanceof Error ? error.message : "Unknown error"
+      error: error instanceof Error ? error.message : "Unknown error",
     });
   }
 }
