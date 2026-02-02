@@ -59,27 +59,33 @@ function Utilisateurs() {
       accessorKey: "actions",
       cell: ({ row }: any) => (
         <div className="flex items-center gap-2">
-          <Link
-            href={`/administration/utilisateurs/${row.original._id}`}
-            className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-600 transition-colors"
-            title="Voir"
-          >
-            <Eye className="w-4 h-4" />
-          </Link>
-          <Link
-            href={`/administration/utilisateurs/${row.original._id}/edit`}
-            className="bg-green-50 hover:bg-green-100 p-2 rounded-full text-green-600 transition-colors"
-            title="Modifier"
-          >
-            <Edit className="w-4 h-4" />
-          </Link>
-          <Link
-            href={`/administration/utilisateurs/${row.original._id}/reset-password`}
-            className="bg-orange-50 hover:bg-orange-100 p-2 rounded-full text-orange-600 transition-colors"
-            title="Réinitialiser le mot de passe"
-          >
-            <Key className="w-4 h-4" />
-          </Link>
+          <Restricted permission={PERMISSIONS.USER.READ}>
+            <Link
+              href={`/administration/utilisateurs/${row.original._id}`}
+              className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-600 transition-colors"
+              title="Voir"
+            >
+              <Eye className="w-4 h-4" />
+            </Link>
+          </Restricted>
+          <Restricted permission={PERMISSIONS.USER.UPDATE}>
+            <Link
+              href={`/administration/utilisateurs/${row.original._id}/edit`}
+              className="bg-green-50 hover:bg-green-100 p-2 rounded-full text-green-600 transition-colors"
+              title="Modifier"
+            >
+              <Edit className="w-4 h-4" />
+            </Link>
+          </Restricted>
+          <Restricted permission={PERMISSIONS.USER.RESET_PASSWORD}>
+            <Link
+              href={`/administration/utilisateurs/${row.original._id}/reset-password`}
+              className="bg-orange-50 hover:bg-orange-100 p-2 rounded-full text-orange-600 transition-colors"
+              title="Réinitialiser le mot de passe"
+            >
+              <Key className="w-4 h-4" />
+            </Link>
+          </Restricted>
         </div>
       ),
     },
