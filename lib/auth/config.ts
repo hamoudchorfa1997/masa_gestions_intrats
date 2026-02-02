@@ -17,7 +17,12 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Nom d'utilisateur et mot de passe requis");
         }
 
-        await dbConnect();
+        try {
+          await dbConnect();
+        } catch (error) {
+          console.error("Database connection error:", error);
+          throw new Error("Service temporairement indisponible. Veuillez réessayer dans quelques minutes.");
+        }
 
         // Rechercher l'utilisateur avec le password
         const user = await User.findOne({
@@ -43,7 +48,7 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Nom d'utilisateur ou mot de passe incorrect");
         }
 
-        // Retourner les données de l'utilisateur
+        // Return user data
         return {
           id: user._id.toString(),
           userName: user.userName,

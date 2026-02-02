@@ -1,5 +1,14 @@
 import mongoose from "mongoose";
 
+interface MongooseCache {
+  conn: typeof mongoose | null;
+  promise: Promise<typeof mongoose> | null;
+}
+
+declare global {
+  var mongoose: MongooseCache | undefined;
+}
+
 const MONGODB_URI = process.env.MONGODB_URI || "";
 
 if (!MONGODB_URI) {
@@ -20,6 +29,10 @@ if (!cached) {
 }
 
 async function dbConnect() {
+  if (!cached) {
+    throw new Error("Cached mongoose connection not initialized");
+  }
+
   if (cached.conn) {
     return cached.conn;
   }
@@ -31,9 +44,7 @@ async function dbConnect() {
       socketTimeoutMS: 45000,
     };
 
-    cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongoose) => {
-      return mongoose;
-    });
+    cached.promise = mongoose.connect(MONGODB_URI, opts);
   }
 
   try {
