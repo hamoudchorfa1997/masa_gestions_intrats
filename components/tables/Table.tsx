@@ -14,6 +14,7 @@ import { TablePagination } from "@/components/tables/TablePagination";
 import EmptyStateComponent from "@/components/tables/EmptyStateComponent";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/router";
+import { Permission } from "@/types/permissions";
 declare module "@tanstack/react-table" {
   interface ColumnMeta<TData, TValue> {
     colSpan?: number;
@@ -73,7 +74,7 @@ export interface TableProps<TData> {
   addNewRowButtonHref?: string;
   addNewRowButtonText?: string;
   onAddNewRow?: () => void;
-
+  addNewRowButtonPermission?: Permission;
   // Action configuration
   enableActions?: boolean;
   actionsColumnHeader?: string;
@@ -102,6 +103,7 @@ export function Table<TData>({
   className,
   containerClassName,
   onRowClick,
+  addNewRowButtonPermission,
   addNewRowButton = false,
   addNewRowButtonHref = "",
   addNewRowButtonText = "",
@@ -210,6 +212,7 @@ export function Table<TData>({
           addNewRowButton={addNewRowButton}
           addNewRowButtonHref={addNewRowButtonHref}
           addNewRowButtonText={addNewRowButtonText}
+          addNewRowButtonPermission={addNewRowButtonPermission}
           onAddNewRow={onAddNewRow}
         >
           {toolbarContent}

@@ -4,30 +4,36 @@ import { IUser, IUserPopulated } from "@/models/User";
 
 export const utilisateurService = {
   getAll: async (params?: PaginationParams) => {
-    const { data } = await apiClient.get<PaginatedResponse<IUser>>("/users", {
-      params,
-    });
+    const { data } = await apiClient.get<PaginatedResponse<IUser>>(
+      "/utilisateurs",
+      {
+        params,
+      },
+    );
     return data;
   },
 
   getById: async (id: string) => {
-    const { data } = await apiClient.get<IUserPopulated>(`/users/${id}`);
+    const { data } = await apiClient.get<IUserPopulated>(`/utilisateurs/${id}`);
     return data;
   },
 
   create: async (utilisateur: Partial<IUser>) => {
-    const { data } = await apiClient.post<IUser>("/users", utilisateur);
+    const { data } = await apiClient.post<IUser>("/utilisateurs", utilisateur);
     return data;
   },
 
   update: async (id: string, utilisateur: Partial<IUser>) => {
-    const { data } = await apiClient.put<IUser>(`/users/${id}`, utilisateur);
+    const { data } = await apiClient.put<IUser>(
+      `/utilisateurs/${id}`,
+      utilisateur,
+    );
     return data;
   },
 
   delete: async (id: string) => {
     const { data } = await apiClient.delete<{ message: string }>(
-      `/users/${id}`,
+      `/utilisateurs/${id}`,
     );
     return data;
   },

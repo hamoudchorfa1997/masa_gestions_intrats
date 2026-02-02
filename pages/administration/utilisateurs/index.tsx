@@ -1,6 +1,6 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
 import { Table } from "@/components/tables";
-import { Eye, Edit } from "lucide-react";
+import { Eye, Edit, Key } from "lucide-react";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useTranslation } from "next-i18next";
@@ -9,6 +9,8 @@ import { useUtilisateurs } from "@/lib/api/hooks/useUtilisateurs";
 import { useRouter } from "next/router";
 import { useDebounce } from "use-debounce";
 import Link from "next/link";
+import { Restricted } from "@/components/restricted/Restricted";
+import { PERMISSIONS } from "@/constants/permissions";
 
 function Utilisateurs() {
   const { t } = useTranslation("common");
@@ -57,45 +59,63 @@ function Utilisateurs() {
       accessorKey: "actions",
       cell: ({ row }: any) => (
         <div className="flex items-center gap-2">
-          <Link
-            href={`/administration/utilisateurs/${row.original._id}`}
-            className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-600 transition-colors"
-            title="Voir">
-            <Eye className="w-4 h-4" />
-          </Link>
-          <Link
-            href={`/administration/utilisateurs/${row.original._id}/edit`}
-            className="bg-green-50 hover:bg-green-100 p-2 rounded-full text-green-600 transition-colors"
-            title="Modifier">
-            <Edit className="w-4 h-4" />
-          </Link>
+          <Restricted permission={PERMISSIONS.USER.READ}>
+            <Link
+              href={`/administration/utilisateurs/${row.original._id}`}
+              className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-600 transition-colors"
+              title="Voir"
+            >
+              <Eye className="w-4 h-4" />
+            </Link>
+          </Restricted>
+          <Restricted permission={PERMISSIONS.USER.UPDATE}>
+            <Link
+              href={`/administration/utilisateurs/${row.original._id}/edit`}
+              className="bg-green-50 hover:bg-green-100 p-2 rounded-full text-green-600 transition-colors"
+              title="Modifier"
+            >
+              <Edit className="w-4 h-4" />
+            </Link>
+          </Restricted>
+          <Restricted permission={PERMISSIONS.USER.RESET_PASSWORD}>
+            <Link
+              href={`/administration/utilisateurs/${row.original._id}/reset-password`}
+              className="bg-orange-50 hover:bg-orange-100 p-2 rounded-full text-orange-600 transition-colors"
+              title="Réinitialiser le mot de passe"
+            >
+              <Key className="w-4 h-4" />
+            </Link>
+          </Restricted>
         </div>
       ),
     },
   ];
 
   return (
-    <div>
-      <Table
-        columns={columns}
-        data={utilisateurs?.data || []}
-        addNewRowButton={true}
-        addNewRowButtonHref="/administration/utilisateurs/add"
-        addNewRowButtonText={t("common.add")}
-        isSearchable={true}
-        pageSizeOptions={[5, 10, 20]}
-        pagination={paginationData}
-        onPageChange={(newPage) => setPage(newPage)}
-        onPageSizeChange={(newSize) => {
-          setPageSize(newSize);
-          setPage(1);
-        }}
-        onSearchChange={(searchTerm) => setSearch(searchTerm)}
-        searchValue={search}
-        useBackendSearch={true}
-        loading={isLoading}
-      />
-    </div>
+    <Restricted permission={PERMISSIONS.USER.READ}>
+      <div>
+        <Table
+          columns={columns}
+          data={utilisateurs?.data || []}
+          addNewRowButton={true}
+          addNewRowButtonHref="/administration/utilisateurs/add"
+          addNewRowButtonText={t("common.add")}
+          isSearchable={true}
+          pageSizeOptions={[5, 10, 20]}
+          pagination={paginationData}
+          onPageChange={(newPage) => setPage(newPage)}
+          addNewRowButtonPermission={PERMISSIONS.USER.CREATE}
+          onPageSizeChange={(newSize) => {
+            setPageSize(newSize);
+            setPage(1);
+          }}
+          onSearchChange={(searchTerm) => setSearch(searchTerm)}
+          searchValue={search}
+          useBackendSearch={true}
+          loading={isLoading}
+        />
+      </div>
+    </Restricted>
   );
 }
 

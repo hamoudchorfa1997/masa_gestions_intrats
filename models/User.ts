@@ -11,6 +11,7 @@ export interface IUser extends Document {
   roleId: mongoose.Types.ObjectId;
   institutionId: mongoose.Types.ObjectId;
   isActive: boolean;
+  mustChangePassword: boolean;
   createdAt: Date;
 }
 
@@ -58,6 +59,11 @@ const UserSchema = new Schema<IUser>(
       required: true,
     },
     isActive: {
+      type: Boolean,
+      required: true,
+      default: true,
+    },
+    mustChangePassword: {
       type: Boolean,
       required: true,
       default: true,
