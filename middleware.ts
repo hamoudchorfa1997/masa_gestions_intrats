@@ -15,18 +15,18 @@ export default withAuth(
   },
 );
 
-// Protéger toutes les routes sauf /login et les assets
+// Protéger toutes les routes sauf /login, /api et les assets
 export const config = {
   matcher: [
     /*
      * Match all request paths except for the ones starting with:
      * - login
-     * - api/auth
+     * - api
      * - _next/static
      * - _next/image
      * - favicon.ico
      * - images
      */
-    "/((?!login|api/auth|_next/static|_next/image|favicon.ico|images).*)",
+    "/((?!login|api|_next/static|_next/image|favicon.ico|images).*)",
   ],
 };
