@@ -33,21 +33,21 @@ function ViewRole() {
   }
 
   return (
-    <div className="p-8 max-w-[800px] mx-auto">
+    <div className="bg-white p-6 rounded-lg shadow-sm">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">{tCommon("roleDetails")}</h1>
-        <div className="flex gap-2">
-          <Link
-            href="/administration/roles"
-            className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+        <h1 className="text-2xl font-bold">{tCommon("userDetails")}</h1>
+        <div className="flex gap-3">
+          <button
+            onClick={() => router.back()}
+            className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
           >
             <ArrowLeft className="w-4 h-4" />
             {tCommon("back")}
-          </Link>
+          </button>
           <Restricted permission={PERMISSIONS.ROLE.UPDATE}>
             <Link
               href={`/administration/roles/${id}/edit`}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-white bg-green-600 rounded-md hover:bg-green-700"
             >
               <Edit className="w-4 h-4" />
               {tCommon("edit")}
@@ -56,47 +56,51 @@ function ViewRole() {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow p-6 space-y-4">
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
-            {tCommon("name")}
-          </label>
-          <p className="text-lg text-gray-900">{role.name}</p>
+      <div className="max-w-3xl space-y-6">
+        <div className="border-b pb-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-500 mb-1">
+                {tCommon("Name")}
+              </label>
+              <p className="text-gray-900 font-medium">{role.name}</p>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-500 mb-1">
+                {tCommon("titleFr")}
+              </label>
+              <p className="text-gray-900">{role.titleFr}</p>
+            </div>
+          </div>
         </div>
-
-        {role.titleAr && (
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              {tCommon("titleAr")}
-            </label>
-            <p className="text-lg text-gray-900">{role.titleAr}</p>
+      </div>
+      <div className="max-w-3xl space-y-6">
+        <div className="border-b pb-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-500 mb-1">
+                {tCommon("titleAr")}
+              </label>
+              <p className="text-gray-900 font-medium">{role.titleAr}</p>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-500 mb-1">
+                {tCommon("createdAt")}
+              </label>
+              <p className="text-gray-900">
+                {" "}
+                {role.createdAt
+                  ? new Date(role.createdAt).toLocaleDateString("fr-FR", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })
+                  : "-"}
+              </p>
+            </div>
           </div>
-        )}
-
-        {role.titleFr && (
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              {tCommon("titleFr")}
-            </label>
-            <p className="text-lg text-gray-900">{role.titleFr}</p>
-          </div>
-        )}
-
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
-            {tCommon("createdAt")}
-          </label>
-          <p className="text-lg text-gray-900">
-            {role.createdAt
-              ? new Date(role.createdAt).toLocaleDateString("fr-FR", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })
-              : "-"}
-          </p>
         </div>
       </div>
     </div>
