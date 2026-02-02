@@ -98,6 +98,7 @@ function Utilisateurs() {
           pageSizeOptions={[5, 10, 20]}
           pagination={paginationData}
           onPageChange={(newPage) => setPage(newPage)}
+          addNewRowButtonPermission={PERMISSIONS.USER.CREATE}
           onPageSizeChange={(newSize) => {
             setPageSize(newSize);
             setPage(1);

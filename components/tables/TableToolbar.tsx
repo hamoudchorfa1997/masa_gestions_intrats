@@ -6,6 +6,7 @@ import { Plus, Search, ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FaFilter } from "react-icons/fa";
 import { useRouter } from "next/router";
+import Restricted from "../restricted/Restricted";
 
 interface TableToolbarProps<TData> {
   table: Table<TData>;
@@ -17,6 +18,7 @@ interface TableToolbarProps<TData> {
   addNewRowButton?: boolean;
   addNewRowButtonHref?: string;
   addNewRowButtonText?: string;
+  addNewRowButtonPermission?: Permission;
   onAddNewRow?: () => void;
   showFilterColumns?: boolean;
 }
@@ -32,6 +34,7 @@ export function TableToolbar<TData>({
   addNewRowButtonHref = "#",
   addNewRowButtonText = "Add New",
   onAddNewRow,
+  addNewRowButtonPermission,
   showFilterColumns = true,
 }: TableToolbarProps<TData>) {
   const { t } = useTranslation();
@@ -57,7 +60,7 @@ export function TableToolbar<TData>({
 
   const columns = table.getAllLeafColumns();
   const visibleColumnsCount = columns.filter((col) =>
-    col.getIsVisible()
+    col.getIsVisible(),
   ).length;
 
   return (
@@ -69,7 +72,8 @@ export function TableToolbar<TData>({
               variant="outline"
               size="sm"
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="gap-2 border-0 border-r rounded-none">
+              className="gap-2 border-0 border-r rounded-none"
+            >
               <FaFilter className="w-4 h-4" />
               <span>{t("all")}</span>
               <ChevronDown className="w-4 h-4" />
@@ -87,7 +91,8 @@ export function TableToolbar<TData>({
                   {columns.map((column) => (
                     <label
                       key={column.id}
-                      className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 rounded cursor-pointer text-sm">
+                      className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 rounded cursor-pointer text-sm"
+                    >
                       <input
                         type="checkbox"
                         checked={column.getIsVisible()}
@@ -112,14 +117,16 @@ export function TableToolbar<TData>({
                     size="sm"
                     variant="outline"
                     onClick={() => table.toggleAllColumnsVisible(true)}
-                    className="flex-1 text-xs">
+                    className="flex-1 text-xs"
+                  >
                     {t("showAll")}
                   </Button>
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => table.toggleAllColumnsVisible(false)}
-                    className="flex-1 text-xs">
+                    className="flex-1 text-xs"
+                  >
                     {t("hideAll")}
                   </Button>
                 </div>
@@ -151,23 +158,26 @@ export function TableToolbar<TData>({
         {children}
 
         {addNewRowButton && (
-          <>
-            {onAddNewRow ? (
-              <Button
-                onClick={onAddNewRow}
-                className="bg-secondary hover:bg-primary/90 text-white gap-2">
-                <Plus className="h-4 w-4" />
-                {addNewRowButtonText}
-              </Button>
-            ) : (
-              <Link href={addNewRowButtonHref}>
-                <Button className="bg-secondary hover:bg-primary/90 text-white gap-2">
+          <Restricted permission={addNewRowButtonPermission}>
+            <>
+              {onAddNewRow ? (
+                <Button
+                  onClick={onAddNewRow}
+                  className="bg-secondary hover:bg-primary/90 text-white gap-2"
+                >
                   <Plus className="h-4 w-4" />
                   {addNewRowButtonText}
                 </Button>
-              </Link>
-            )}
-          </>
+              ) : (
+                <Link href={addNewRowButtonHref}>
+                  <Button className="bg-secondary hover:bg-primary/90 text-white gap-2">
+                    <Plus className="h-4 w-4" />
+                    {addNewRowButtonText}
+                  </Button>
+                </Link>
+              )}
+            </>
+          </Restricted>
         )}
       </div>
     </div>
