@@ -1,56 +1,30 @@
 import mongoose, { Schema, Document } from "mongoose";
 
-// export interface ISale extends Document {
-//   autorisationAchatId: mongoose.Types.ObjectId;
-//   entrepotId: mongoose.Types.ObjectId;
-//   soldProducts: ISoldProduct;
-//   totalAmount: number;
-//   status: string;
-//   soldAt: Date;
-//   payments: IPayment[];
-// }
+interface ISoldProduct {
+  productId: mongoose.Types.ObjectId;
+  quantity: number;
+  unitPrice: number;
+  subsidyRate: number;
+}
 
-// const SaleSchema = new Schema<ISale>(
-//   {
-//     autorisationAchatId: {
-//       type: Schema.Types.ObjectId,
-//       ref: "AutorisationAchat",
-//       required: true,
-//     },
-//     entrepotId: {
-//       type: Schema.Types.ObjectId,
-//       ref: "Entrepot",
-//       required: true,
-//     },
-//     soldProducts: {
-//       type: SoldProductSchema,
-//       required: true,
-//     },
-//     totalAmount: {
-//       type: Number,
-//       required: true,
-//     },
-//     status: {
-//       type: String,
-//       required: true,
-//     },
-//     soldAt: {
-//       type: Date,
-//       required: true,
-//     },
-//     payments: {
-//       type: [PaymentSchema],
-//       required: true,
-//       default: [],
-//     },
-//   },
-//   {
-//     timestamps: true,
-//   }
-// );
+interface IPayment {
+  paidAmount: number;
+  paymentMode: string;
+  paidAt: Date;
+  paymentProof?: string;
+}
 
-// export default mongoose.models.Sale ||
-//   mongoose.model<ISale>("Sale", SaleSchema);
+export interface ISale extends Document {
+  invoiceNumber: string;
+  autorisationAchatId: mongoose.Types.ObjectId;
+  entrepotId: mongoose.Types.ObjectId;
+  soldProducts: ISoldProduct;
+  totalAmount: number;
+  status: string;
+  soldAt: Date;
+  payments: IPayment[];
+}
+
 const SoldProductSchema = new Schema<ISoldProduct>(
   {
     productId: {
@@ -88,6 +62,10 @@ const PaymentSchema = new Schema<IPayment>(
       type: Date,
       required: true,
     },
+    paymentProof: {
+      type: String,
+      required: false,
+    },
   },
   { _id: false },
 );
@@ -120,7 +98,6 @@ const SaleSchema = new Schema<ISale>(
       type: String,
       required: true,
       unique: true,
-      index: true,
     },
     autorisationAchatId: {
       type: Schema.Types.ObjectId,
@@ -154,7 +131,9 @@ const SaleSchema = new Schema<ISale>(
       default: [],
     },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+  },
 );
 
 export default mongoose.models.Sale ||
