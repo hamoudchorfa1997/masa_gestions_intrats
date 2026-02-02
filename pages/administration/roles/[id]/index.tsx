@@ -6,7 +6,7 @@ import { useRouter } from "next/router";
 import { useRole } from "@/lib/api/hooks/useRoles";
 import { useTranslation } from "next-i18next";
 import Link from "next/link";
-import { Edit, ArrowLeft } from "lucide-react";
+import { Edit, ArrowLeft, Lock } from "lucide-react";
 import { Restricted } from "@/components/restricted/Restricted";
 import { PERMISSIONS } from "@/constants/permissions";
 
@@ -44,6 +44,15 @@ function ViewRole() {
             <ArrowLeft className="w-4 h-4" />
             {tCommon("back")}
           </button>
+          <Restricted permission={PERMISSIONS.ROLE.UPDATE}>
+            <Link
+              href={`/administration/roles/${id}/permissions`}
+              className="flex items-center gap-2 px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700"
+            >
+              <Lock className="w-4 h-4" />
+              {tCommon("permissions")}
+            </Link>
+          </Restricted>
           <Restricted permission={PERMISSIONS.ROLE.UPDATE}>
             <Link
               href={`/administration/roles/${id}/edit`}

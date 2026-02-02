@@ -7,6 +7,13 @@
   "roleDetails": "Détails du rôle",
   "roleNotFound": "Rôle non trouvé",
   "createdAt": "Créé le",
+  "managePermissionsFor": "Gérer les permissions pour",
+  "addPermission": "Ajouter une permission",
+  "selectPermission": "Sélectionner une permission",
+  "ajouter": "Ajouter",
+  "assignedAt": "Attribué le",
+  "assignedBy": "Attribué par",
+  "assignedPermissions": "Permissions attribuées",
   "navigation": {
     "dashboard": "Tableau de bord",
     "approvisionnement": "Approvisionnement",
