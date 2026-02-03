@@ -58,7 +58,6 @@
       "generic": "حدث خطأ. يرجى المحاولة مرة أخرى"
     }
   },
-
   "language": {
     "french": "الفرنسية",
     "arabic": "العربية"
@@ -91,7 +90,6 @@
     "cancel": "إلغاء",
     "save": "حفظ"
   },
-
   "fullName": "الاسم الكامل",
   "userName": "اسم المستخدم",
   "phoneNumber": "رقم الهاتف",
@@ -172,7 +170,11 @@
     },
     "receptions": {
       "products": "المنتجات"
-    }
+    },
+    "common": {
+      "back": "رجوع"
+    },
+    "filters": "معايير مشتركة"
   },
   "actions": {
     "actions": "إجراءات",
@@ -311,7 +313,6 @@
     "unknownConsultation": "مناقصة بدون اسم",
     "selectConsultationFirst": "يرجى تحديد المناقصة أولاً",
     "consultationInfo": "معلومات المناقصة",
-    "campaign": "الحملة الزراعية",
     "launchDate": "تاريخ الإطلاق",
     "selectedFournisseur": "المورد المختار",
     "status": "الحالة",

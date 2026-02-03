@@ -2,7 +2,6 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Reconciliation from "@/models/Reconciliation";
 import { getServerSession } from "next-auth";
-import { Type } from "lucide-react";
 import { Types } from "mongoose";
 
 export default async function handler(
@@ -14,10 +13,9 @@ export default async function handler(
   }
 
   // const session = await getServerSession(req, res, {});
-
-  //   if (!session) {
-  //     return res.status(401).json({ message: "Non authentifié" });
-  //   }
+  // if (!session?.user?.id) {
+  //   return res.status(401).json({ message: "Non authentifié" });
+  // }
 
   await dbConnect();
 
@@ -28,15 +26,17 @@ export default async function handler(
       return res.status(400).json({ message: "IDs invalides" });
     }
 
+    const objectIds = ids.map((id) => new Types.ObjectId(id));
+
     const result = await Reconciliation.updateMany(
       {
-        _id: { $in: ids },
+        _id: { $in: objectIds },
         isValidated: false,
       },
       {
         $set: {
           isValidated: true,
-          validatedBy: new Types.ObjectId("69733df78d38aaa54c725d85"), // Replace with actual user ID
+          validatedBy: new Types.ObjectId("69733df78d38aaa54c725d85"), //new Types.ObjectId(session.user.id),
           validatedAt: new Date(),
         },
       },
@@ -45,8 +45,13 @@ export default async function handler(
     return res.status(200).json({
       success: true,
       validated: result.modifiedCount,
+      message:
+        result.modifiedCount === 0
+          ? "Aucun rapprochement à valider"
+          : "Rapprochements validés avec succès",
     });
   } catch (error: any) {
+    console.error("Validation error:", error);
     return res.status(500).json({ message: error.message });
   }
 }

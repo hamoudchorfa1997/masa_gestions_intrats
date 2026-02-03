@@ -97,10 +97,10 @@ export const AutoReconciliationStep: React.FC<AutoReconciliationStepProps> = ({
                     {t("recouvrement.reconciliation.matched")}:{" "}
                     {autoReconcileMutation.data.matched}
                   </p>
-                  {autoReconcileMutation.data.unmatched > 0 && (
+                  {autoReconcileMutation.data.unmatchedTransactions > 0 && (
                     <p>
                       {t("recouvrement.reconciliation.unmatched")}:{" "}
-                      {autoReconcileMutation.data.unmatched}
+                      {autoReconcileMutation.data.unmatchedTransactions}
                     </p>
                   )}
                 </div>

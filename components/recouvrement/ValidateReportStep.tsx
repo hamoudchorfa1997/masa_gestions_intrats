@@ -299,7 +299,10 @@ export const ValidateReportStep: React.FC<ValidateReportStepProps> = ({
                     </td>
                     <td className="px-4 py-3 text-gray-700">
                       {rec.saleId?.autorisationAchatId?.beneficiaireId
-                        ?.fullName || "-"}
+                        ?.nameFr ||
+                        rec.saleId?.autorisationAchatId?.beneficiaireId
+                          ?.nameAr ||
+                        "-"}
                     </td>
                     <td className="px-4 py-3 text-right text-gray-900">
                       {rec.expectedAmount.toLocaleString()} MRU
