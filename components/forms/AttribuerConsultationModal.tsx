@@ -1,50 +1,119 @@
 import { Dialog } from "@/components/ui/dialog";
-import { Award, FileText, X } from "lucide-react";
+import { Award, FileText, X, Package } from "lucide-react";
 import { useState } from "react";
 
-interface Offer {
+interface ProductOffer {
+  productId: string | { _id: string; nameFr: string };
   fournisseurId: {
     _id: string;
     name: string;
     email?: string;
   };
+  price?: number;
+  documents: string[];
   isSelected?: boolean;
+}
+
+interface Product {
+  productId: {
+    _id: string;
+    nameFr: string;
+    nameAr?: string;
+  };
+  quantity: number;
+}
+
+interface ProductAttribution {
+  productId: string;
+  fournisseurId: string;
 }
 
 interface AttribuerConsultationModalProps {
   isOpen: boolean;
   onClose: () => void;
-  offers: Offer[];
-  onConfirm: (fournisseurId: string) => void;
+  productOffers: ProductOffer[];
+  products: Product[];
+  onConfirm: (attributions: ProductAttribution[]) => void;
   isLoading?: boolean;
 }
 
 export function AttribuerConsultationModal({
   isOpen,
   onClose,
-  offers,
+  productOffers,
+  products,
   onConfirm,
   isLoading,
 }: AttribuerConsultationModalProps) {
-  const [selectedFournisseur, setSelectedFournisseur] = useState<string | null>(
-    null,
-  );
+  const [attributions, setAttributions] = useState<ProductAttribution[]>([]);
   const [showConfirmation, setShowConfirmation] = useState(false);
 
-  const handleSelect = (fournisseurId: string) => {
-    setSelectedFournisseur(fournisseurId);
+  // Get suppliers who submitted offers for a specific product
+  const getSuppliersForProduct = (productId: string) => {
+    return productOffers
+      .filter((offer) => {
+        const offerProductId =
+          typeof offer.productId === "object"
+            ? offer.productId._id
+            : offer.productId;
+        return offerProductId === productId;
+      })
+      .map((offer) => ({
+        fournisseur:
+          typeof offer.fournisseurId === "object"
+            ? offer.fournisseurId
+            : null,
+        price: offer.price,
+        documents: offer.documents,
+      }))
+      .filter((item) => item.fournisseur !== null);
+  };
+
+  const handleProductSupplierSelect = (
+    productId: string,
+    fournisseurId: string,
+  ) => {
+    setAttributions((prev) => {
+      const existing = prev.find((a) => a.productId === productId);
+      if (existing) {
+        return prev.map((a) =>
+          a.productId === productId ? { ...a, fournisseurId } : a,
+        );
+      }
+      return [...prev, { productId, fournisseurId }];
+    });
+  };
+
+  const handleSubmit = () => {
+    // Check if all products have a supplier selected
+    const allProductsHaveSupplier = products.every((product) =>
+      attributions.some(
+        (a) =>
+          a.productId ===
+          (typeof product.productId === "object"
+            ? product.productId._id
+            : product.productId),
+      ),
+    );
+
+    if (!allProductsHaveSupplier) {
+      alert("Veuillez sélectionner un fournisseur pour chaque produit");
+      return;
+    }
+
     setShowConfirmation(true);
   };
 
   const handleConfirm = () => {
-    if (selectedFournisseur) {
-      onConfirm(selectedFournisseur);
-    }
+    onConfirm(attributions);
   };
 
   const handleCancel = () => {
     setShowConfirmation(false);
-    setSelectedFournisseur(null);
+  };
+
+  const getSelectedSupplierForProduct = (productId: string) => {
+    return attributions.find((a) => a.productId === productId)?.fournisseurId;
   };
 
   if (!isOpen) return null;
@@ -56,11 +125,11 @@ export function AttribuerConsultationModal({
         <div className="absolute inset-0 bg-black/50" onClick={onClose} />
 
         {/* Modal */}
-        <div className="relative bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden z-50">
+        <div className="relative bg-white rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] overflow-hidden z-50">
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
             <h2 className="text-xl font-semibold text-gray-800">
-              Attribuer la Consultation
+              Attribuer les Fournisseurs par Produit
             </h2>
             <button
               onClick={onClose}
@@ -73,55 +142,136 @@ export function AttribuerConsultationModal({
           {/* Content */}
           {!showConfirmation ? (
             <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
-              {offers && offers.length > 0 ? (
-                <div className="space-y-4">
+              {products && products.length > 0 ? (
+                <div className="space-y-6">
                   <p className="text-sm text-gray-600 mb-4">
-                    Sélectionnez le fournisseur auquel vous souhaitez attribuer
-                    cette consultation. Cette action est irréversible.
+                    Sélectionnez le fournisseur pour chaque produit. Seuls les fournisseurs ayant soumis une offre pour le produit sont affichés.
                   </p>
 
-                  {offers.map((offer, index) => {
-                    const fournisseur =
-                      typeof offer.fournisseurId === "object"
-                        ? offer.fournisseurId
+                  {products.map((product, index) => {
+                    const productObj =
+                      typeof product.productId === "object"
+                        ? product.productId
                         : null;
 
-                    if (!fournisseur) return null;
+                    if (!productObj) return null;
+
+                    const suppliers = getSuppliersForProduct(productObj._id);
+                    const selectedSupplierId = getSelectedSupplierForProduct(
+                      productObj._id,
+                    );
 
                     return (
                       <div
-                        key={fournisseur._id || index}
-                        className="border border-gray-200 rounded-lg p-4 hover:border-green-500 transition-colors"
+                        key={productObj._id || index}
+                        className="border border-gray-200 rounded-lg p-4 bg-gray-50"
                       >
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <h3 className="font-semibold text-lg text-gray-800 mb-2">
-                              {fournisseur.name}
+                        <div className="flex items-center gap-3 mb-4">
+                          <Package className="w-5 h-5 text-green-600" />
+                          <div>
+                            <h3 className="font-semibold text-lg text-gray-800">
+                              {productObj.nameFr}
                             </h3>
-                            {fournisseur.email && (
-                              <p className="text-sm text-gray-600 mb-3">
-                                {fournisseur.email}
-                              </p>
-                            )}
+                            <p className="text-sm text-gray-600">
+                              Quantité: {product.quantity}
+                            </p>
                           </div>
-
-                          <button
-                            onClick={() => handleSelect(fournisseur._id)}
-                            disabled={isLoading}
-                            className="ml-4 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                          >
-                            <Award className="w-4 h-4" />
-                            Attribuer
-                          </button>
                         </div>
+
+                        {suppliers.length > 0 ? (
+                          <div className="ml-8 space-y-3">
+                            <p className="text-sm text-gray-700 font-medium mb-2">
+                              Choisir le fournisseur:
+                            </p>
+                            {suppliers.map((item, supplierIndex) => {
+                              const fournisseur = item.fournisseur;
+                              if (!fournisseur) return null;
+
+                              const isSelected =
+                                selectedSupplierId === fournisseur._id;
+
+                              return (
+                                <div
+                                  key={fournisseur._id || supplierIndex}
+                                  className={`border rounded-lg p-3 transition-all ${
+                                    isSelected
+                                      ? "border-green-500 bg-green-50"
+                                      : "border-gray-200 bg-white hover:border-green-300"
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex-1">
+                                      <h4 className="font-medium text-gray-800">
+                                        {fournisseur.name}
+                                      </h4>
+                                      {fournisseur.email && (
+                                        <p className="text-xs text-gray-600">
+                                          {fournisseur.email}
+                                        </p>
+                                      )}
+                                      {item.price && (
+                                        <p className="text-sm text-green-700 font-medium mt-1">
+                                          Prix: {item.price.toLocaleString()} MRU
+                                        </p>
+                                      )}
+                                    </div>
+
+                                    <button
+                                      onClick={() =>
+                                        handleProductSupplierSelect(
+                                          productObj._id,
+                                          fournisseur._id,
+                                        )
+                                      }
+                                      disabled={isLoading}
+                                      className={`px-4 py-2 rounded-lg font-medium transition-colors disabled:opacity-50 ${
+                                        isSelected
+                                          ? "bg-green-600 text-white"
+                                          : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                                      }`}
+                                    >
+                                      {isSelected ? "Sélectionné" : "Sélectionner"}
+                                    </button>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div className="ml-8 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                            <p className="text-sm text-yellow-700">
+                              Aucune offre reçue pour ce produit
+                            </p>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
+
+                  <div className="flex justify-end gap-3 pt-4 border-t">
+                    <button
+                      onClick={onClose}
+                      disabled={isLoading}
+                      className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium transition-colors disabled:opacity-50"
+                    >
+                      Annuler
+                    </button>
+                    <button
+                      onClick={handleSubmit}
+                      disabled={isLoading || attributions.length === 0}
+                      className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
+                    >
+                      <Award className="w-4 h-4" />
+                      Attribuer les Fournisseurs
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div className="text-center py-12">
                   <p className="text-gray-500">
-                    Aucune offre n'a été soumise pour cette consultation.
+                    {!products || products.length === 0
+                      ? "Aucun produit disponible"
+                      : "Aucune offre n'a été soumise pour cette consultation"}
                   </p>
                 </div>
               )}
@@ -145,23 +295,44 @@ export function AttribuerConsultationModal({
                       />
                     </svg>
                   </div>
-                  <div>
+                  <div className="flex-1">
                     <h3 className="text-lg font-semibold text-yellow-800 mb-2">
                       Action Irréversible
                     </h3>
                     <p className="text-yellow-700 text-sm mb-4">
-                      Vous êtes sur le point d'attribuer cette consultation au
-                      fournisseur sélectionné. Cette action changera le statut
-                      de la consultation en "FERMÉ" et ne pourra pas être
-                      annulée.
+                      Vous êtes sur le point d&apos;attribuer les fournisseurs pour chaque produit. Cette action changera le statut de la consultation en &quot;FERMÉ&quot; et ne pourra pas être annulée.
                     </p>
-                    <p className="text-yellow-700 text-sm font-medium">
+                    <div className="mt-4 space-y-2">
+                      <p className="text-yellow-700 text-sm font-medium">
+                        Récapitulatif des attributions:
+                      </p>
+                      <ul className="list-disc list-inside text-sm text-yellow-700 space-y-1">
+                        {products.map((product) => {
+                          const productObj = typeof product.productId === "object" ? product.productId : null;
+                          if (!productObj) return null;
+
+                          const attribution = attributions.find((a) => a.productId === productObj._id);
+                          const offer = productOffers.find((o) => {
+                            const offerProductId = typeof o.productId === "object" ? o.productId._id : o.productId;
+                            const fournisseur = typeof o.fournisseurId === "object" ? o.fournisseurId : null;
+                            return offerProductId === productObj._id && fournisseur?._id === attribution?.fournisseurId;
+                          });
+                          const supplierName = typeof offer?.fournisseurId === "object" ? offer.fournisseurId.name : "";
+
+                          return (
+                            <li key={productObj._id}>
+                              <strong>{productObj.nameFr}</strong> → {supplierName}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                    <p className="text-yellow-700 text-sm font-medium mt-4">
                       Êtes-vous sûr de vouloir continuer ?
                     </p>
                   </div>
                 </div>
               </div>
-
               <div className="flex justify-end gap-3">
                 <button
                   onClick={handleCancel}
