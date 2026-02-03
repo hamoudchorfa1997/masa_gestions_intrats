@@ -21,7 +21,9 @@ function AddBeneficiaireCommercialisation() {
   // Find the current campaign
   useEffect(() => {
     if (campaignsData?.data && campaignId) {
-      const campaign = campaignsData.data.find((c: any) => c._id === campaignId);
+      const campaign = campaignsData.data.find(
+        (c: any) => c._id === campaignId,
+      );
       setCurrentCampaign(campaign);
     }
   }, [campaignsData, campaignId]);
@@ -37,22 +39,30 @@ function AddBeneficiaireCommercialisation() {
             label: "NNI",
             isRequired: true,
             validation: {
-              minLength: { value: 10, message: "Le NNI doit contenir 10 chiffres" },
-              maxLength: { value: 10, message: "Le NNI doit contenir 10 chiffres" },
+              minLength: {
+                value: 10,
+                message: "Le NNI doit contenir 10 chiffres",
+              },
+              maxLength: {
+                value: 10,
+                message: "Le NNI doit contenir 10 chiffres",
+              },
               pattern: {
                 value: /^\d{10}$/,
                 message: "Le NNI doit contenir exactement 10 chiffres",
               },
               custom: (value: string) => {
                 if (!value) return "Le NNI est requis";
-                if (value.length !== 10) return "Le NNI doit contenir 10 chiffres";
-                if (!/^\d+$/.test(value)) return "Le NNI ne doit contenir que des chiffres";
-                
+                if (value.length !== 10)
+                  return "Le NNI doit contenir 10 chiffres";
+                if (!/^\d+$/.test(value))
+                  return "Le NNI ne doit contenir que des chiffres";
+
                 // Skip strict validation in development if SKIP_NNI_VALIDATION is set
-                if (process.env.NEXT_PUBLIC_SKIP_NNI_VALIDATION === 'true') {
+                if (process.env.NEXT_PUBLIC_SKIP_NNI_VALIDATION === "true") {
                   return true;
                 }
-                
+
                 const nniNumber = Number(value);
                 if (nniNumber % 97 !== 1) {
                   return "NNI invalide. Veuillez vérifier le numéro (formule: NNI % 97 = 1)";
@@ -89,16 +99,25 @@ function AddBeneficiaireCommercialisation() {
         return;
       }
 
+      // Filter and validate products
       const filtredProducts =
         data.products
           ?.filter((p: any) => p.selected)
           .map((p: any) => ({
             productId: p.productId,
-            quantity: p.quantity,
+            quantity: Number(p.quantity),
           })) || [];
 
+      // Check if at least one product is selected
       if (filtredProducts.length === 0) {
         toast.error("Veuillez sélectionner au moins un produit");
+        return;
+      }
+
+      // Check if all selected products have quantity > 0
+      const hasInvalidQuantity = filtredProducts.some((p: any) => !p.quantity || p.quantity <= 0);
+      if (hasInvalidQuantity) {
+        toast.error("Tous les produits sélectionnés doivent avoir une quantité supérieure à zéro");
         return;
       }
 
@@ -154,9 +173,7 @@ function AddBeneficiaireCommercialisation() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-xl font-semibold">
-            {t("beneficiary.add")}
-          </h1>
+          <h1 className="text-xl font-semibold">{t("beneficiary.add")}</h1>
           {currentCampaign && (
             <div className="text-sm text-gray-600">
               <span className="font-medium">{t("common.campaign")}:</span>{" "}
@@ -207,7 +224,9 @@ export default withAppLayout({
   headerTitle: (t) => t("beneficiary.add"),
 })(AddBeneficiaireCommercialisation);
 
-export async function getServerSideProps({ locale }: GetServerSidePropsContext) {
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
   return {
     props: {
       ...(await serverSideTranslations(locale ?? "fr", ["common"])),

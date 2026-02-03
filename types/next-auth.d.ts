@@ -8,6 +8,7 @@ declare module "next-auth" {
     fullName: string;
     roleId: string;
     institutionId: string;
+    permissions?: string[];
   }
 
   interface Session {
@@ -22,5 +23,6 @@ declare module "next-auth/jwt" {
     fullName: string;
     roleId: string;
     institutionId: string;
+    permissions?: string[];
   }
 }

@@ -104,14 +104,16 @@ export function ProductField({
                   render={({ field }) => (
                     <input
                       type="number"
+                      min="1"
                       disabled={!isSelected}
                       {...field}
-                      onChange={(e) =>
-                        field.onChange(
-                          e.target.value === "" ? 0 : Number(e.target.value),
-                        )
-                      }
+                      onChange={(e) => {
+                        const value = e.target.value === "" ? 0 : Number(e.target.value);
+                        // Ensure value is at least 1 if selected
+                        field.onChange(isSelected && value < 1 ? 1 : value);
+                      }}
                       className="w-full pl-3 py-1.5 text-right bg-transparent outline-none disabled:text-gray-400"
+                      placeholder={isSelected ? "Qté" : ""}
                     />
                   )}
                 />

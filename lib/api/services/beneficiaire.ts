@@ -6,7 +6,7 @@ export const beneficiairesService = {
   getAll: async (params?: PaginationParams) => {
     const { data } = await apiClient.get<PaginatedResponse<IBeneficiaire>>(
       "beneficiaires",
-      { params }
+      { params },
     );
     return data;
   },
@@ -19,7 +19,7 @@ export const beneficiairesService = {
   create: async (beneficiaire: Partial<IBeneficiaire & any>) => {
     const { data } = await apiClient.post<IBeneficiaire>(
       "beneficiaires",
-      beneficiaire
+      beneficiaire,
     );
     return data;
   },
@@ -28,7 +28,7 @@ export const beneficiairesService = {
     // Update BeneficiaireCampaign record (updates beneficiary in campaign)
     const { data } = await apiClient.put<IBeneficiaire>(
       `campagnes/beneficiaire/${id}`,
-      beneficiaire
+      beneficiaire,
     );
     return data;
   },
@@ -36,7 +36,7 @@ export const beneficiairesService = {
   delete: async (id: string) => {
     // Delete BeneficiaireCampaign record (removes beneficiary from campaign)
     const { data } = await apiClient.delete<{ message: string }>(
-      `campagnes/beneficiaire/${id}`
+      `campagnes/beneficiaire/${id}`,
     );
     return data;
   },

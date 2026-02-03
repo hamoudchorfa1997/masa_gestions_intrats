@@ -2,6 +2,9 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { hash } from "bcryptjs";
 import dbConnect from "@/lib/db";
 import User from "@/models/User";
+import RolePermission from "@/models/RolePermission";
+import "@/models/Role"; // Import to register the model
+import "@/models/Institution"; // Import to register the model
 import { IUser } from "@/models";
 
 export default async function handler(
@@ -38,7 +41,18 @@ async function handleGetOne(id: string, res: NextApiResponse) {
       return res.status(404).json({ message: "Utilisateur non trouvé" });
     }
 
-    return res.status(200).json(user);
+    // Fetch permissions for this role
+    const permissions = await RolePermission.find({
+      roleId: user.roleId._id,
+    }).select("permission");
+
+    // Add permissions to the response
+    const userWithPermissions = user.toObject();
+    (userWithPermissions as any).permissions = permissions.map(
+      (p) => p.permission,
+    );
+
+    return res.status(200).json(userWithPermissions);
   } catch (error) {
     console.error("Error fetching user:", error);
     return res.status(500).json({ message: "Internal server error" });

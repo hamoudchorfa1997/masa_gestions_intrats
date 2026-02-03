@@ -1,11 +1,17 @@
-import React, { forwardRef, useImperativeHandle, useState } from "react";
-import { useForm } from "react-hook-form";
+import React, {
+  forwardRef,
+  useImperativeHandle,
+  useState,
+  useRef,
+} from "react";
+import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { FormConfig, FormFieldConfig } from "./types";
 import { FormField } from "./FormField";
 import InputGroup from "./InputGroup";
 import { Button } from "../ui/button";
+import { FileUploadRef } from "./FileUpload";
 
 import { useTranslation } from "react-i18next";
 import { FormGroupLayout } from "../layout/FormGroupLayout";
@@ -400,6 +406,8 @@ export const FormBuilder = forwardRef(
   ) => {
     // const schema = generateZodSchema(fields || []);
     const { locale } = useRouter();
+    const fileUploadRefs = useRef<Record<string, FileUploadRef | null>>({});
+
     const allFields = [
       ...(fields || []),
       ...(groups?.flatMap((group) => group.fields) || []),
@@ -426,6 +434,23 @@ export const FormBuilder = forwardRef(
     useImperativeHandle(ref, () => ({
       resetForm: () => reset(defaultValues),
       reset: (values: any) => reset(values),
+      submitForm: async () => {
+        // Upload all pending files before returning data
+        const fileUploadPromises = Object.values(fileUploadRefs.current)
+          .filter((ref): ref is FileUploadRef => ref !== null)
+          .map((ref) => ref.uploadPendingFiles());
+
+        if (fileUploadPromises.length > 0) {
+          console.log("Uploading pending files...");
+          await Promise.all(fileUploadPromises);
+          console.log("Files uploaded successfully");
+        }
+
+        // Get current form values after file uploads
+        const values = watch();
+        console.log("Form values after upload:", values);
+        return values;
+      },
     }));
     const watchedValues = watch();
     const [currentStep, setCurrentStep] = useState(0); // étape courante
@@ -446,6 +471,16 @@ export const FormBuilder = forwardRef(
     const router = useNavigate();
     const onFormSubmit = async (data: any) => {
       try {
+        // Upload all pending files before form submission
+        const fileUploadPromises = Object.values(fileUploadRefs.current)
+          .filter((ref): ref is FileUploadRef => ref !== null)
+          .map((ref) => ref.uploadPendingFiles());
+
+        if (fileUploadPromises.length > 0) {
+          await Promise.all(fileUploadPromises);
+        }
+
+        // Now submit the form with uploaded file URLs
         await onSubmit(data);
       } catch (error) {
         console.error("Form submission error:", error);
@@ -457,69 +492,79 @@ export const FormBuilder = forwardRef(
       router.back();
     };
 
-    return (
-      <form
-        onSubmit={handleSubmit(onFormSubmit)}
-        className={`space-y-4 ${className}`}
-      >
-        {fields?.map((field) => (
-          <FormField
-            key={field.name}
-            field={field}
-            register={register}
-            control={control}
-            errors={filteredErrors}
-            watch={watch}
-            values={watchedValues}
-            setValue={setValue}
-          />
-        ))}
+    const methods = {
+      register,
+      handleSubmit,
+      control,
+      watch,
+      reset,
+      setValue,
+      trigger,
+      formState: { errors, isSubmitting, isValid },
+    };
 
-        <div
-          className={`w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-${
-            numberCols || 1
-          } gap-4 ${groupsContainerClassName}`}
-        >
-          {groups?.map((group, index) => (
-            <InputGroup
-              key={index}
-              icon={group.icon}
-              iconColor={group.iconColor}
-              fields={group.fields}
+    return (
+      <FormProvider {...methods}>
+        <form
+          onSubmit={handleSubmit(onFormSubmit)}
+          className={`space-y-4 ${className}`}>
+          {fields?.map((field) => (
+            <FormField
+              key={field.name}
+              field={field}
               register={register}
               control={control}
-              errors={errors}
+              errors={filteredErrors}
               watch={watch}
               values={watchedValues}
               setValue={setValue}
-              numberCols={numberCols}
-            >
-              {group.render && group.render()}
-            </InputGroup>
+              fileUploadRefs={fileUploadRefs}
+            />
           ))}
-        </div>
 
-        <div
-          className={`flex justify-end gap-10 items-center col-span-${numberCols}  mt-4`}
-        >
-          <Button variant="outline" type="button" onClick={handleReset}>
-            {resetButtonText ? t(resetButtonText) : t("common.cancel")}
-          </Button>
-          <Button
-            type="submit"
-            key="submit-button"
-            disabled={isSubmitting}
-            className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
-          >
-            {isSubmitting ? t("en_cours") : t(submitButtonText)}{" "}
-            {locale === "ar" ? (
-              <ChevronLeft size={18} className="ml-2" />
-            ) : (
-              <ChevronRight size={18} />
-            )}
-          </Button>
-        </div>
-      </form>
+          <div
+            className={`w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-${
+              numberCols || 1
+            } gap-4 ${groupsContainerClassName}`}>
+            {groups?.map((group, index) => (
+              <InputGroup
+                key={index}
+                icon={group.icon}
+                iconColor={group.iconColor}
+                fields={group.fields}
+                register={register}
+                control={control}
+                errors={errors}
+                watch={watch}
+                values={watchedValues}
+                setValue={setValue}
+                numberCols={numberCols}
+                fileUploadRefs={fileUploadRefs}>
+                {group.render && group.render()}
+              </InputGroup>
+            ))}
+          </div>
+
+          <div
+            className={`flex justify-end gap-10 items-center col-span-${numberCols}  mt-4`}>
+            <Button variant="outline" type="button" onClick={handleReset}>
+              {resetButtonText ? t(resetButtonText) : t("common.cancel")}
+            </Button>
+            <Button
+              type="submit"
+              key="submit-button"
+              disabled={isSubmitting}
+              className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center">
+              {isSubmitting ? t("en_cours") : t(submitButtonText)}{" "}
+              {locale === "ar" ? (
+                <ChevronLeft size={18} className="ml-2" />
+              ) : (
+                <ChevronRight size={18} />
+              )}
+            </Button>
+          </div>
+        </form>
+      </FormProvider>
     );
   },
 );

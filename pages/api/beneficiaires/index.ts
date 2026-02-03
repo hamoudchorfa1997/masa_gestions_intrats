@@ -8,7 +8,7 @@ import BeneficiaireCampain from "@/models/BeneficiaireCampain";
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   await dbConnect();
 
@@ -24,7 +24,7 @@ export default async function handler(
 
 async function handleGet(
   req: NextApiRequest,
-  res: NextApiResponse<PaginatedResponse<IBeneficiaire>>
+  res: NextApiResponse<PaginatedResponse<IBeneficiaire>>,
 ) {
   try {
     const { page = 1, limit = 10, search = "" } = req.query;
@@ -73,7 +73,13 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
 
     const { nni, phoneNumber, dateAdded, products, campaignId } = req.body;
 
-    console.log("Extracted data:", { nni, phoneNumber, dateAdded, products: products?.length, campaignId });
+    console.log("Extracted data:", {
+      nni,
+      phoneNumber,
+      dateAdded,
+      products: products?.length,
+      campaignId,
+    });
 
     // Validation des données requises
     if (!nni || !campaignId) {
@@ -85,11 +91,13 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
 
     let beneficiaire = await Beneficiaire.findOne({ nni: nni });
     console.log("Existing beneficiaire found:", !!beneficiaire);
-    
+
     if (!beneficiaire) {
       // Check if ANRPTS API is configured
-      const hasAnrptsApi = process.env.ANRPTS_PERSON_API && process.env.ANRPTS_PERSON_API.startsWith('http');
-      
+      const hasAnrptsApi =
+        process.env.ANRPTS_PERSON_API &&
+        process.env.ANRPTS_PERSON_API.startsWith("http");
+
       if (hasAnrptsApi) {
         console.log("Creating new beneficiaire from ANRPTS API...");
         try {
@@ -105,14 +113,14 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
               },
             },
           );
-          
+
           // Vérifier si la réponse contient les données de la personne
           if (!response.data || !response.data.personne) {
             return res.status(400).json({
               message: "Aucune personne trouvée avec ce NNI",
             });
           }
-          
+
           const personData = response.data.personne;
           const beneficiaireData = {
             nni: personData.nni,
@@ -133,23 +141,31 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
           };
           beneficiaire = await Beneficiaire.create(beneficiaireData);
         } catch (apiError: any) {
-          console.error("Erreur API ANRPTS:", apiError.response?.data || apiError.message);
-          
+          console.error(
+            "Erreur API ANRPTS:",
+            apiError.response?.data || apiError.message,
+          );
+
           // Gestion spécifique des erreurs de l'API ANRPTS
           if (apiError.response?.status === 400) {
             return res.status(400).json({
               message: "NNI invalide ou non trouvé dans la base ANRPTS",
-              details: apiError.response?.data?.message || "Vérifiez le format du NNI (10 chiffres)",
+              details:
+                apiError.response?.data?.message ||
+                "Vérifiez le format du NNI (10 chiffres)",
             });
           }
-          
-          if (apiError.response?.status === 401 || apiError.response?.status === 403) {
+
+          if (
+            apiError.response?.status === 401 ||
+            apiError.response?.status === 403
+          ) {
             return res.status(500).json({
               message: "Erreur d'authentification avec l'API ANRPTS",
               details: "Veuillez contacter l'administrateur système",
             });
           }
-          
+
           return res.status(500).json({
             message: "Erreur lors de la communication avec l'API ANRPTS",
             details: apiError.message,
@@ -157,7 +173,9 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
         }
       } else {
         // ANRPTS API not configured - create beneficiary manually with minimal data
-        console.log("ANRPTS API not configured - creating beneficiary with minimal data");
+        console.log(
+          "ANRPTS API not configured - creating beneficiary with minimal data",
+        );
         const beneficiaireData = {
           nni: nni,
           nameFr: `Bénéficiaire ${nni}`,
@@ -179,18 +197,26 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
         console.log("Beneficiaire created manually:", beneficiaire._id);
       }
     }
-  
-  const beneficiaireCampaignData = {
-    beneficiaireId: beneficiaire._id,
-    campaignId: campaignId,
-    dateAdded: dateAdded,
-    productsAllocated: products,
-    telephone: phoneNumber,
-  };
 
-    console.log("Creating BeneficiaireCampaign with data:", beneficiaireCampaignData);
-    const beneficiaireCampaign = await BeneficiaireCampain.create(beneficiaireCampaignData);
-    console.log("BeneficiaireCampaign created successfully:", beneficiaireCampaign._id);
+    const beneficiaireCampaignData = {
+      beneficiaireId: beneficiaire._id,
+      campaignId: campaignId,
+      dateAdded: dateAdded,
+      productsAllocated: products,
+      telephone: phoneNumber,
+    };
+
+    console.log(
+      "Creating BeneficiaireCampaign with data:",
+      beneficiaireCampaignData,
+    );
+    const beneficiaireCampaign = await BeneficiaireCampain.create(
+      beneficiaireCampaignData,
+    );
+    console.log(
+      "BeneficiaireCampaign created successfully:",
+      beneficiaireCampaign._id,
+    );
 
     return res.status(201).json({ beneficiaire, beneficiaireCampaign });
   } catch (error: any) {
@@ -207,7 +233,10 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
     }
 
     if (error.name === "ValidationError") {
-      console.log("Validation error details:", JSON.stringify(error.errors, null, 2));
+      console.log(
+        "Validation error details:",
+        JSON.stringify(error.errors, null, 2),
+      );
       return res.status(400).json({
         message: "Données invalides",
         errors: error.errors,

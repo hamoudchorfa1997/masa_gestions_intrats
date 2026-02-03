@@ -8,7 +8,9 @@ import {
   useCampagnes,
   useCampagneBeneficiaires,
 } from "@/lib/api/hooks/useCampagnes";
+import { useSales } from "@/lib/api/hooks/useSales";
 import { format } from "date-fns";
+import { Users, Receipt } from "lucide-react";
 
 interface BeneficiaireData {
   _id: string;
@@ -31,6 +33,9 @@ interface BeneficiaireData {
 function Historique() {
   const { t } = useTranslation();
   const [selectedCampaignId, setSelectedCampaignId] = useState<string>("");
+  const [activeTab, setActiveTab] = useState<"beneficiaires" | "payments">(
+    "beneficiaires",
+  );
 
   // Fetch all campaigns
   const { data: campaignsData, isLoading: campaignsLoading } = useCampagnes();
@@ -39,9 +44,14 @@ function Historique() {
   const { data: beneficiairesData, isLoading } =
     useCampagneBeneficiaires(selectedCampaignId);
 
+  // Fetch sales/payments for selected campaign
+  const { data: salesData, isLoading: salesLoading } =
+    useSales(selectedCampaignId);
+
   const campaigns = campaignsData?.data || [];
   const beneficiaires = beneficiairesData?.beneficiaires || [];
   const campaign = beneficiairesData?.campaign;
+  const sales = salesData?.data || [];
 
   const columns = [
     {
@@ -77,6 +87,131 @@ function Historique() {
               </div>
             ))}
           </div>
+        );
+      },
+    },
+  ];
+
+  const paymentColumns = [
+    {
+      header: "N° Facture",
+      accessorKey: "invoiceNumber",
+      cell: ({ row }: any) => row.original.invoiceNumber || "-",
+    },
+    {
+      header: "Bénéficiaire",
+      cell: ({ row }: any) => {
+        const beneficiaire = row.original.autorisationAchatId?.beneficiaireId;
+        return beneficiaire?.nameFr || "-";
+      },
+    },
+    {
+      header: "Produits",
+      cell: ({ row }: any) => {
+        const products = row.original.soldProducts || [];
+        if (products.length === 0) return "-";
+        
+        // Handle both array and single object
+        const productList = Array.isArray(products) ? products : [products];
+        
+        return (
+          <div className="space-y-1">
+            {productList.map((item: any, index: number) => {
+              const product = item.productId;
+              const quantity = item.quantity;
+              const unit = product?.unit || "";
+              return (
+                <div key={index} className="text-sm">
+                  {product?.name || "-"} ({quantity} {unit})
+                </div>
+              );
+            })}
+          </div>
+        );
+      },
+    },
+    {
+      header: "Montant Total",
+      accessorKey: "totalAmount",
+      cell: ({ row }: any) => {
+        return `${row.original.totalAmount?.toFixed(2)} MRU`;
+      },
+    },
+    {
+      header: "Mode de Paiement",
+      cell: ({ row }: any) => {
+        const payment = row.original.payments?.[0];
+        if (!payment) return "-";
+        const mode = payment.paymentMode;
+        
+        // Simplify to only CASH and OTHER
+        if (mode === "CASH") {
+          return <span className="text-green-700">💵 Espèces</span>;
+        } else {
+          return <span className="text-blue-700">💳 Autre</span>;
+        }
+      },
+    },
+    {
+      header: "Preuve de Paiement",
+      cell: ({ row }: any) => {
+        const payment = row.original.payments?.[0];
+        if (!payment) return "-";
+        
+        const mode = payment.paymentMode;
+        const proofUrl = payment.paymentProof;
+        
+        // Show proof only for OTHER payment mode
+        if (mode === "CASH") {
+          return <span className="text-gray-500 text-xs">-</span>;
+        }
+        
+        if (!proofUrl) {
+          return <span className="text-red-600 text-xs">Aucune preuve</span>;
+        }
+        
+        return (
+          <a
+            href={proofUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 px-3 py-1 bg-blue-50 text-blue-600 rounded text-xs font-medium hover:bg-blue-100 transition-colors"
+          >
+            📄 Voir le document
+          </a>
+        );
+      },
+    },
+    {
+      header: "Date de Vente",
+      accessorKey: "soldAt",
+      cell: ({ row }: any) => {
+        return row.original.soldAt
+          ? format(new Date(row.original.soldAt), "dd/MM/yyyy HH:mm")
+          : "-";
+      },
+    },
+    {
+      header: "Statut",
+      accessorKey: "status",
+      cell: ({ row }: any) => {
+        const status = row.original.status;
+        const statusColors: any = {
+          PAID: "bg-green-100 text-green-800",
+          PENDING: "bg-yellow-100 text-yellow-800",
+          CANCELLED: "bg-red-100 text-red-800",
+        };
+        const statusLabels: any = {
+          PAID: "✓ Payé",
+          PENDING: "⏳ En attente",
+          CANCELLED: "✗ Annulé",
+        };
+        return (
+          <span
+            className={`px-2 py-1 rounded text-xs font-medium ${statusColors[status]}`}
+          >
+            {statusLabels[status] || status}
+          </span>
         );
       },
     },
@@ -138,12 +273,50 @@ function Historique() {
             </span>
           </div>
 
-          <Table
-            columns={columns}
-            data={beneficiaires}
-            loading={isLoading}
-            isSearchable={false}
-          />
+          {/* Tabs */}
+          <div className="flex border-b border-gray-200 mb-6">
+            <button
+              onClick={() => setActiveTab("beneficiaires")}
+              className={`flex items-center gap-2 px-6 py-3 font-medium transition-colors border-b-2 ${
+                activeTab === "beneficiaires"
+                  ? "border-blue-500 text-blue-600"
+                  : "border-transparent text-gray-600 hover:text-gray-800"
+              }`}
+            >
+              <Users className="w-5 h-5" />
+              Bénéficiaires ({beneficiaires.length})
+            </button>
+            <button
+              onClick={() => setActiveTab("payments")}
+              className={`flex items-center gap-2 px-6 py-3 font-medium transition-colors border-b-2 ${
+                activeTab === "payments"
+                  ? "border-blue-500 text-blue-600"
+                  : "border-transparent text-gray-600 hover:text-gray-800"
+              }`}
+            >
+              <Receipt className="w-5 h-5" />
+              Paiements ({sales.length})
+            </button>
+          </div>
+
+          {/* Tab Content */}
+          {activeTab === "beneficiaires" && (
+            <Table
+              columns={columns}
+              data={beneficiaires}
+              loading={isLoading}
+              isSearchable={false}
+            />
+          )}
+
+          {activeTab === "payments" && (
+            <Table
+              columns={paymentColumns}
+              data={sales}
+              loading={salesLoading}
+              isSearchable={false}
+            />
+          )}
         </div>
       )}
 

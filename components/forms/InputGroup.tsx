@@ -1,6 +1,7 @@
 import { Card, CardContent } from "../ui/card";
 import { FormField } from "./FormField";
 import { FormFieldConfig, ProductFieldConfig } from "./types";
+import { FileUploadRef } from "./FileUpload";
 
 interface InputGroupProps {
   icon?: React.ReactNode;
@@ -15,6 +16,7 @@ interface InputGroupProps {
   hidden?: boolean;
   children?: React.ReactNode;
   numberCols?: number;
+  fileUploadRefs?: React.MutableRefObject<Record<string, FileUploadRef | null>>;
 }
 function isProductField(field: FormFieldConfig): field is ProductFieldConfig {
   return field.type === "product";
@@ -30,6 +32,7 @@ export default function InputGroup({
   setValue,
   children,
   numberCols = 1,
+  fileUploadRefs,
 }: InputGroupProps) {
   const firstProductField = fields.find(isProductField);
 
@@ -47,6 +50,7 @@ export default function InputGroup({
               watch={watch}
               values={values}
               setValue={setValue}
+              fileUploadRefs={fileUploadRefs}
             />
           ))}
         </div>

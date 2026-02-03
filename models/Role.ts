@@ -2,25 +2,20 @@ import mongoose, { Schema, Document } from "mongoose";
 
 export interface IRole extends Document {
   name: string;
-  permissions: string[];
+  titleAr?: string;
+  titleFr?: string;
+  createdAt?: Date;
 }
 
 const RoleSchema = new Schema<IRole>(
   {
-    name: {
-      type: String,
-      required: true,
-    },
-    permissions: {
-      type: [String],
-      required: true,
-      default: [],
-    },
+    name: { type: String, required: true, unique: true, index: true },
+    titleAr: String,
+    titleFr: String,
+    createdAt: { type: Date, default: Date.now },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true },
 );
 
-export default mongoose.models.Role ||
+export default (mongoose.models && mongoose.models.Role) ||
   mongoose.model<IRole>("Role", RoleSchema);

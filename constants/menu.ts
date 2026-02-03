@@ -16,7 +16,7 @@ export interface ChildItem {
 export interface NavItem {
   id: string;
   label: string;
-  icon: React.ComponentType;
+  icon: string;
   href?: string;
   children?: ChildItem[];
 }
@@ -25,20 +25,14 @@ export const NAVBAR_ITEMS: NavItem[] = [
   {
     id: "dashboard",
     label: "navigation.dashboard",
-    icon: LuLayoutDashboard,
+    icon: "/icons/dashboard.svg",
     href: "/",
   },
   {
     id: "approvisionnement",
     label: "navigation.approvisionnement",
-    icon: PiHandCoinsLight,
+    icon: "/icons/approvisionnement.svg",
     children: [
-      {
-        id: "campagnes",
-        label: "navigation.campaigns",
-        href: "/approvisionnement/campagnes",
-      },
-
       {
         id: "besoins",
         label: "navigation.besoins",
@@ -54,16 +48,16 @@ export const NAVBAR_ITEMS: NavItem[] = [
         label: "navigation.lettres_de_credit",
         href: "/approvisionnement/lettre-credit",
       },
-      {
-        id: "beneficiaires",
-        label: "navigation.beneficiaires",
-        href: "/approvisionnement/beneficiaires",
-      },
-      {
-        id: "fournisseurs",
-        label: "navigation.fournisseurs",
-        href: "/approvisionnement/fournisseurs",
-      },
+      // {
+      //   id: "beneficiaires",
+      //   label: "navigation.beneficiaires",
+      //   href: "/approvisionnement/beneficiaires",
+      // },
+      // {
+      //   id: "fournisseurs",
+      //   label: "navigation.fournisseurs",
+      //   href: "/approvisionnement/fournisseurs",
+      // },
       {
         id: "receptions",
         label: "navigation.receptions",
@@ -74,13 +68,13 @@ export const NAVBAR_ITEMS: NavItem[] = [
   {
     id: "stockage-logistique",
     label: "navigation.stockage-logistique",
-    icon: TbBrandCodesandbox,
+    icon: "/icons/stockage_logistique.svg",
     href: "/stockage-logistique",
   },
   {
     id: "commercialisation",
     label: "navigation.commercialisation",
-    icon: PiShoppingCart,
+    icon: "/icons/commercialisation.svg",
     children: [
       {
         id: "liste-beneficiaires",
@@ -96,8 +90,8 @@ export const NAVBAR_ITEMS: NavItem[] = [
   },
   {
     id: "recouvrement",
-    label: "navigation.recouvrement",
-    icon: LuBanknote,
+    label: "navigation.recouvrements",
+    icon: "/icons/recouvrements.svg",
     children: [
       {
         id: "workflow",
@@ -114,29 +108,56 @@ export const NAVBAR_ITEMS: NavItem[] = [
   {
     id: "inventaire",
     label: "navigation.inventaire",
-    icon: GrDocumentPerformance,
+    icon: "/icons/inventaire.svg",
     href: "/inventaire",
   },
   {
     id: "rapports",
     label: "navigation.rapports",
-    icon: TbReportAnalytics,
+    icon: "/icons/rapports.svg",
     href: "/rapports",
+  },
+  {
+    id: "settings",
+    label: "navigation.settings",
+    icon: "/icons/settings.svg",
+    children: [
+      {
+        id: "campagnes",
+        label: "navigation.campaigns",
+        href: "/settings/campagnes",
+      },
+      {
+        id: "products",
+        label: "navigation.products",
+        href: "/settings/products",
+      },
+      {
+        id: "warehouses",
+        label: "navigation.warehouses",
+        href: "/settings/warehouses",
+      },
+      {
+        id: "fournisseurs",
+        label: "navigation.fournisseurs",
+        href: "/settings/fournisseurs",
+      },
+    ],
   },
   {
     id: "administration",
     label: "navigation.administration",
-    icon: IoSettingsOutline,
+    icon: "/icons/admin.svg",
     children: [
-      {
-        id: "settings",
-        label: "navigation.settings",
-        href: "/administration/settings",
-      },
       {
         id: "utilisateurs",
         label: "navigation.utilisateurs",
         href: "/administration/utilisateurs",
+      },
+      {
+        id: "roles",
+        label: "navigation.roles",
+        href: "/administration/roles",
       },
     ],
   },

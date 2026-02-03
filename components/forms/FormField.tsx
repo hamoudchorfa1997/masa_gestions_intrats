@@ -11,9 +11,10 @@ import { DatePicker } from "@/components/forms/DatePicker";
 import { Select } from "@/components/forms/Select";
 import { TextareaField } from "./TextareaField";
 import { useRouter } from "next/router";
-import { FileUpload } from "./FileUpload";
+import { FileUpload, type FileUploadRef } from "./FileUpload";
 import { ProductField } from "./ProductField";
 import { CompoundField } from "./CompoundField";
+import { PasswordInput } from "./PasswordInput";
 
 export function FormField<T extends FieldValues>({
   field,
@@ -23,7 +24,11 @@ export function FormField<T extends FieldValues>({
   watch,
   values,
   setValue,
-}: FormFieldProps<T> & { setValue: UseFormSetValue<T> }) {
+  fileUploadRefs,
+}: FormFieldProps<T> & {
+  setValue: UseFormSetValue<T>;
+  fileUploadRefs?: React.MutableRefObject<Record<string, FileUploadRef | null>>;
+}) {
   const { locale } = useRouter();
   const evaluateCondition = (condition: FieldCondition): boolean => {
     const fieldValue = watch(condition.field);
@@ -175,6 +180,11 @@ export function FormField<T extends FieldValues>({
     case "file":
       return (
         <FileUpload
+          ref={(ref) => {
+            if (fileUploadRefs) {
+              fileUploadRefs.current[field.name] = ref;
+            }
+          }}
           label={field.label}
           name={field.name}
           control={control}
@@ -210,6 +220,22 @@ export function FormField<T extends FieldValues>({
       );
 
     default:
+      // Handle password type with show/hide button
+      if (field.type === "password") {
+        return (
+          <PasswordInput
+            name={field.name}
+            register={register}
+            label={field.label}
+            placeholder={"placeholder" in field ? field.placeholder : undefined}
+            error={errors[field.name]}
+            required={field.isRequired}
+            disabled={field.isDisabled}
+            className={field.className}
+          />
+        );
+      }
+
       return (
         <TextInput
           {...commonProps}

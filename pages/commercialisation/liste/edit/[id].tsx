@@ -6,7 +6,10 @@ import { FormBuilder, FormConfig } from "@/components/forms";
 import { useUpdateBeneficiaire } from "@/lib/api/hooks/useBeneficiaire";
 import toast from "react-hot-toast";
 import { useRouter } from "next/router";
-import { useCampagnes, useCampagneBeneficiaires } from "@/lib/api/hooks/useCampagnes";
+import {
+  useCampagnes,
+  useCampagneBeneficiaires,
+} from "@/lib/api/hooks/useCampagnes";
 import { useEffect, useState, useMemo } from "react";
 
 function EditBeneficiaire() {
@@ -15,14 +18,18 @@ function EditBeneficiaire() {
   const { id, campaignId } = router.query;
   const updateBeneficiaire = useUpdateBeneficiaire();
   const { data: campaignsData } = useCampagnes();
-  const { data: beneficiairesData } = useCampagneBeneficiaires(campaignId as string);
+  const { data: beneficiairesData } = useCampagneBeneficiaires(
+    campaignId as string,
+  );
   const [currentCampaign, setCurrentCampaign] = useState<any>(null);
   const [beneficiaire, setBeneficiaire] = useState<any>(null);
 
   // Find the current campaign
   useEffect(() => {
     if (campaignsData?.data && campaignId) {
-      const campaign = campaignsData.data.find((c: any) => c._id === campaignId);
+      const campaign = campaignsData.data.find(
+        (c: any) => c._id === campaignId,
+      );
       setCurrentCampaign(campaign);
     }
   }, [campaignsData, campaignId]);
@@ -30,7 +37,9 @@ function EditBeneficiaire() {
   // Find the beneficiary
   useEffect(() => {
     if (beneficiairesData?.beneficiaires && id) {
-      const found = beneficiairesData.beneficiaires.find((b: any) => b._id === id);
+      const found = beneficiairesData.beneficiaires.find(
+        (b: any) => b._id === id,
+      );
       setBeneficiaire(found);
     }
   }, [beneficiairesData, id]);
@@ -55,13 +64,18 @@ function EditBeneficiaire() {
               name: "phoneNumber",
               type: "text",
               label: t("beneficiary.phone"),
-              defaultValue: beneficiaire?.telephone || beneficiaire?.beneficiaireId?.phoneNumber || "",
+              defaultValue:
+                beneficiaire?.telephone ||
+                beneficiaire?.beneficiaireId?.phoneNumber ||
+                "",
             },
             {
               name: "dateAdded",
               type: "date",
               label: t("beneficiary.date_added"),
-              defaultValue: beneficiaire?.dateAdded ? new Date(beneficiaire.dateAdded) : new Date(),
+              defaultValue: beneficiaire?.dateAdded
+                ? new Date(beneficiaire.dateAdded)
+                : new Date(),
             },
           ],
         },
@@ -71,24 +85,31 @@ function EditBeneficiaire() {
               name: "products",
               type: "product",
               isRequired: false,
-              defaultValue: beneficiaire?.productsAllocated?.map((p: any) => ({
-                productId: p.productId?._id,
-                quantity: p.quantity,
-                selected: true,
-              })) || [],
+              defaultValue:
+                beneficiaire?.productsAllocated?.map((p: any) => ({
+                  productId: p.productId?._id,
+                  quantity: p.quantity,
+                  selected: true,
+                })) || [],
             },
           ],
         },
       ],
       defaultValues: {
         nni: beneficiaire?.beneficiaireId?.nni || "",
-        phoneNumber: beneficiaire?.telephone || beneficiaire?.beneficiaireId?.phoneNumber || "",
-        dateAdded: beneficiaire?.dateAdded ? new Date(beneficiaire.dateAdded) : new Date(),
-        products: beneficiaire?.productsAllocated?.map((p: any) => ({
-          productId: p.productId?._id,
-          quantity: p.quantity,
-          selected: true,
-        })) || [],
+        phoneNumber:
+          beneficiaire?.telephone ||
+          beneficiaire?.beneficiaireId?.phoneNumber ||
+          "",
+        dateAdded: beneficiaire?.dateAdded
+          ? new Date(beneficiaire.dateAdded)
+          : new Date(),
+        products:
+          beneficiaire?.productsAllocated?.map((p: any) => ({
+            productId: p.productId?._id,
+            quantity: p.quantity,
+            selected: true,
+          })) || [],
       },
       onSubmit: async (data: any) => {
         if (!id || !campaignId) {
@@ -116,11 +137,14 @@ function EditBeneficiaire() {
             products: filtredProducts,
           };
 
-          await toast.promise(updateBeneficiaire.mutateAsync({ id: id as string, data: payload }), {
-            loading: "Modification en cours...",
-            success: "Bénéficiaire modifié avec succès",
-            error: "Erreur lors de la modification",
-          });
+          await toast.promise(
+            updateBeneficiaire.mutateAsync({ id: id as string, data: payload }),
+            {
+              loading: "Modification en cours...",
+              success: "Bénéficiaire modifié avec succès",
+              error: "Erreur lors de la modification",
+            },
+          );
 
           await router.push("/commercialisation/liste");
         } catch (error) {
@@ -200,7 +224,9 @@ export default withAppLayout({
   headerTitle: (t) => "Modifier le bénéficiaire",
 })(EditBeneficiaire);
 
-export async function getServerSideProps({ locale }: GetServerSidePropsContext) {
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
   return {
     props: {
       ...(await serverSideTranslations(locale ?? "fr", ["common"])),

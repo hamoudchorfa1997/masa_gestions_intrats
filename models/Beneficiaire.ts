@@ -31,12 +31,12 @@ const BeneficiaireSchema = new Schema<IBeneficiaire>(
       validate: {
         validator: function (v: string) {
           // Skip validation in development if SKIP_NNI_VALIDATION is set
-          if (process.env.SKIP_NNI_VALIDATION === 'true') {
+          if (process.env.SKIP_NNI_VALIDATION === "true") {
             return true;
           }
           return Number(v) % 97 === 1;
         },
-        message: "NNI must be a valid NNI (NNI % 97 must equal 1)",
+        message: "NNI must be a valid NNI ",
       },
     },
     nameFr: {
@@ -104,7 +104,7 @@ const BeneficiaireSchema = new Schema<IBeneficiaire>(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 export default mongoose.models.Beneficiaire ||

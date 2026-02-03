@@ -14,6 +14,7 @@ import { TablePagination } from "@/components/tables/TablePagination";
 import EmptyStateComponent from "@/components/tables/EmptyStateComponent";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/router";
+import { Permission } from "@/types/permissions";
 declare module "@tanstack/react-table" {
   interface ColumnMeta<TData, TValue> {
     colSpan?: number;
@@ -73,7 +74,7 @@ export interface TableProps<TData> {
   addNewRowButtonHref?: string;
   addNewRowButtonText?: string;
   onAddNewRow?: () => void;
-
+  addNewRowButtonPermission?: Permission;
   // Action configuration
   enableActions?: boolean;
   actionsColumnHeader?: string;
@@ -102,6 +103,7 @@ export function Table<TData>({
   className,
   containerClassName,
   onRowClick,
+  addNewRowButtonPermission,
   addNewRowButton = false,
   addNewRowButtonHref = "",
   addNewRowButtonText = "",
@@ -124,7 +126,7 @@ export function Table<TData>({
         setGlobalFilter(value);
       }
     },
-    [onSearchChange]
+    [onSearchChange],
   );
 
   // Automatically add actions column if enabled
@@ -170,7 +172,7 @@ export function Table<TData>({
                   pageIndex: pagination.page - 1,
                   pageSize: pagination.pageSize,
                 }
-              : { pageIndex: 0, pageSize: initialPageSize }
+              : { pageIndex: 0, pageSize: initialPageSize },
           );
 
           if (newState.pageIndex + 1 !== pagination?.page) {
@@ -192,7 +194,7 @@ export function Table<TData>({
       pagination,
       onPageChange,
       onPageSizeChange,
-    ]
+    ],
   );
 
   const table = useReactTable(tableConfig);
@@ -210,6 +212,7 @@ export function Table<TData>({
           addNewRowButton={addNewRowButton}
           addNewRowButtonHref={addNewRowButtonHref}
           addNewRowButtonText={addNewRowButtonText}
+          addNewRowButtonPermission={addNewRowButtonPermission}
           onAddNewRow={onAddNewRow}
         >
           {toolbarContent}
@@ -239,7 +242,7 @@ export function Table<TData>({
                         ? null
                         : flexRender(
                             header.column.columnDef.header,
-                            header.getContext()
+                            header.getContext(),
                           )}
                     </th>
                   );
@@ -289,7 +292,7 @@ export function Table<TData>({
                       >
                         {flexRender(
                           cell.column.columnDef.cell,
-                          cell.getContext()
+                          cell.getContext(),
                         )}
                       </td>
                     );

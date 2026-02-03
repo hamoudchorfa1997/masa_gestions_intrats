@@ -6,6 +6,7 @@ export interface IStock extends Document {
   theoreticalQuantity: number;
   actualQuantity: number;
   lastUpdatedAt: Date;
+  lastVerifiedAt: Date;
 }
 
 const StockSchema = new Schema<IStock>(
@@ -33,10 +34,15 @@ const StockSchema = new Schema<IStock>(
       required: true,
       default: Date.now,
     },
+    lastVerifiedAt: {
+      type: Date,
+      required: true,
+      default: Date.now,
+    },
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Compound index for efficient queries
