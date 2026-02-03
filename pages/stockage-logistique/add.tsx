@@ -10,13 +10,19 @@ import { useTranslation } from "react-i18next";
 // ✅ hook pour charger les entrepôts
 import { useEntrepots } from "@/lib/api/hooks/useEntrepots";
 import { useEffect, useRef, useState } from "react";
+import moveStock from "../api/stockage-logistique/move-stock";
+import { useMoveStock } from "@/lib/api/hooks/useStock";
+import toast from "react-hot-toast";
 
 function AddNewMoveStock() {
   const router = useRouter();
   const formRef = useRef<any>(null);
   const { t } = useTranslation();
-  const [destinationOptions, setDestinationOptions] = useState([]);
+  const [destinationOptions, setDestinationOptions] = useState<
+    Array<{ label: string; value: string }>
+  >([]);
   const { data: entrepots, isLoading } = useEntrepots();
+  const moveStock = useMoveStock();
   useEffect(() => {
     const interval = setInterval(() => {
       const departId = formRef.current?.getValues?.()?.entrepotDepartId;
@@ -71,7 +77,37 @@ function AddNewMoveStock() {
       },
     ],
     onSubmit: async (data) => {
-      console.log("Form data submitted:", data);
+      try {
+        const products = data.products
+          .filter((p: any) => p.selected)
+          .map((p: any) => ({
+            productId: p.productId || p._id,
+            quantity: Number(p.quantity),
+          }));
+
+        const payload = {
+          entrepotDepartId: data.entrepotDepartId,
+          entrepotDestinationId: data.entrepotDestinationId,
+          products: products.map((p: any) => ({
+            productId: p.productId,
+            quantity: Number(p.quantity),
+          })),
+        };
+
+        console.log("Payload final :", payload);
+
+        await toast.promise(moveStock.mutateAsync(payload as any), {
+          loading: "Enregistrement du mouvement...",
+          success: "Mouvement de stock enregistré avec succès",
+          error: (err: any) => {
+            return err.response?.data?.message || "Erreur serveur";
+          },
+        });
+
+        router.push("/stockage-logistique");
+      } catch (error) {
+        console.error(error);
+      }
     },
   };
 

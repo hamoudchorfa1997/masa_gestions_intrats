@@ -28,7 +28,7 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
   try {
     const { entrepotDepartId, entrepotDestinationId, products, movedAt } =
       req.body;
-
+    console.log("req.body", req.body);
     if (!entrepotDepartId || !entrepotDestinationId || !products?.length) {
       return res.status(400).json({ message: "Invalid payload" });
     }
@@ -37,18 +37,20 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
 
     for (const item of products) {
       const { productId, quantity } = item;
-
+      console.log("Processing product:", item);
       // 1️⃣ Stock source
+      console.log("Finding source stock for productId:", productId);
+      console.log("entrepotDepartId:", entrepotDepartId);
       const sourceStock = await Stock.findOne(
         { entrepotId: entrepotDepartId, productId },
         null,
         { session },
       );
-
+      console.log("Source stock query result:", sourceStock);
       if (!sourceStock) {
         throw new Error("Stock source introuvable");
       }
-
+      console.log("Source stock found:", sourceStock);
       if (sourceStock.actualQuantity < quantity) {
         throw new Error("Quantité insuffisante en stock source");
       }
@@ -57,7 +59,7 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
       sourceStock.actualQuantity -= quantity;
       sourceStock.theoreticalQuantity -= quantity;
       sourceStock.lastUpdatedAt = new Date();
-
+      console.log("Updated source stock:", sourceStock);
       await sourceStock.save({ session });
 
       // 3️⃣ Stock destination
@@ -66,7 +68,7 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
         null,
         { session },
       );
-
+      console.log("Destination stock found:", destinationStock);
       if (!destinationStock) {
         destinationStock = new Stock({
           entrepotId: entrepotDestinationId,
@@ -81,15 +83,22 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
         destinationStock.theoreticalQuantity += quantity;
         destinationStock.lastUpdatedAt = new Date();
       }
-
+      console.log("Updated destination stock:", destinationStock);
       await destinationStock.save({ session });
     }
 
+    console.log("Recording stock movement");
+    console.log({
+      entrepotDepartId,
+      entrepotDestinationId,
+      products,
+      movedAt,
+    });
     // 4️⃣ Enregistrer le mouvement
     const movement = await StockMovement.create(
       [
         {
-          entreportDepartId: entrepotDepartId,
+          entrepotDepartId: entrepotDepartId,
           entrepotDestinationId,
           products,
           movedAt: movedAt ? new Date(movedAt) : new Date(),
@@ -97,7 +106,7 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
       ],
       { session },
     );
-
+    console.log("Stock movement recorded:", movement);
     await session.commitTransaction();
     session.endSession();
 
