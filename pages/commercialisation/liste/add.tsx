@@ -99,16 +99,25 @@ function AddBeneficiaireCommercialisation() {
         return;
       }
 
+      // Filter and validate products
       const filtredProducts =
         data.products
           ?.filter((p: any) => p.selected)
           .map((p: any) => ({
             productId: p.productId,
-            quantity: p.quantity,
+            quantity: Number(p.quantity),
           })) || [];
 
+      // Check if at least one product is selected
       if (filtredProducts.length === 0) {
         toast.error("Veuillez sélectionner au moins un produit");
+        return;
+      }
+
+      // Check if all selected products have quantity > 0
+      const hasInvalidQuantity = filtredProducts.some((p: any) => !p.quantity || p.quantity <= 0);
+      if (hasInvalidQuantity) {
+        toast.error("Tous les produits sélectionnés doivent avoir une quantité supérieure à zéro");
         return;
       }
 
