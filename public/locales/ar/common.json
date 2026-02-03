@@ -11,11 +11,14 @@
   "selectPermission": "اختر إذن",
   "ajouter": "إضافة",
   "assignedPermissions": "الأذونات المخصصة",
+  "managePermissions": "إدارة الأذونات",
   "assignedAt": "تم التخصيص في",
   "assignedBy": "تم التخصيص بواسطة",
-
+  "manage": "إدارة",
+  "save": "حفظ",
   "createdAt": "تم الإنشاء في",
   "navigation": {
+    "permissions": "الأذونات",
     "dashboard": "لوحة القيادة",
     "approvisionnement": "الإمداد",
     "capagnes": "الحملات",
