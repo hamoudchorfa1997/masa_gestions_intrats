@@ -370,7 +370,7 @@ function PermissionsPage() {
           <p
             style={{ fontSize: 13, color: "#64748b", marginTop: 4, margin: 0 }}
           >
-            Affichage des permissions de tous les rôles du système
+            {tCommon("managePermissions")}
           </p>
         </div>
 
