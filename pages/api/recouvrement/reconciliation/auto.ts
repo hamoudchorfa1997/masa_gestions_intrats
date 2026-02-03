@@ -191,6 +191,7 @@ import dbConnect from "@/lib/db";
 import Reconciliation from "@/models/Reconciliation";
 import Sale from "@/models/Sale";
 import BankTransaction from "@/models/BankTransaction";
+import AutorisationAchat from "@/models/AutorisationAchat";
 
 export default async function handler(
   req: NextApiRequest,
@@ -203,8 +204,27 @@ export default async function handler(
   await dbConnect();
 
   try {
-    // Get all sales (regardless of status)
-    const allSales = await Sale.find();
+    const { campaignId } = req.body;
+
+    // Get sales filtered by campaign if campaignId is provided
+    let allSales;
+
+    if (campaignId) {
+      // First, get all autorisations for this campaign
+      const autorisations = await AutorisationAchat.find({
+        campaignId: campaignId,
+      }).select("_id");
+
+      const autorisationIds = autorisations.map((a) => a._id);
+
+      // Then get sales linked to these autorisations
+      allSales = await Sale.find({
+        autorisationAchatId: { $in: autorisationIds },
+      });
+    } else {
+      // Get all sales if no campaign filter
+      allSales = await Sale.find();
+    }
 
     // Get validated reconciliations (cannot be re-reconciled)
     const validatedReconciliations = await Reconciliation.find({

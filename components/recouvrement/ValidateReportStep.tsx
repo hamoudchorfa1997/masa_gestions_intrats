@@ -16,11 +16,13 @@ import {
 interface ValidateReportStepProps {
   onBack: () => void;
   onComplete: () => void;
+  campaignId?: string;
 }
 
 export const ValidateReportStep: React.FC<ValidateReportStepProps> = ({
   onBack,
   onComplete,
+  campaignId,
 }) => {
   const { t } = useTranslation("common");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -28,8 +30,9 @@ export const ValidateReportStep: React.FC<ValidateReportStepProps> = ({
   const [showReportModal, setShowReportModal] = useState(false);
   const [summary, setSummary] = useState<any>(null);
 
-  const { data: reconciliationsData, isLoading: loading } =
-    useReconciliations();
+  const { data: reconciliationsData, isLoading: loading } = useReconciliations({
+    ...(campaignId && { campaignId }),
+  } as any);
   const validateMutation = useValidateReconciliations();
   const postponeMutation = usePostponeReconciliations();
 

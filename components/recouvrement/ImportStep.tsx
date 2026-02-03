@@ -7,11 +7,13 @@ import * as XLSX from "xlsx";
 interface ImportStepProps {
   onImportComplete: (data: any) => void;
   onNext: () => void;
+  campaignId?: string;
 }
 
 export const ImportStep: React.FC<ImportStepProps> = ({
   onImportComplete,
   onNext,
+  campaignId,
 }) => {
   const { t } = useTranslation("common");
   const [file, setFile] = useState<File | null>(null);

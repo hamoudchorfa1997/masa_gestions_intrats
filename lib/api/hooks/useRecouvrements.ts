@@ -78,7 +78,8 @@ export const useAutoReconcile = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: () => recouvrementService.autoReconcile(),
+    mutationFn: (campaignId?: string) =>
+      recouvrementService.autoReconcile(campaignId),
     onSuccess: (data) => {
       queryClient.invalidateQueries({
         queryKey: recouvrementKeys.reconciliations(),

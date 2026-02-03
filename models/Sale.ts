@@ -18,9 +18,9 @@ export interface ISale extends Document {
   invoiceNumber: string;
   autorisationAchatId: mongoose.Types.ObjectId;
   entrepotId: mongoose.Types.ObjectId;
-  soldProducts: ISoldProduct;
+  soldProducts: ISoldProduct[];
   totalAmount: number;
-  status: string;
+  status: "UNPAID" | "PARTIAL" | "PAID";
   soldAt: Date;
   payments: IPayment[];
 }
@@ -69,28 +69,7 @@ const PaymentSchema = new Schema<IPayment>(
   },
   { _id: false },
 );
-interface ISoldProduct {
-  productId: mongoose.Types.ObjectId;
-  quantity: number;
-  unitPrice: number;
-  subsidyRate: number;
-}
-
-interface IPayment {
-  paidAmount: number;
-  paymentMode: string;
-  paidAt: Date;
-}
-export interface ISale extends Document {
-  invoiceNumber: string;
-  autorisationAchatId: mongoose.Types.ObjectId;
-  entrepotId: mongoose.Types.ObjectId;
-  soldProducts: ISoldProduct[];
-  totalAmount: number;
-  status: "UNPAID" | "PARTIAL" | "PAID";
-  soldAt: Date;
-  payments: IPayment[];
-}
+/* Duplicate interfaces removed to avoid type conflicts */
 
 const SaleSchema = new Schema<ISale>(
   {

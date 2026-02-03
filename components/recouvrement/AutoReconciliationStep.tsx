@@ -7,12 +7,14 @@ interface AutoReconciliationStepProps {
   onReconciliationComplete: (data: any) => void;
   onNext: () => void;
   onBack: () => void;
+  campaignId?: string;
 }
 
 export const AutoReconciliationStep: React.FC<AutoReconciliationStepProps> = ({
   onReconciliationComplete,
   onNext,
   onBack,
+  campaignId,
 }) => {
   const { t } = useTranslation("common");
   const [error, setError] = useState<string>("");
@@ -22,7 +24,7 @@ export const AutoReconciliationStep: React.FC<AutoReconciliationStepProps> = ({
   const handleAutoReconciliation = async () => {
     setError("");
     try {
-      const data = await autoReconcileMutation.mutateAsync();
+      const data = await autoReconcileMutation.mutateAsync(campaignId);
       onReconciliationComplete(data);
     } catch (err: any) {
       setError(
