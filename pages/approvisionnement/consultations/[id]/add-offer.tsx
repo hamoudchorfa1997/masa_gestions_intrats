@@ -4,8 +4,8 @@ import { useFournisseurs } from "@/lib/api/hooks/useFournisseurs";
 import { GetServerSidePropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useRouter } from "next/router";
-import { useMemo } from "react";
-import { ArrowLeft } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowLeft, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { FormBuilder } from "@/components/forms/FormBuilder";
@@ -14,6 +14,7 @@ import { FormFieldConfig } from "@/components/forms/types";
 function AddOfferToConsultation() {
   const router = useRouter();
   const { id } = router.query;
+  const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
 
   const { data: consultation, isLoading } = useConsultation(id as string);
   const { data: fournisseursData } = useFournisseurs({ limit: 100 });
@@ -43,18 +44,22 @@ function AddOfferToConsultation() {
         },
       },
       {
+        name: "price",
+        type: "number" as const,
+        label: "Prix unitaire (optionnel)",
+        placeholder: "Prix par unité",
+        isRequired: false,
+      },
+      {
         name: "documents",
         type: "file" as const,
         label: "Documents de l'offre",
-        isRequired: true,
+        isRequired: false,
         isMultiple: true,
         accept: ".pdf,.doc,.docx,.xls,.xlsx",
         maxSizeMB: 10,
         resourceType: "consultations",
         subFolder: id as string,
-        validation: {
-          isRequired: "Au moins un document est requis",
-        },
       },
     ],
     [fournisseurOptions, id]
@@ -94,33 +99,47 @@ function AddOfferToConsultation() {
 
   const handleFormSubmit = async (data: any) => {
     try {
+      if (selectedProducts.length === 0) {
+        toast({
+          title: "Erreur",
+          description: "Veuillez sélectionner au moins un produit",
+          variant: "destructive",
+        });
+        return;
+      }
+
       // Ensure documents is always an array
       const documents = Array.isArray(data.documents)
         ? data.documents
         : data.documents ? [data.documents] : [];
 
-      const newOffer = {
+      // Create product offers for each selected product
+      const newProductOffers = selectedProducts.map((productId) => ({
+        productId,
         fournisseurId: data.fournisseurId,
+        price: data.price || null,
         documents: documents,
         isSelected: false,
-      };
+      }));
 
-      // Add the new offer to existing offers
-      const updatedOffers = [...(consultation.offers || []), newOffer];
+      // Add the new product offers to existing ones
+      const updatedProductOffers = [
+        ...(consultation.productOffers || []),
+        ...newProductOffers,
+      ];
 
       await updateConsultation.mutateAsync({
         id: id as string,
-        data: { offers: updatedOffers },
+        data: { productOffers: updatedProductOffers },
       });
 
       toast({
         title: "Succès",
-        description: "Offre ajoutée avec succès",
+        description: "Offres ajoutées avec succès pour les produits sélectionnés",
       });
 
       router.push(`/approvisionnement/consultations/${id}`);
     } catch (error: any) {
-      console.error("Error adding offer:", error);
       toast({
         title: "Erreur",
         description:
@@ -140,6 +159,16 @@ function AddOfferToConsultation() {
     besoin?.campaignId && typeof besoin.campaignId === "object"
       ? (besoin.campaignId as any)
       : null;
+
+  const products = besoin?.products || [];
+
+  const toggleProductSelection = (productId: string) => {
+    setSelectedProducts((prev) =>
+      prev.includes(productId)
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId]
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -179,16 +208,88 @@ function AddOfferToConsultation() {
             </div>
           </div>
 
+          {/* Product Selection */}
+          <div className="mb-6">
+            <h2 className="text-sm font-semibold text-gray-700 mb-3">
+              Sélectionner les produits pour votre offre
+              <span className="text-red-500 ml-1">*</span>
+            </h2>
+            {products.length === 0 ? (
+              <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg text-center">
+                <p className="text-gray-500">Aucun produit disponible pour cette consultation</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {products.map((product: any, index: number) => {
+                  const productObj =
+                    typeof product.productId === "object"
+                      ? product.productId
+                      : null;
+                  if (!productObj) return null;
+
+                  const isSelected = selectedProducts.includes(productObj._id);
+
+                  return (
+                    <div
+                      key={productObj._id || index}
+                      onClick={() => toggleProductSelection(productObj._id)}
+                      className={`cursor-pointer p-4 rounded-lg border-2 transition-all ${
+                        isSelected
+                          ? "border-green-500 bg-green-50"
+                          : "border-gray-200 bg-white hover:border-green-300"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-gray-800 text-base">
+                            {productObj.nameFr || productObj.name || "Produit sans nom"}
+                          </h3>
+                          {productObj.nameAr && (
+                            <p className="text-sm text-gray-500 mt-0.5">
+                              {productObj.nameAr}
+                            </p>
+                          )}
+                          <div className="mt-2 space-y-1">
+                            <p className="text-sm text-gray-600">
+                              <span className="font-medium">Quantité demandée:</span> {product.quantity} {productObj.unit || "unités"}
+                            </p>
+                            {productObj.category && (
+                              <p className="text-xs text-gray-500">
+                                Catégorie: {productObj.category}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        {isSelected && (
+                          <div className="flex-shrink-0 ml-3">
+                            <div className="bg-green-600 text-white rounded-full p-1">
+                              <Check className="w-4 h-4" />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {selectedProducts.length > 0 && (
+              <p className="text-sm text-green-600 mt-2 font-medium">
+                ✓ {selectedProducts.length} produit(s) sélectionné(s)
+              </p>
+            )}
+          </div>
+
           {/* Form */}
           <div className="max-w-xl">
             <div className="p-6 bg-gray-50/50 rounded-lg border border-gray-100">
               <h2 className="text-sm font-semibold text-gray-700 mb-4">
-                Nouvelle Offre
+                Détails de l&apos;offre
               </h2>
               <FormBuilder
                 fields={formFields}
                 onSubmit={handleFormSubmit}
-                submitButtonText="Ajouter l'offre"
+                submitButtonText="Soumettre l'offre"
                 className="space-y-5"
               />
             </div>
