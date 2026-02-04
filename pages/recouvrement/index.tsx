@@ -1,35 +1,50 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
-import {
-  Search,
-  Filter,
-  Banknote,
-  Landmark,
-  HandCoins,
-  TrendingUp,
-} from "lucide-react";
+import { Search, Filter } from "lucide-react";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useTranslation } from "react-i18next";
 import { useRecouvrementStatistics } from "@/lib/api/hooks/useRecouvrements";
 import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
 import { useState, useMemo } from "react";
+import Image from "next/image";
 
-const StatCard = ({ title, value, unit, colorClass, icon: Icon }: any) => (
-  <div className="relative bg-white rounded-lg shadow-sm border border-gray-100 flex flex-col items-center pt-12 pb-6 px-4 min-w-[200px] flex-1">
-    {/* Header Color Band with Icon Circle */}
-    <div
-      className={`absolute top-0 left-0 right-0 h-16 rounded-t-lg ${colorClass} flex justify-center`}
-    >
-      <div className="absolute top-6 bg-white p-3 rounded-full shadow-md border border-gray-50">
-        <Icon className="w-8 h-8 opacity-80" />
+const StatCard = ({ title, value, unit, colorClass, iconSrc }: any) => (
+  <div className="relative bg-white rounded-lg shadow-sm border border-gray-100 flex flex-col items-center pt-12 pb-6 px-4 min-w-[200px] flex-1 overflow-hidden">
+    {/* Bande de couleur en haut */}
+    <div className={`absolute top-0 left-0 right-0 h-16 ${colorClass}`} />
+
+    {/* Conteneur de l'icône et du Halo - Ajusté de top-6 à top-4 pour monter le cercle */}
+    <div className="absolute top-4 flex justify-center items-center w-32 h-32">
+      {/* Effet Halo Pointillé en Cercle Autour */}
+      <div
+        className="absolute inset-0 opacity-60"
+        style={{
+          backgroundImage: `radial-gradient(rgba(255,255,255,0.8) 1.5px, transparent 1.5px)`,
+          backgroundSize: "8px 8px",
+          WebkitMaskImage:
+            "radial-gradient(circle, transparent 35%, black 38%, black 50%, transparent 75%)",
+          maskImage:
+            "radial-gradient(circle, transparent 35%, black 38%, black 50%, transparent 75%)",
+        }}
+      />
+
+      {/* Cercle blanc central et Icône */}
+      <div className="relative bg-white p-3 rounded-full shadow-lg border border-gray-50 z-10 w-16 h-16 flex items-center justify-center">
+        <Image
+          src={iconSrc}
+          alt={title}
+          width={32}
+          height={32}
+          className="opacity-90 object-contain"
+        />
       </div>
     </div>
 
-    {/* Content */}
-    <div className="mt-8 text-center">
-      <p className="text-gray-500 text-sm font-medium mb-2">{title}</p>
+    {/* Contenu texte - mt augmenté pour compenser la montée de l'icône */}
+    <div className="mt-16 text-center relative z-20">
+      <p className="text-gray-500 text-sm font-medium mb-1">{title}</p>
       <h2
-        className={`text-3xl font-bold mb-1 ${colorClass.replace("bg-", "text-").split(" ")[0]}`}
+        className={`text-3xl font-bold ${colorClass.replace("bg-", "text-").split(" ")[0]}`}
       >
         {value.toLocaleString()}
       </h2>
@@ -37,43 +52,38 @@ const StatCard = ({ title, value, unit, colorClass, icon: Icon }: any) => (
     </div>
   </div>
 );
-
 function RecouvrementPage() {
   const { t } = useTranslation();
   const [selectedCampaignId, setSelectedCampaignId] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Fetch campaigns
+  // Fetch campaigns with search filter
   const { data: campaignsData, isLoading: campaignsLoading } = useCampagnes({
     page: 1,
     limit: 100,
+    search: searchTerm,
   });
 
-  // Get the active/open campaign by default
+  // Get the active/open campaign by default (only when no search term)
   const defaultCampaign = useMemo(() => {
-    return campaignsData?.data?.find((c) => c.status === "OPEN");
-  }, [campaignsData]);
+    if (!searchTerm) {
+      return campaignsData?.data?.find((c) => c.status === "OPEN");
+    }
+    return null;
+  }, [campaignsData, searchTerm]);
 
-  // Set default campaign when loaded
+  // Set default campaign when loaded and no campaign is selected
   useMemo(() => {
-    if (!selectedCampaignId && defaultCampaign) {
+    if (!selectedCampaignId && defaultCampaign && !searchTerm) {
       setSelectedCampaignId(defaultCampaign._id.toString());
     }
-  }, [defaultCampaign, selectedCampaignId]);
+  }, [defaultCampaign, selectedCampaignId, searchTerm]);
 
   // Fetch statistics for selected campaign
   const { data: statisticsData, isLoading: statisticsLoading } =
     useRecouvrementStatistics(selectedCampaignId);
 
-  // Filter campaigns by search term
-  const filteredCampaigns = useMemo(() => {
-    if (!searchTerm || !campaignsData?.data) return campaignsData?.data || [];
-    return campaignsData.data.filter((campaign) =>
-      campaign.name.toLowerCase().includes(searchTerm.toLowerCase()),
-    );
-  }, [campaignsData, searchTerm]);
-
-  // Get selected campaign name
+  // Get selected campaign name - fetch from API if not in current list
   const selectedCampaignName = useMemo(() => {
     const campaign = campaignsData?.data?.find(
       (c) => c._id.toString() === selectedCampaignId,
@@ -86,28 +96,28 @@ function RecouvrementPage() {
       title: t("recouvrement.statistics.amount_sold"),
       value: statisticsData?.amountSold ?? 0,
       unit: "MRU",
-      icon: Banknote,
+      iconSrc: "/icons/money.svg",
       colorClass: "bg-emerald-800 text-emerald-800",
     },
     {
       title: t("recouvrement.statistics.bank_deposit"),
       value: statisticsData?.amountBankDeposit ?? 0,
       unit: "MRU",
-      icon: Landmark,
+      iconSrc: "/icons/versement.svg",
       colorClass: "bg-teal-700 text-teal-700",
     },
     {
       title: t("recouvrement.statistics.cdd_funding"),
       value: statisticsData?.amountCDD ?? 0,
-      unit: "MRU",
-      icon: HandCoins,
+      unit: statisticsData?.cddCurrency || "MRU",
+      iconSrc: "/icons/finance.svg",
       colorClass: "bg-amber-500 text-amber-500",
     },
     {
       title: t("recouvrement.statistics.ma_payment"),
       value: statisticsData?.amountMA ?? 0,
       unit: "MRU",
-      icon: TrendingUp,
+      iconSrc: "/icons/stats.svg",
       colorClass: "bg-orange-800 text-orange-800",
     },
   ];
@@ -176,7 +186,7 @@ function RecouvrementPage() {
 }
 
 export default withAppLayout({
-  headerTitle: (t) => t("navigation.recouvrement_statistics") || "Recouvrement",
+  headerTitle: (t) => t("navigation.recouvrements") || "Recouvrement",
 })(RecouvrementPage);
 
 export async function getStaticProps({ locale }: GetStaticPropsContext) {

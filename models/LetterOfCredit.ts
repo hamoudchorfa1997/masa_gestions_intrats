@@ -3,6 +3,7 @@ import mongoose, { Schema, Document } from "mongoose";
 export interface ILetterOfCredit extends Document {
   consultationId: mongoose.Types.ObjectId;
   bankName?: string;
+  currency?: string; // Currency of the letter of credit (e.g., 'USD', 'EUR', 'MRU')
   openedAt: Date;
   confirmedAt: Date;
   isValidatedByCdd: boolean;
@@ -12,6 +13,7 @@ export interface ILetterOfCredit extends Document {
     {
       productId: mongoose.Types.ObjectId;
       quantity: number;
+      unitPrice?: number; // Store unit price at the time of letter creation
     },
   ];
   validatedAt: Date;
@@ -28,6 +30,11 @@ const LetterOfCreditSchema = new Schema<ILetterOfCredit>(
     bankName: {
       type: String,
       required: false,
+    },
+    currency: {
+      type: String,
+      required: false,
+      default: "MRU",
     },
     openedAt: {
       type: Date,
@@ -61,6 +68,10 @@ const LetterOfCreditSchema = new Schema<ILetterOfCredit>(
         quantity: {
           type: Number,
           required: true,
+        },
+        unitPrice: {
+          type: Number,
+          required: false,
         },
       },
     ],

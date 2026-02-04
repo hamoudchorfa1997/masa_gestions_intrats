@@ -17,6 +17,8 @@ interface IProductOffer {
 interface IProductAttribution {
   productId: mongoose.Types.ObjectId;
   fournisseurId: mongoose.Types.ObjectId;
+  quantity: number;
+  unitPrice: number;
 }
 
 export interface IConsultation extends Document {
@@ -94,6 +96,16 @@ const ProductAttributionSchema = new Schema<IProductAttribution>(
       type: Schema.Types.ObjectId,
       ref: "Fournisseur",
       required: true,
+    },
+    quantity: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+    unitPrice: {
+      type: Number,
+      required: true,
+      min: 0,
     },
   },
   { _id: false },

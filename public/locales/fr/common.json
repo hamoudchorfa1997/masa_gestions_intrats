@@ -47,7 +47,9 @@
     "history": "Historique",
     "workflow": "Workflow",
     "rapprochement_bancaire": "Rapprochement bancaire",
-    "rapprochement": "Rapprochement"
+    "rapprochement": "Rapprochement",
+    "recouvrement_statistics": "Statistiques de recouvrement"
+
   },
   "auth": {
     "profile": "Profil",

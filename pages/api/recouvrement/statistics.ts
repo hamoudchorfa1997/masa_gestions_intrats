@@ -100,6 +100,7 @@ export default async function handler(
     const amountBankDeposit = bankDepositsResult[0]?.total || 0;
 
     // CDD Funding: Calculate from validated Letters of Credit filtered by campaign
+    // Using relationship: LetterOfCredit -> Consultation -> Besoin -> Campaign
     const cddFundingPipeline: any[] = [
       {
         $lookup: {
@@ -141,6 +142,23 @@ export default async function handler(
     cddFundingPipeline.push(
       { $unwind: "$chargedQuantity" },
       {
+        $addFields: {
+          // Use stored unitPrice if available, otherwise lookup from campaign settings
+          itemAmount: {
+            $cond: {
+              if: { $ifNull: ["$chargedQuantity.unitPrice", false] },
+              then: {
+                $multiply: [
+                  "$chargedQuantity.quantity",
+                  "$chargedQuantity.unitPrice",
+                ],
+              },
+              else: null, // Will be calculated via lookup
+            },
+          },
+        },
+      },
+      {
         $lookup: {
           from: "campaigns",
           let: {
@@ -172,9 +190,14 @@ export default async function handler(
       {
         $project: {
           amount: {
-            $multiply: [
-              "$chargedQuantity.quantity",
-              { $ifNull: ["$campaignSettings.settings.unitPrice", 0] },
+            $ifNull: [
+              "$itemAmount",
+              {
+                $multiply: [
+                  "$chargedQuantity.quantity",
+                  { $ifNull: ["$campaignSettings.settings.unitPrice", 0] },
+                ],
+              },
             ],
           },
         },
@@ -189,6 +212,26 @@ export default async function handler(
 
     const cddFundingResult = await LetterOfCredit.aggregate(cddFundingPipeline);
     const amountCDD = cddFundingResult[0]?.total || 0;
+
+    // Get the most common currency from validated letters of credit
+    const currencyPipeline: any[] = [
+      {
+        $match: {
+          isValidatedByCdd: true,
+          currency: { $exists: true, $ne: null },
+        },
+      },
+      {
+        $group: {
+          _id: "$currency",
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { count: -1 } },
+      { $limit: 1 },
+    ];
+    const currencyResult = await LetterOfCredit.aggregate(currencyPipeline);
+    const cddCurrency = currencyResult[0]?._id || "MRU";
 
     // Amount to be paid by MA: Calculate percentage that MA needs to pay from sales
     // MA pays the subsidy percentage (subsidyRate) of the total sales filtered by campaign
@@ -217,17 +260,21 @@ export default async function handler(
 
     maPaidPipeline.push(
       { $unwind: "$soldProducts" },
+
       {
         $project: {
           maAmount: {
             $multiply: [
               "$soldProducts.quantity",
               "$soldProducts.unitPrice",
-              { $divide: ["$soldProducts.subsidyRate", 100] },
+              {
+                $divide: ["$soldProducts.subsidyRate", 100],
+              },
             ],
           },
         },
       },
+
       {
         $group: {
           _id: null,
@@ -244,6 +291,7 @@ export default async function handler(
       amountBankDeposit,
       amountCDD,
       amountMA,
+      cddCurrency,
     });
   } catch (error: any) {
     console.error("Error fetching statistics:", error);

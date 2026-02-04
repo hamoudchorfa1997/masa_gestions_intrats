@@ -40,6 +40,7 @@ export interface RecouvrementStatistics {
   amountBankDeposit: number;
   amountCDD: number;
   amountMA: number;
+  cddCurrency?: string;
 }
 
 export const recouvrementService = {
