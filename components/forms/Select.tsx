@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 interface SelectOption {
   label: string;
   value: string;
+  disabled?: boolean;
 }
 
 interface SelectProps<T extends FieldValues> {
@@ -84,12 +85,16 @@ export function Select<T extends FieldValues>({
 
   const filteredOptions = searchable
     ? options.filter((option) =>
-        option.label?.toLowerCase().includes(searchTerm.toLowerCase())
+        option.label?.toLowerCase().includes(searchTerm.toLowerCase()),
       )
     : options;
 
   const toggleOption = (value: string) => {
     if (disabled) return;
+
+    // Check if the option is disabled
+    const option = options.find((opt) => opt.value === value);
+    if (option?.disabled) return;
 
     let newSelected: string[];
     if (multiple) {
@@ -216,11 +221,17 @@ export function Select<T extends FieldValues>({
                   key={option.value}
                   onClick={() => toggleOption(option.value)}
                   className={`
-                      px-3 py-2 cursor-pointer hover:bg-green-50
+                      px-3 py-2 hover:bg-green-50
+                      ${option.disabled ? "cursor-not-allowed" : "cursor-pointer"}
                       ${
                         selected.includes(option.value)
                           ? "bg-green-100 font-medium text-green-900"
                           : "text-gray-900"
+                      }
+                      ${
+                        option.disabled
+                          ? "bg-gray-50 text-gray-400 hover:bg-gray-50"
+                          : ""
                       }
                     `}
                 >

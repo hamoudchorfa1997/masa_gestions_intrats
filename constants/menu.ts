@@ -159,6 +159,11 @@ export const NAVBAR_ITEMS: NavItem[] = [
         label: "navigation.roles",
         href: "/administration/roles",
       },
+      {
+        id: "permissions",
+        label: "navigation.permissions",
+        href: "/administration/permissions",
+      },
     ],
   },
 ];

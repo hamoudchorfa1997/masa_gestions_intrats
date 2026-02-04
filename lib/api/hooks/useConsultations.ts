@@ -98,11 +98,11 @@ export const useAttribuerConsultation = () => {
   return useMutation({
     mutationFn: ({
       id,
-      fournisseurId,
+      attributions,
     }: {
       id: string;
-      fournisseurId: string;
-    }) => consultationService.attribuer(id, fournisseurId),
+      attributions: { productId: string; fournisseurId: string }[];
+    }) => consultationService.attribuer(id, attributions),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: consultationKeys.lists(),

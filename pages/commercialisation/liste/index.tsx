@@ -481,6 +481,7 @@ function ListeBeneficiaires() {
         open={isModalOpen}
         onOpenChange={setIsModalOpen}
         beneficiaire={selectedBeneficiaire}
+        campaignId={currentCampaignId}
       />
     </div>
   );

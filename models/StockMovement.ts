@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface IStockMovement extends Document {
-  entreportDepartId: mongoose.Types.ObjectId;
+  entrepotDepartId: mongoose.Types.ObjectId;
   entrepotDestinationId: mongoose.Types.ObjectId;
   products: {
     productId: mongoose.Types.ObjectId;
@@ -15,7 +15,7 @@ export interface IStockMovement extends Document {
 
 const StockMovementSchema = new Schema<IStockMovement>(
   {
-    entreportDepartId: {
+    entrepotDepartId: {
       type: Schema.Types.ObjectId,
       ref: "Warehouse",
       required: true,
