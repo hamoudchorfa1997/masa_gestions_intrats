@@ -391,5 +391,7 @@ export const generatePvReceiptPDF = (data: any) => {
      SAVE
   ======================= */
   const filename = `PV_Reception_${data._id.slice(-6)}.pdf`;
-  doc.save(filename);
+  //   doc.save(filename);
+  const pdfBlob = doc.output("bloburl");
+  window.open(pdfBlob, "_blank");
 };
