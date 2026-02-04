@@ -94,7 +94,7 @@ function Entrepots() {
 }
 
 export default withAppLayout({
-  headerTitle: (t) => t("navigation.products"),
+  headerTitle: (t) => t("navigation.warehouses"),
 })(Entrepots);
 
 export async function getStaticProps({ locale }: GetStaticPropsContext) {
