@@ -479,5 +479,6 @@
       "validate": "Valider",
       "postpone": "Reporter"
     }
-  }
+  },
+  "location": "Location"
 }
