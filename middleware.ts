@@ -15,18 +15,22 @@ export default withAuth(
   },
 );
 
-// Protéger toutes les routes sauf /login et les assets
+// Protéger toutes les routes sauf /login, /password-reset, /reset-password et les assets
 export const config = {
   matcher: [
     /*
      * Match all request paths except for the ones starting with:
      * - login
+     * - password-reset
+     * - reset-password
      * - api/auth
+     * - api/utilisateurs/verify-reset-token
+     * - api/utilisateurs/request-password-reset
      * - _next/static
      * - _next/image
      * - favicon.ico
      * - images
      */
-    "/((?!login|api/auth|_next/static|_next/image|favicon.ico|images).*)",
+    "/((?!login|password-reset|reset-password|api/auth|api/utilisateurs/verify-reset-token|api/utilisateurs/request-password-reset|_next/static|_next/image|favicon.ico|images).*)",
   ],
 };
