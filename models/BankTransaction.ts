@@ -8,6 +8,7 @@ export interface IBankTransaction extends Document {
   invoiceNumber?: string;
   centreId?: mongoose.Types.ObjectId;
   rawLabel?: string;
+  paymentProof?: string;
   importedAt: Date;
 }
 const BankTransactionSchema = new Schema<IBankTransaction>(
@@ -42,6 +43,10 @@ const BankTransactionSchema = new Schema<IBankTransaction>(
       required: false,
     },
     rawLabel: {
+      type: String,
+      required: false,
+    },
+    paymentProof: {
       type: String,
       required: false,
     },

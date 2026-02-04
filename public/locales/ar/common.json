@@ -31,6 +31,7 @@
     "stockage-logistique": "التخزين واللوجستيات",
     "commercialisation": "التسويق",
     "recouvrements": "التحصيلات",
+    "rapprochement": "المقاربة",
     "inventaire": "الجرد",
     "rapports": "التقارير والتنبيهات",
     "administration": "الإدارة",
@@ -148,7 +149,8 @@
     "actions": {
       "loading_creation": "",
       "record_created": "",
-      "creation_error": ""
+      "creation_error": "",
+      "create": "إنشاء"
     },
     "warehouse": "المخزن",
     "product": "المنتج",
@@ -330,6 +332,16 @@
   },
   "recouvrement": {
     "workflow": "سير عمل التحصيل",
+    "list_title": "المطابقة البنكية",
+    "workflow_title": "مطابقة جديدة",
+    "create_reconciliation": "إنشاء مطابقة",
+    "back_to_list": "العودة إلى القائمة",
+    "payment_proof": "إثبات الدفع",
+    "select_campaign_first": "اختر حملة",
+    "select_campaign_description": "يرجى اختيار حملة زراعية لبدء عملية المطابقة",
+    "campaign_locked": "لا يمكن تغيير الحملة بمجرد بدء سير العمل",
+    "campaign_open_warning": "تحذير: هذه الحملة لا تزال مفتوحة. قد تتغير المدفوعات.",
+    "partial_reconciliation_notice": "ستعتبر المطابقة جزئية حتى إغلاق الحملة.",
     "import": {
       "title": "استيراد المعاملات البنكية",
       "instructions_title": "تعليمات الاستيراد",

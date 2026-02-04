@@ -62,9 +62,10 @@ export const recouvrementService = {
   },
 
   // Reconciliation
-  autoReconcile: async () => {
+  autoReconcile: async (campaignId?: string) => {
     const { data } = await apiClient.post<ReconciliationResult>(
       "/recouvrement/reconciliation/auto",
+      { campaignId },
     );
     return data;
   },

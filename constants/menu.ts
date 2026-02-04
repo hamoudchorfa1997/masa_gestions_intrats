@@ -94,14 +94,14 @@ export const NAVBAR_ITEMS: NavItem[] = [
     icon: "/icons/recouvrements.svg",
     children: [
       {
-        id: "workflow",
-        label: "navigation.workflow",
+        id: "statists",
+        label: "navigation.statists",
         href: "/recouvrement",
       },
       {
-        id: "historique",
-        label: "navigation.history",
-        href: "/recouvrement/historique",
+        id: "rapprochement",
+        label: "navigation.rapprochement",
+        href: "/recouvrement/rapprochement",
       },
     ],
   },

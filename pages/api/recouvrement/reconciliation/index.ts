@@ -20,7 +20,7 @@ export default async function handler(
 
   if (req.method === "GET") {
     try {
-      const { page = 1, limit = 10, status, search } = req.query;
+      const { page = 1, limit = 10, status, search, campaignId } = req.query;
 
       const query: any = {};
 
@@ -32,12 +32,32 @@ export default async function handler(
         query.invoiceNumber = { $regex: search, $options: "i" };
       }
 
+      // Filter by campaign if provided
+      if (campaignId) {
+        // First get all sales for this campaign
+        const autorisations = await AutorisationAchat.find({
+          campaignId: campaignId,
+        }).select("_id");
+
+        const autorisationIds = autorisations.map((a) => a._id);
+
+        const sales = await Sale.find({
+          autorisationAchatId: { $in: autorisationIds },
+        }).select("_id");
+
+        const saleIds = sales.map((s) => s._id);
+
+        query.saleId = { $in: saleIds };
+      }
+
       const reconciliations = await Reconciliation.find(query)
         .populate({
           path: "saleId",
           populate: {
             path: "autorisationAchatId",
-            populate: { path: "beneficiaireId" },
+            populate: {
+              path: "beneficiaireId",
+            },
           },
         })
 

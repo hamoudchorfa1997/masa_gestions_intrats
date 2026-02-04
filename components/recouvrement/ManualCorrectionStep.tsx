@@ -12,6 +12,7 @@ import { IReconciliation } from "@/models";
 interface ManualCorrectionStepProps {
   onNext: () => void;
   onBack: () => void;
+  campaignId?: string;
 }
 
 type EditedRow = Partial<Pick<IReconciliation, "paidAmount" | "comment">>;
@@ -19,6 +20,7 @@ type EditedRow = Partial<Pick<IReconciliation, "paidAmount" | "comment">>;
 export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
   onNext,
   onBack,
+  campaignId,
 }) => {
   const { t } = useTranslation("common");
 
@@ -30,6 +32,7 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
   const { data: reconciliationsData, isLoading: loading } = useReconciliations({
     search: searchTerm || undefined,
     ...(statusFilter !== "ALL" && { status: statusFilter }),
+    ...(campaignId && { campaignId }),
     isValidated: false,
   } as any);
 

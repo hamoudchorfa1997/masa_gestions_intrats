@@ -45,7 +45,8 @@
     "lettres_de_credit": "Lettre de crédit",
     "beneficiaries_list": "Liste des bénéficiaires",
     "history": "Historique",
-    "workflow": "Workflow"
+    "workflow": "Workflow",
+    "rapprochement": "Rapprochement"
   },
   "auth": {
     "profile": "Profil",
@@ -81,7 +82,6 @@
   "confirmNewPassword": "Confirmer le nouveau mot de passe",
   "passwordChanged": "Mot de passe changé avec succès",
   "changePasswordError": "Erreur lors du changement de mot de passe",
-
   "userName": "Nom d'utilisateur",
   "phoneNumber": "Numéro de téléphone",
   "professionalInfo": "Informations professionnelles",
@@ -207,7 +207,10 @@
     "common": {
       "back": "Retour"
     },
-    "filters": "Filtres communs"
+    "filters": "Filtres communs",
+    "actions": {
+      "create": "Créer"
+    }
   },
   "approvisionnement": {
     "products": "Produits",
@@ -379,6 +382,16 @@
   },
   "recouvrement": {
     "workflow": "Workflow de Recouvrement",
+    "list_title": "Rapprochement bancaire",
+    "workflow_title": "Nouveau Rapprochement",
+    "create_reconciliation": "Créer un rapprochement",
+    "back_to_list": "Retour à la liste",
+    "payment_proof": "Preuve de paiement",
+    "select_campaign_first": "Sélectionnez une campagne",
+    "select_campaign_description": "Veuillez sélectionner une campagne agricole pour commencer le processus de rapprochement",
+    "campaign_locked": "La campagne ne peut pas être modifiée une fois le workflow commencé",
+    "campaign_open_warning": "Attention : Cette campagne est toujours ouverte. Les paiements peuvent encore changer.",
+    "partial_reconciliation_notice": "Le rapprochement sera considéré comme partiel jusqu'à la clôture de la campagne.",
     "import": {
       "title": "Importer les Transactions Bancaires",
       "instructions_title": "Instructions d'importation",
