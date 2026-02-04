@@ -71,7 +71,7 @@ export default async function handler(
 
     // Generate unique token
     const token = randomBytes(32).toString("hex");
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
 
     // Create password reset token
     await PasswordResetToken.create({
@@ -92,7 +92,7 @@ export default async function handler(
       userEmail: user.email,
       userName: user.userName,
       resetLink,
-      expiresInHours: 24,
+      expiresInHours: 1,
     });
 
     return res.status(200).json({
