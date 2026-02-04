@@ -1,92 +1,182 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
-import { AlertCircle, CheckCircle, Clock } from "lucide-react";
+import {
+  Search,
+  Filter,
+  Banknote,
+  Landmark,
+  HandCoins,
+  TrendingUp,
+} from "lucide-react";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useTranslation } from "react-i18next";
+import { useRecouvrementStatistics } from "@/lib/api/hooks/useRecouvrements";
+import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
+import { useState, useMemo } from "react";
+
+const StatCard = ({ title, value, unit, colorClass, icon: Icon }: any) => (
+  <div className="relative bg-white rounded-lg shadow-sm border border-gray-100 flex flex-col items-center pt-12 pb-6 px-4 min-w-[200px] flex-1">
+    {/* Header Color Band with Icon Circle */}
+    <div
+      className={`absolute top-0 left-0 right-0 h-16 rounded-t-lg ${colorClass} flex justify-center`}
+    >
+      <div className="absolute top-6 bg-white p-3 rounded-full shadow-md border border-gray-50">
+        <Icon className="w-8 h-8 opacity-80" />
+      </div>
+    </div>
+
+    {/* Content */}
+    <div className="mt-8 text-center">
+      <p className="text-gray-500 text-sm font-medium mb-2">{title}</p>
+      <h2
+        className={`text-3xl font-bold mb-1 ${colorClass.replace("bg-", "text-").split(" ")[0]}`}
+      >
+        {value.toLocaleString()}
+      </h2>
+      <p className="text-gray-400 text-xs">({unit})</p>
+    </div>
+  </div>
+);
 
 function RecouvrementPage() {
   const { t } = useTranslation();
+  const [selectedCampaignId, setSelectedCampaignId] = useState<string>("");
+  const [searchTerm, setSearchTerm] = useState("");
+
+  // Fetch campaigns
+  const { data: campaignsData, isLoading: campaignsLoading } = useCampagnes({
+    page: 1,
+    limit: 100,
+  });
+
+  // Get the active/open campaign by default
+  const defaultCampaign = useMemo(() => {
+    return campaignsData?.data?.find((c) => c.status === "OPEN");
+  }, [campaignsData]);
+
+  // Set default campaign when loaded
+  useMemo(() => {
+    if (!selectedCampaignId && defaultCampaign) {
+      setSelectedCampaignId(defaultCampaign._id.toString());
+    }
+  }, [defaultCampaign, selectedCampaignId]);
+
+  // Fetch statistics for selected campaign
+  const { data: statisticsData, isLoading: statisticsLoading } =
+    useRecouvrementStatistics(selectedCampaignId);
+
+  // Filter campaigns by search term
+  const filteredCampaigns = useMemo(() => {
+    if (!searchTerm || !campaignsData?.data) return campaignsData?.data || [];
+    return campaignsData.data.filter((campaign) =>
+      campaign.name.toLowerCase().includes(searchTerm.toLowerCase()),
+    );
+  }, [campaignsData, searchTerm]);
+
+  // Get selected campaign name
+  const selectedCampaignName = useMemo(() => {
+    const campaign = campaignsData?.data?.find(
+      (c) => c._id.toString() === selectedCampaignId,
+    );
+    return campaign?.name || "Campagne Agricole 2024-2025";
+  }, [campaignsData, selectedCampaignId]);
+
+  const stats = [
+    {
+      title: t("recouvrement.statistics.amount_sold"),
+      value: statisticsData?.amountSold ?? 0,
+      unit: "MRU",
+      icon: Banknote,
+      colorClass: "bg-emerald-800 text-emerald-800",
+    },
+    {
+      title: t("recouvrement.statistics.bank_deposit"),
+      value: statisticsData?.amountBankDeposit ?? 0,
+      unit: "MRU",
+      icon: Landmark,
+      colorClass: "bg-teal-700 text-teal-700",
+    },
+    {
+      title: t("recouvrement.statistics.cdd_funding"),
+      value: statisticsData?.amountCDD ?? 0,
+      unit: "MRU",
+      icon: HandCoins,
+      colorClass: "bg-amber-500 text-amber-500",
+    },
+    {
+      title: t("recouvrement.statistics.ma_payment"),
+      value: statisticsData?.amountMA ?? 0,
+      unit: "MRU",
+      icon: TrendingUp,
+      colorClass: "bg-orange-800 text-orange-800",
+    },
+  ];
+
   return (
-    <div className="container mx-auto p-4">
-      <h1 className="text-2xl font-bold mb-4">Recouvrement Dashboard</h1>
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">
-          {t("recouvrement.summary")}
-        </h3>
-        {/* <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-          <div className="text-center p-4 border border-gray-200 rounded-lg">
-            <CheckCircle className="w-6 h-6 text-gray-400 mx-auto mb-2" />
-            <p className="text-2xl font-bold text-gray-900">{summary.total}</p>
-            <p className="text-xs text-gray-600 mt-1">
-              {t("recouvrement.total_reconciliations")}
-            </p>
-          </div>
+    <div className="container mx-auto p-6 space-y-8">
+      {/* Title */}
+      <h1 className="text-2xl font-bold text-green-900">
+        {t("recouvrement.statistics.title")} ({selectedCampaignName})
+      </h1>
 
-          <div className="text-center p-4 border border-gray-200 rounded-lg">
-            <CheckCircle className="w-6 h-6 text-gray-400 mx-auto mb-2" />
-            <p className="text-2xl font-bold text-gray-900">
-              {summary.matched}
-            </p>
-            <p className="text-xs text-gray-600 mt-1">
-              {t("recouvrement.status.MATCHED")}
-            </p>
+      {/* Search and Filter Bar */}
+      <div className="flex flex-wrap gap-3 items-center">
+        <div className="relative">
+          <select
+            value={selectedCampaignId}
+            onChange={(e) => setSelectedCampaignId(e.target.value)}
+            className="appearance-none flex items-center gap-2 px-3 py-2 pr-8 bg-white border border-gray-200 rounded-md shadow-sm cursor-pointer hover:bg-gray-50 text-sm text-gray-700"
+            disabled={campaignsLoading}
+          >
+            <option value="">
+              {t("recouvrement.statistics.all_campaigns")}
+            </option>
+            {campaignsData?.data?.map((campaign) => (
+              <option
+                key={campaign._id.toString()}
+                value={campaign._id.toString()}
+              >
+                {campaign.name}
+              </option>
+            ))}
+          </select>
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+            <Filter className="w-4 h-4 text-gray-500" />
           </div>
+        </div>
 
-          <div className="text-center p-4 border border-gray-200 rounded-lg">
-            <AlertCircle className="w-6 h-6 text-gray-400 mx-auto mb-2" />
-            <p className="text-2xl font-bold text-gray-900">
-              {summary.underpaid}
-            </p>
-            <p className="text-xs text-gray-600 mt-1">
-              {t("recouvrement.status.UNDERPAID")}
-            </p>
-          </div>
-
-          <div className="text-center p-4 border border-gray-200 rounded-lg">
-            <AlertCircle className="w-6 h-6 text-gray-400 mx-auto mb-2" />
-            <p className="text-2xl font-bold text-gray-900">
-              {summary.overpaid}
-            </p>
-            <p className="text-xs text-gray-600 mt-1">
-              {t("recouvrement.status.OVERPAID")}
-            </p>
-          </div>
-
-          <div className="text-center p-4 border border-gray-200 rounded-lg">
-            <Clock className="w-6 h-6 text-gray-400 mx-auto mb-2" />
-            <p className="text-2xl font-bold text-gray-900">
-              {summary.partiallyPaid}
-            </p>
-            <p className="text-xs text-gray-600 mt-1">
-              {t("recouvrement.status.PARTIALLY_PAID")}
-            </p>
-          </div>
-
-          <div className="text-center p-4 border border-gray-200 rounded-lg">
-            <Clock className="w-6 h-6 text-gray-400 mx-auto mb-2" />
-            <p className="text-2xl font-bold text-gray-900">{summary.unpaid}</p>
-            <p className="text-xs text-gray-600 mt-1">
-              {t("recouvrement.status.UNPAID")}
-            </p>
-          </div>
-
-          <div className="text-center p-4 border border-gray-200 rounded-lg">
-            <AlertCircle className="w-6 h-6 text-gray-400 mx-auto mb-2" />
-            <p className="text-2xl font-bold text-gray-900">
-              {summary.unmatchedTransactions}
-            </p>
-            <p className="text-xs text-gray-600 mt-1">
-              {t("recouvrement.status.UNMATCHED_BANK_TRANSACTION")}
-            </p>
-          </div>
-        </div> */}
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <input
+            type="text"
+            placeholder={t("recouvrement.statistics.search_campaign")}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-green-500 text-sm"
+          />
+        </div>
       </div>
+
+      {/* Grid of Cards */}
+      {statisticsLoading ? (
+        <div className="flex justify-center items-center h-48">
+          <div className="text-gray-500">
+            {t("recouvrement.statistics.loading")}
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {stats.map((stat, index) => (
+            <StatCard key={index} {...stat} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
-// Configuration du Layout
+
 export default withAppLayout({
-  headerTitle: (t) => t("navigation.recouvrement") || "Recouvrement",
+  headerTitle: (t) => t("navigation.recouvrement_statistics") || "Recouvrement",
 })(RecouvrementPage);
 
 export async function getStaticProps({ locale }: GetStaticPropsContext) {

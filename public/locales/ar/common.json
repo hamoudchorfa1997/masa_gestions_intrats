@@ -27,6 +27,7 @@
     "stockage-logistique": "التخزين واللوجستيات",
     "commercialisation": "التسويق",
     "recouvrements": "التحصيلات",
+    "rapprochement_bancaire": "المطابقة البنكية",
     "rapprochement": "المقاربة",
     "inventaire": "الجرد",
     "rapports": "التقارير والتنبيهات",
@@ -175,7 +176,8 @@
     "common": {
       "back": "رجوع"
     },
-    "filters": "معايير مشتركة"
+    "filters": "معايير مشتركة",
+    "all": "الكل"
   },
   "actions": {
     "actions": "إجراءات",
@@ -338,6 +340,16 @@
     "campaign_locked": "لا يمكن تغيير الحملة بمجرد بدء سير العمل",
     "campaign_open_warning": "تحذير: هذه الحملة لا تزال مفتوحة. قد تتغير المدفوعات.",
     "partial_reconciliation_notice": "ستعتبر المطابقة جزئية حتى إغلاق الحملة.",
+    "statistics": {
+      "title": "التحصيلات",
+      "amount_sold": "المبلغ المباع",
+      "bank_deposit": "مبلغ الإيداع البنكي",
+      "cdd_funding": "تمويل CDD",
+      "ma_payment": "المبلغ المطلوب دفعه من MA",
+      "all_campaigns": "جميع الحملات",
+      "search_campaign": "البحث عن حملة...",
+      "loading": "جاري تحميل الإحصائيات..."
+    },
     "import": {
       "title": "استيراد المعاملات البنكية",
       "instructions_title": "تعليمات الاستيراد",

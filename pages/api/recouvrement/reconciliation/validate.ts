@@ -3,6 +3,7 @@ import dbConnect from "@/lib/db";
 import Reconciliation from "@/models/Reconciliation";
 import { getServerSession } from "next-auth";
 import { Types } from "mongoose";
+import { authOptions } from "@/lib/auth/config";
 
 export default async function handler(
   req: NextApiRequest,
@@ -16,6 +17,7 @@ export default async function handler(
   // if (!session?.user?.id) {
   //   return res.status(401).json({ message: "Non authentifié" });
   // }
+  const session = await getServerSession(req, res, authOptions);
 
   await dbConnect();
 
@@ -36,7 +38,9 @@ export default async function handler(
       {
         $set: {
           isValidated: true,
-          validatedBy: new Types.ObjectId("69733df78d38aaa54c725d85"), //new Types.ObjectId(session.user.id),
+          validatedBy: session?.user.id
+            ? new Types.ObjectId(session.user.id)
+            : undefined,
           validatedAt: new Date(),
         },
       },
