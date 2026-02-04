@@ -6,6 +6,19 @@ interface IConsultationOffer {
   isSelected: boolean;
 }
 
+interface IProductOffer {
+  productId: mongoose.Types.ObjectId;
+  fournisseurId: mongoose.Types.ObjectId;
+  price?: number;
+  documents: string[];
+  isSelected: boolean;
+}
+
+interface IProductAttribution {
+  productId: mongoose.Types.ObjectId;
+  fournisseurId: mongoose.Types.ObjectId;
+}
+
 export interface IConsultation extends Document {
   besoinsId: mongoose.Types.ObjectId;
   launchDateAt: Date;
@@ -13,8 +26,10 @@ export interface IConsultation extends Document {
   actualOpeningTimeAt: Date;
   invitedFournisseurs: mongoose.Types.ObjectId[];
   status: string;
-  offers: IConsultationOffer[];
-  selectedFournisseurId?: mongoose.Types.ObjectId;
+  offers: IConsultationOffer[]; // Deprecated, kept for backward compatibility
+  productOffers: IProductOffer[];
+  selectedFournisseurId?: mongoose.Types.ObjectId; // Deprecated, kept for backward compatibility
+  productAttributions: IProductAttribution[];
 }
 
 const ConsultationOfferSchema = new Schema<IConsultationOffer>(
@@ -33,6 +48,52 @@ const ConsultationOfferSchema = new Schema<IConsultationOffer>(
       type: Boolean,
       required: true,
       default: false,
+    },
+  },
+  { _id: false },
+);
+
+const ProductOfferSchema = new Schema<IProductOffer>(
+  {
+    productId: {
+      type: Schema.Types.ObjectId,
+      ref: "Product",
+      required: true,
+    },
+    fournisseurId: {
+      type: Schema.Types.ObjectId,
+      ref: "Fournisseur",
+      required: true,
+    },
+    price: {
+      type: Number,
+      required: false,
+    },
+    documents: {
+      type: [String],
+      required: false,
+      default: [],
+    },
+    isSelected: {
+      type: Boolean,
+      required: true,
+      default: false,
+    },
+  },
+  { _id: false },
+);
+
+const ProductAttributionSchema = new Schema<IProductAttribution>(
+  {
+    productId: {
+      type: Schema.Types.ObjectId,
+      ref: "Product",
+      required: true,
+    },
+    fournisseurId: {
+      type: Schema.Types.ObjectId,
+      ref: "Fournisseur",
+      required: true,
     },
   },
   { _id: false },
@@ -69,13 +130,23 @@ const ConsultationSchema = new Schema<IConsultation>(
     },
     offers: {
       type: [ConsultationOfferSchema],
-      required: true,
+      required: false,
+      default: [],
+    },
+    productOffers: {
+      type: [ProductOfferSchema],
+      required: false,
       default: [],
     },
     selectedFournisseurId: {
       type: Schema.Types.ObjectId,
       ref: "Fournisseur",
       required: false,
+    },
+    productAttributions: {
+      type: [ProductAttributionSchema],
+      required: false,
+      default: [],
     },
   },
   {

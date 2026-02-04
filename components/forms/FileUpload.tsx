@@ -163,9 +163,13 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                 maxFiles,
               );
               setPendingFiles(combined);
+              // Set placeholder value for validation
+              onChange(combined.map(f => f.name));
             } else {
               // Single file mode: replace with the new file
               setPendingFiles([newPendingFiles[0]]);
+              // Set placeholder value for validation
+              onChange(newPendingFiles[0].name);
             }
 
             e.target.value = "";
@@ -198,14 +202,24 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                 maxFiles,
               );
               setPendingFiles(combined);
+              // Set placeholder value for validation
+              onChange(combined.map(f => f.name));
             } else {
               setPendingFiles([newPendingFiles[0]]);
+              // Set placeholder value for validation
+              onChange(newPendingFiles[0].name);
             }
           };
 
           const removeFile = (index: number) => {
             const newFiles = pendingFiles.filter((_, i) => i !== index);
             setPendingFiles(newFiles);
+            // Update form value
+            if (multiple) {
+              onChange(newFiles.length > 0 ? newFiles.map(f => f.name) : []);
+            } else {
+              onChange(null);
+            }
             setPreviewFile(null);
           };
 

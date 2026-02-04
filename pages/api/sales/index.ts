@@ -4,6 +4,9 @@ import Sale from "@/models/Sale";
 import AutorisationAchat from "@/models/AutorisationAchat";
 import BeneficiaireCampain from "@/models/BeneficiaireCampain";
 import Campaign from "@/models/Campaign";
+import Entrepot from "@/models/Entrepot";
+import Product from "@/models/Product";
+import Beneficiaire from "@/models/Beneficiaire";
 import mongoose from "mongoose";
 
 export default async function handler(
@@ -35,21 +38,65 @@ async function handleGet(req: NextApiRequest, res: NextApiResponse) {
       filter.autorisationAchatId = { $in: autorisationIds };
     }
 
-    const sales = await Sale.find(filter)
-      .populate({
-        path: "autorisationAchatId",
-        populate: [
-          { path: "beneficiaireId", select: "nameFr nameAr nni phoneNumber" },
-          { path: "campaignId", select: "name startDateAt endDateAt" },
-        ],
+    // First get sales without population
+    const sales = await Sale.find(filter).lean().sort({ soldAt: -1 });
+
+    // Manually populate the related data
+    const populatedSales = await Promise.all(
+      sales.map(async (sale: any) => {
+        // Populate autorisationAchatId
+        if (sale.autorisationAchatId) {
+          const autorisation = await AutorisationAchat.findById(
+            sale.autorisationAchatId
+          ).lean();
+          if (autorisation) {
+            // Populate beneficiaire
+            if (autorisation.beneficiaireId) {
+              const beneficiaire = await Beneficiaire.findById(
+                autorisation.beneficiaireId
+              )
+                .select("nameFr nameAr nni phoneNumber")
+                .lean();
+              (autorisation as any).beneficiaireId = beneficiaire;
+            }
+            // Populate campaign
+            if (autorisation.campaignId) {
+              const campaign = await Campaign.findById(autorisation.campaignId)
+                .select("name startDateAt endDateAt")
+                .lean();
+              (autorisation as any).campaignId = campaign;
+            }
+            sale.autorisationAchatId = autorisation;
+          }
+        }
+
+        // Populate entrepotId
+        if (sale.entrepotId) {
+          const entrepot = await Entrepot.findById(sale.entrepotId)
+            .select("name location")
+            .lean();
+          sale.entrepotId = entrepot;
+        }
+
+        // Populate soldProducts productId
+        if (sale.soldProducts && Array.isArray(sale.soldProducts)) {
+          for (const item of sale.soldProducts) {
+            if (item.productId) {
+              const product = await Product.findById(item.productId)
+                .select("name unit")
+                .lean();
+              item.productId = product;
+            }
+          }
+        }
+
+        return sale;
       })
-      .populate("entrepotId", "name location")
-      .populate("soldProducts.productId", "name unit")
-      .sort({ soldAt: -1 });
+    );
 
     return res.status(200).json({
       success: true,
-      data: sales,
+      data: populatedSales,
     });
   } catch (error) {
     console.error("Error fetching sales:", error);

@@ -15,6 +15,11 @@ export interface CreateConsultationData {
   invitedFournisseurs: string[];
 }
 
+export interface ProductAttribution {
+  productId: string;
+  fournisseurId: string;
+}
+
 export const consultationService = {
   getAll: async (params?: ConsultationParams) => {
     const { data } = await apiClient.get<PaginatedResponse<IConsultation>>(
@@ -52,11 +57,11 @@ export const consultationService = {
     return data;
   },
 
-  attribuer: async (id: string, fournisseurId: string) => {
+  attribuer: async (id: string, attributions: ProductAttribution[]) => {
     const { data } = await apiClient.post<{
       message: string;
       data: IConsultation;
-    }>(`/consultations/${id}/attribuer`, { fournisseurId });
+    }>(`/consultations/${id}/attribuer`, { attributions });
     return data;
   },
 };

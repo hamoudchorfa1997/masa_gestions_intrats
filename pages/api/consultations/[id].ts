@@ -4,7 +4,7 @@ import Consultation from "@/models/Consultation";
 import Besoin from "@/models/Besoin";
 // Import Campaign and Product models to ensure they're registered before population
 import "@/models/Campaign";
-import "@/models/Product";
+import Product from "@/models/Product";
 import Fournisseur from "@/models/Fournisseur";
 
 export default async function handler(
@@ -33,8 +33,6 @@ export default async function handler(
 
 async function handleGet(id: string, res: NextApiResponse) {
   try {
-    console.log("Fetching consultation with id:", id);
-
     // First, get the consultation without populate
     const consultation: any = await Consultation.findById(id)
       .populate("besoinsId.products")
@@ -44,11 +42,8 @@ async function handleGet(id: string, res: NextApiResponse) {
       .lean();
 
     if (!consultation) {
-      console.log("Consultation not found");
       return res.status(404).json({ message: "Consultation non trouvée" });
     }
-
-    console.log("Consultation found:", consultation);
 
     // Ensure invitedFournisseurs exists
     if (!consultation.invitedFournisseurs) {
@@ -58,17 +53,13 @@ async function handleGet(id: string, res: NextApiResponse) {
     // Try to populate besoinsId if it exists
     if (consultation.besoinsId) {
       try {
-        console.log("Populating besoinsId:", consultation.besoinsId);
         const besoin = await Besoin.findById(consultation.besoinsId)
           .populate("campaignId")
           .populate("products.productId")
           .lean();
 
         if (besoin) {
-          console.log("Besoin found and populated");
           consultation.besoinsId = besoin;
-        } else {
-          console.log("Besoin not found");
         }
       } catch (populateError) {
         console.error("Error populating besoinsId:", populateError);
@@ -83,7 +74,6 @@ async function handleGet(id: string, res: NextApiResponse) {
       consultation.invitedFournisseurs.length > 0
     ) {
       try {
-        console.log("Populating invitedFournisseurs");
         const fournisseurs = await Fournisseur.find({
           _id: { $in: consultation.invitedFournisseurs },
         }).lean();
@@ -104,7 +94,6 @@ async function handleGet(id: string, res: NextApiResponse) {
       consultation.offers.length > 0
     ) {
       try {
-        console.log("Populating fournisseurs in offers");
         const fournisseurIds = consultation.offers
           .map((offer: any) => offer.fournisseurId)
           .filter(Boolean);
@@ -134,6 +123,52 @@ async function handleGet(id: string, res: NextApiResponse) {
       }
     }
 
+    // Populate fournisseur and product details in productOffers
+    if (
+      consultation.productOffers &&
+      Array.isArray(consultation.productOffers) &&
+      consultation.productOffers.length > 0
+    ) {
+      try {
+        const fournisseurIds = consultation.productOffers
+          .map((offer: any) => offer.fournisseurId)
+          .filter(Boolean);
+        const productIds = consultation.productOffers
+          .map((offer: any) => offer.productId)
+          .filter(Boolean);
+
+        const [fournisseurs, products] = await Promise.all([
+          fournisseurIds.length > 0
+            ? Fournisseur.find({ _id: { $in: fournisseurIds } }).lean()
+            : [],
+          productIds.length > 0
+            ? Product.find({ _id: { $in: productIds } }).lean()
+            : [],
+        ]);
+
+        // Map fournisseur and product details to productOffers
+        consultation.productOffers = consultation.productOffers.map((offer: any) => {
+          const fournisseur = fournisseurs.find(
+            (f: any) => f._id.toString() === offer.fournisseurId?.toString(),
+          );
+          const product = products.find(
+            (p: any) => p._id.toString() === offer.productId?.toString(),
+          );
+          return {
+            ...offer,
+            fournisseurId: fournisseur || offer.fournisseurId,
+            productId: product || offer.productId,
+          };
+        });
+      } catch (populateError) {
+        console.error(
+          "Error populating productOffers:",
+          populateError,
+        );
+        // Continue without populate if it fails
+      }
+    }
+
     // Populate selectedFournisseurId if it exists
     if (consultation.selectedFournisseurId) {
       try {
@@ -148,7 +183,6 @@ async function handleGet(id: string, res: NextApiResponse) {
       }
     }
 
-    console.log("Returning consultation");
     return res.status(200).json(consultation);
   } catch (error) {
     console.error("Error fetching consultation:", error);
