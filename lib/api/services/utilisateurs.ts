@@ -37,4 +37,37 @@ export const utilisateurService = {
     );
     return data;
   },
+
+  requestPasswordReset: async (userId: string) => {
+    const { data } = await apiClient.post<{
+      message: string;
+      resetLink?: string;
+    }>("/utilisateurs/request-password-reset", {
+      userId,
+    });
+    return data;
+  },
+
+  verifyResetToken: async (token: string) => {
+    const { data } = await apiClient.get("/utilisateurs/verify-reset-token", {
+      params: { token },
+    });
+    return data;
+  },
+
+  resetPassword: async (
+    token: string,
+    password: string,
+    passwordConfirmation: string,
+  ) => {
+    const { data } = await apiClient.post<{ message: string }>(
+      "/utilisateurs/verify-reset-token",
+      {
+        token,
+        password,
+        passwordConfirmation,
+      },
+    );
+    return data;
+  },
 };
