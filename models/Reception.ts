@@ -1,5 +1,11 @@
 import mongoose, { Schema, Document } from "mongoose";
 
+interface ICreatedLot {
+  productId: mongoose.Types.ObjectId;
+  lotId: string;
+  quantity: number;
+}
+
 interface IReceivedProduct {
   productId: mongoose.Types.ObjectId;
   quantity: number;
@@ -13,7 +19,27 @@ export interface IReception extends Document {
   receivedAt: Date;
   hasDamages: boolean;
   documents: string[];
+  createdLots?: ICreatedLot[];
 }
+
+const CreatedLotSchema = new Schema<ICreatedLot>(
+  {
+    productId: {
+      type: Schema.Types.ObjectId,
+      ref: "Product",
+      required: true,
+    },
+    lotId: {
+      type: String,
+      required: true,
+    },
+    quantity: {
+      type: Number,
+      required: true,
+    },
+  },
+  { _id: false },
+);
 
 const ReceivedProductSchema = new Schema<IReceivedProduct>(
   {
@@ -44,6 +70,10 @@ const ReceptionSchema = new Schema<IReception>(
     entrepotId: {
       type: Schema.Types.ObjectId,
       ref: "Entrepot",
+      createdLots: {
+        type: [CreatedLotSchema],
+        default: [],
+      },
     },
     receivedProducts: {
       type: [ReceivedProductSchema],

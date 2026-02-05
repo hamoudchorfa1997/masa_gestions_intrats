@@ -5,6 +5,7 @@ import { IReception, Reception } from "@/models";
 import { LetterOfCredit } from "@/models";
 import path from "path";
 import Stock from "@/models/Stock";
+import StockLot from "@/models/StockLot";
 import mongoose from "mongoose";
 
 export default async function handler(
@@ -138,14 +139,43 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
     const reception = await Reception.create(req.body);
 
     const receivedProducts = req.body.receivedProducts || [];
+    const createdLots: any[] = [];
 
-    // Mettre a jour le stock des produits reçus
-    // 🔄 Mise à jour du stock
+    // Mettre a jour le stock des produits reçus avec lot tracking
+    // 🔄 Mise à jour du stock et création des lots
     for (const receivedProduct of receivedProducts) {
-      const { productId, quantity } = receivedProduct;
+      const { productId, quantity, qualityStatus } = receivedProduct;
 
       if (!entrepotId || !productId || !quantity) continue;
 
+      // 1️⃣ Générer un ID de lot unique
+      const timestamp = Date.now();
+      const random = Math.random().toString(36).substring(7).toUpperCase();
+      const lotId = `LOT_${timestamp}_${random}`;
+
+      // 2️⃣ Créer le lot (StockLot)
+      const newLot = await StockLot.create({
+        lotId,
+        entrepotId,
+        productId,
+        quantity,
+        sourceType: "RECEPTION",
+        sourceId: reception._id,
+        sourceDetails: {
+          letterOfCreditId,
+          receptionDate: reception.receivedAt || new Date(),
+        },
+        enteredAt: new Date(),
+        qualityStatus: qualityStatus || "GOOD",
+      });
+
+      createdLots.push({
+        productId,
+        lotId,
+        quantity,
+      });
+
+      // 3️⃣ Mettre à jour le stock agrégé
       const stock = await Stock.findOne({
         entrepotId,
         productId,
@@ -156,6 +186,7 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
         stock.theoreticalQuantity += quantity;
         stock.actualQuantity += quantity;
         stock.lastUpdatedAt = new Date();
+        stock.lastRecalculatedAt = new Date();
 
         await stock.save();
       } else {
@@ -167,9 +198,14 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
           actualQuantity: quantity,
           lastUpdatedAt: new Date(),
           lastVerifiedAt: new Date(),
+          lastRecalculatedAt: new Date(),
         });
       }
     }
+
+    // 4️⃣ Mettre à jour la réception avec les lots créés
+    reception.createdLots = createdLots;
+    await reception.save();
 
     // 5️⃣ Mettre à jour la lettre de crédit
     letterOfCredit.isReceived = true;

@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import dbConnect from "@/lib/db";
 
 import Stock from "@/models/Stock";
+import StockLot from "@/models/StockLot";
 import StockMovement from "@/models/StockMovement";
 import { PaginatedResponse } from "@/types/api";
 import { IReception } from "@/models";
@@ -35,40 +36,121 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
 
     session.startTransaction();
 
+    const createdLots: any[] = [];
+    const processedProducts: any[] = [];
+
     for (const item of products) {
-      const { productId, quantity } = item;
+      const { productId, quantity, allocatedFromLots } = item;
       console.log("Processing product:", item);
-      // 1️⃣ Stock source
-      console.log("Finding source stock for productId:", productId);
-      console.log("entrepotDepartId:", entrepotDepartId);
+
+      // 1️⃣ Déterminer les lots source automatiquement si non spécifiés
+      let lotsToMove = allocatedFromLots || [];
+
+      if (!lotsToMove || lotsToMove.length === 0) {
+        // 🔍 Récupérer les lots disponibles (ordre FIFO - plus anciens d'abord)
+        const availableLots = await StockLot.find(
+          {
+            entrepotId: entrepotDepartId,
+            productId,
+            quantity: { $gt: 0 },
+          },
+          null,
+          { session },
+        ).sort({ enteredAt: 1 });
+
+        console.log(
+          "Available lots for product",
+          productId,
+          ":",
+          availableLots,
+        );
+
+        let remainingQty = quantity;
+        for (const lot of availableLots) {
+          if (remainingQty <= 0) break;
+
+          const qtyFromThisLot = Math.min(remainingQty, lot.quantity);
+          lotsToMove.push({
+            lotId: lot.lotId,
+            quantityFromLot: qtyFromThisLot,
+          });
+          remainingQty -= qtyFromThisLot;
+        }
+
+        if (remainingQty > 0) {
+          throw new Error(
+            `Quantité insuffisante en stock source pour le produit ${productId}. Manquant: ${remainingQty}`,
+          );
+        }
+      }
+
+      processedProducts.push({
+        productId,
+        quantity,
+        allocatedFromLots: lotsToMove,
+      });
+
+      // 2️⃣ Traiter chaque lot à déplacer
+      for (const allocation of lotsToMove) {
+        const { lotId, quantityFromLot } = allocation;
+
+        // Récupérer le lot source
+        const sourceLot = await StockLot.findOne({ lotId }, null, { session });
+
+        if (!sourceLot) {
+          throw new Error(`Lot ${lotId} introuvable`);
+        }
+
+        if (sourceLot.quantity < quantityFromLot) {
+          throw new Error(
+            `Quantité insuffisante dans le lot ${lotId}. Disponible: ${sourceLot.quantity}, Demandé: ${quantityFromLot}`,
+          );
+        }
+
+        // 3️⃣ Mettre à jour le lot source (réduire la quantité)
+        sourceLot.quantity -= quantityFromLot;
+        await sourceLot.save({ session });
+
+        // Stocker les infos du nouveau lot à créer plus tard
+        createdLots.push({
+          productId,
+          quantity: quantityFromLot,
+          sourceLotId: lotId,
+          qualityStatus: sourceLot.qualityStatus,
+          expirationDate: sourceLot.expirationDate,
+          fromEntrepotId: entrepotDepartId,
+        });
+      }
+
+      // 5️⃣ Mettre à jour le stock agrégé source
       const sourceStock = await Stock.findOne(
         { entrepotId: entrepotDepartId, productId },
         null,
         { session },
       );
-      console.log("Source stock query result:", sourceStock);
+
       if (!sourceStock) {
         throw new Error("Stock source introuvable");
       }
-      console.log("Source stock found:", sourceStock);
+
       if (sourceStock.actualQuantity < quantity) {
         throw new Error("Quantité insuffisante en stock source");
       }
 
-      // 2️⃣ Décrémenter stock source
       sourceStock.actualQuantity -= quantity;
       sourceStock.theoreticalQuantity -= quantity;
       sourceStock.lastUpdatedAt = new Date();
+      sourceStock.lastRecalculatedAt = new Date();
       console.log("Updated source stock:", sourceStock);
       await sourceStock.save({ session });
 
-      // 3️⃣ Stock destination
+      // 6️⃣ Mettre à jour le stock agrégé destination
       let destinationStock = await Stock.findOne(
         { entrepotId: entrepotDestinationId, productId },
         null,
         { session },
       );
-      console.log("Destination stock found:", destinationStock);
+
       if (!destinationStock) {
         destinationStock = new Stock({
           entrepotId: entrepotDestinationId,
@@ -77,12 +159,15 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
           theoreticalQuantity: quantity,
           lastUpdatedAt: new Date(),
           lastVerifiedAt: new Date(),
+          lastRecalculatedAt: new Date(),
         });
       } else {
         destinationStock.actualQuantity += quantity;
         destinationStock.theoreticalQuantity += quantity;
         destinationStock.lastUpdatedAt = new Date();
+        destinationStock.lastRecalculatedAt = new Date();
       }
+
       console.log("Updated destination stock:", destinationStock);
       await destinationStock.save({ session });
     }
@@ -91,22 +176,45 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
     console.log({
       entrepotDepartId,
       entrepotDestinationId,
-      products,
+      products: processedProducts,
       movedAt,
     });
-    // 4️⃣ Enregistrer le mouvement
+
+    // 7️⃣ Enregistrer le mouvement avec allocation de lots
     const movement = await StockMovement.create(
       [
         {
           entrepotDepartId: entrepotDepartId,
           entrepotDestinationId,
-          products,
+          products: processedProducts,
           movedAt: movedAt ? new Date(movedAt) : new Date(),
         },
       ],
       { session },
     );
+
     console.log("Stock movement recorded:", movement);
+
+    // 8️⃣ Créer les nouveaux lots avec la référence du mouvement
+    const newLotsToCreate = createdLots.map((lot) => ({
+      lotId: `LOT_${Date.now()}_${Math.random().toString(36).substring(7).toUpperCase()}`,
+      entrepotId: entrepotDestinationId,
+      productId: lot.productId,
+      quantity: lot.quantity,
+      sourceType: "TRANSFER",
+      sourceId: movement[0]._id,
+      sourceDetails: {
+        fromEntrepotId: lot.fromEntrepotId,
+        receptionDate: new Date(),
+      },
+      enteredAt: new Date(),
+      qualityStatus: lot.qualityStatus,
+      expirationDate: lot.expirationDate,
+    }));
+
+    console.log("Creating new lots:", newLotsToCreate);
+    await StockLot.insertMany(newLotsToCreate, { session });
+
     await session.commitTransaction();
     session.endSession();
 
@@ -118,9 +226,10 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
     await session.abortTransaction();
     session.endSession();
 
+    console.error("Error in move-stock:", error);
     return res.status(500).json({
       message: "Erreur lors du transfert de stock",
-      error: error.message,
+      error: error.message || "Une erreur est survenue",
     });
   }
 }

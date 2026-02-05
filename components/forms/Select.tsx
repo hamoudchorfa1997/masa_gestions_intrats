@@ -32,6 +32,7 @@ interface SelectProps<T extends FieldValues> {
   control: Control<T>;
   setValue: UseFormSetValue<T>;
   watch: UseFormWatch<T>;
+  onChange?: (value: string | string[]) => void;
 }
 
 export function Select<T extends FieldValues>({
@@ -49,6 +50,7 @@ export function Select<T extends FieldValues>({
   control,
   setValue,
   watch,
+  onChange,
 }: SelectProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -112,6 +114,11 @@ export function Select<T extends FieldValues>({
     setValue(name, formValue as any, {
       shouldValidate: true,
     });
+
+    // Call onChange callback if provided
+    if (onChange) {
+      onChange(formValue);
+    }
   };
 
   const clearSelection = () => {
@@ -121,6 +128,11 @@ export function Select<T extends FieldValues>({
     setValue(name, (multiple ? [] : "") as any, {
       shouldValidate: true,
     });
+
+    // Call onChange callback if provided
+    if (onChange) {
+      onChange(multiple ? [] : "");
+    }
   };
 
   const handleDropdownToggle = () => {
@@ -160,13 +172,11 @@ export function Select<T extends FieldValues>({
   ${error ? "border-red-500 focus-within:ring-red-500" : "border-green-300"}
   ${disabled ? "bg-gray-100 cursor-not-allowed" : "hover:border-green-400"}
   focus-within:ring-2 focus-within:ring-green-500 focus-within:border-green-500
-`}
-      >
+`}>
         <span
           className={`truncate ${
             selected.length === 0 ? "text-gray-500" : "text-gray-900"
-          }`}
-        >
+          }`}>
           {getDisplayText()}
         </span>
 
@@ -178,8 +188,7 @@ export function Select<T extends FieldValues>({
                 e.stopPropagation();
                 clearSelection();
               }}
-              className="text-gray-400 hover:text-gray-600"
-            >
+              className="text-gray-400 hover:text-gray-600">
               <X size={16} />
             </button>
           )}
@@ -233,8 +242,7 @@ export function Select<T extends FieldValues>({
                           ? "bg-gray-50 text-gray-400 hover:bg-gray-50"
                           : ""
                       }
-                    `}
-                >
+                    `}>
                   <div className="flex items-center justify-between">
                     <span>{option.label}</span>
                     {multiple && selected.includes(option.value) && (

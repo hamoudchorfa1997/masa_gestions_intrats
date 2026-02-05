@@ -74,11 +74,14 @@ export type SelectFieldConfig = BaseFieldProps & {
   isMultiple?: boolean;
   isSearchable?: boolean;
   isClearable?: boolean;
+  onChange?: (value: string | string[] | any) => void;
 };
 export type ProductFieldConfig = BaseFieldProps & {
   type: string;
   name?: string;
   extraColumns?: ExtraColumn[];
+  withLots?: boolean;
+  sourceEntrepotId?: string;
   product?: {
     label?: string;
     unit?: string;
