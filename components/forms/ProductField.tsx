@@ -1,5 +1,5 @@
 import { useProducts } from "@/lib/api/hooks/useProduct";
-import { Controller, useWatch } from "react-hook-form";
+import { Controller, useWatch, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Skeleton } from "../ui/skeleton";
 import { ExtraColumn } from "./types";
@@ -17,6 +17,7 @@ export function ProductField({
 }: ProductFieldProps) {
   const { t } = useTranslation();
   const { data: products, isLoading } = useProducts();
+  const { setValue } = useFormContext();
 
   const selectedProducts = useWatch({
     control,
@@ -80,7 +81,18 @@ export function ProductField({
                   <input
                     type="checkbox"
                     checked={field.value || false}
-                    onChange={(e) => field.onChange(e.target.checked)}
+                    onChange={(e) => {
+                      const isChecked = e.target.checked;
+                      field.onChange(isChecked);
+
+                      // Reset quantity and extra columns when unchecking
+                      if (!isChecked) {
+                        setValue(`products.${index}.quantity`, 0);
+                        extraColumns.forEach((col) => {
+                          setValue(`products.${index}.${col.name}`, "");
+                        });
+                      }
+                    }}
                     className="w-5 h-5 accent-[#335D03] cursor-pointer"
                   />
                 )}
@@ -108,7 +120,8 @@ export function ProductField({
                       disabled={!isSelected}
                       {...field}
                       onChange={(e) => {
-                        const value = e.target.value === "" ? 0 : Number(e.target.value);
+                        const value =
+                          e.target.value === "" ? 0 : Number(e.target.value);
                         // Ensure value is at least 1 if selected
                         field.onChange(isSelected && value < 1 ? 1 : value);
                       }}
