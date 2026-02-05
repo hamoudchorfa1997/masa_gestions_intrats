@@ -506,5 +506,7 @@
       "validate": "Valider",
       "postpone": "Reporter"
     }
-  }
+  },
+  "location": "Location",
+  "Ajouter Entrepot": "Ajouter Entrepot"
 }
