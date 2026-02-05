@@ -17,6 +17,8 @@ export const recouvrementKeys = {
   reconciliationDetail: (id: string) =>
     [...recouvrementKeys.reconciliations(), id] as const,
   report: () => [...recouvrementKeys.all, "report"] as const,
+  statistics: (campaignId?: string) =>
+    [...recouvrementKeys.all, "statistics", campaignId] as const,
 };
 
 // Get bank transactions
@@ -178,6 +180,14 @@ export const usePostponeReconciliations = () => {
     onError: (error: any) => {
       toast.error(error.response?.data?.message || "Erreur lors du report");
     },
+  });
+};
+
+// Get statistics
+export const useRecouvrementStatistics = (campaignId?: string) => {
+  return useQuery({
+    queryKey: recouvrementKeys.statistics(campaignId),
+    queryFn: () => recouvrementService.getStatistics(campaignId),
   });
 };
 

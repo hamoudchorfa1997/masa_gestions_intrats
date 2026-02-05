@@ -46,7 +46,10 @@
     "beneficiaries_list": "Liste des bénéficiaires",
     "history": "Historique",
     "workflow": "Workflow",
-    "rapprochement": "Rapprochement"
+    "rapprochement_bancaire": "Rapprochement bancaire",
+    "rapprochement": "Rapprochement",
+    "recouvrement_statistics": "Statistiques de recouvrement"
+
   },
   "auth": {
     "profile": "Profil",
@@ -213,7 +216,8 @@
       "qualitystatus": "qualité"
     },
     "navigation": {
-      "receptions": "Réceptions"
+      "receptions": "Réceptions",
+      "rapprochement": "Rapprochement bancaire"
     },
     "common": {
       "back": "Retour"
@@ -221,7 +225,8 @@
     "filters": "Filtres communs",
     "actions": {
       "create": "Créer"
-    }
+    },
+    "all": "Tous"
   },
   "approvisionnement": {
     "products": "Produits",
@@ -348,6 +353,7 @@
   },
   "actions": {
     "actions": "Actions",
+    "create": "Créer",
     "new": "Nouveau",
     "view": "Voir",
     "edit": "Modifier",
@@ -403,6 +409,16 @@
     "campaign_locked": "La campagne ne peut pas être modifiée une fois le workflow commencé",
     "campaign_open_warning": "Attention : Cette campagne est toujours ouverte. Les paiements peuvent encore changer.",
     "partial_reconciliation_notice": "Le rapprochement sera considéré comme partiel jusqu'à la clôture de la campagne.",
+    "statistics": {
+      "title": "Recouvrements",
+      "amount_sold": "Montant vendu",
+      "bank_deposit": "Montant versement bancaire",
+      "cdd_funding": "Financement CDD",
+      "ma_payment": "Montant à payer par MA",
+      "all_campaigns": "Toutes les campagnes",
+      "search_campaign": "Rechercher une campagne...",
+      "loading": "Chargement des statistiques..."
+    },
     "import": {
       "title": "Importer les Transactions Bancaires",
       "instructions_title": "Instructions d'importation",

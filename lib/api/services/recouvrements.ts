@@ -35,6 +35,14 @@ export interface ReconciliationReport {
   reconciliations: IReconciliation[];
 }
 
+export interface RecouvrementStatistics {
+  amountSold: number;
+  amountBankDeposit: number;
+  amountCDD: number;
+  amountMA: number;
+  cddCurrency?: string;
+}
+
 export const recouvrementService = {
   // Bank transactions
   importBankTransactions: async (file: File) => {
@@ -113,6 +121,15 @@ export const recouvrementService = {
       message: string;
       postponed: number;
     }>("/recouvrement/reconciliation/postpone", { ids, comment });
+    return data;
+  },
+
+  // Get statistics
+  getStatistics: async (campaignId?: string) => {
+    const { data } = await apiClient.get<RecouvrementStatistics>(
+      "/recouvrement/statistics",
+      { params: campaignId ? { campaignId } : {} },
+    );
     return data;
   },
 

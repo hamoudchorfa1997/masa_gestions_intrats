@@ -19,7 +19,7 @@ function RecouvrementIndex() {
   return (
     <div className="space-y-6">
       {/* Barre d'action supérieure (Header dynamique) */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-4 sm:p-6 border rounded-lg shadow-sm gap-4">
+      <div className="flex flex-col sm:flex-row justify-end items-start sm:items-center bg-white p-4 sm:p-6 gap-4">
         <div className="flex gap-3 order-1 sm:order-1">
           {viewMode === ViewMode.LIST ? (
             <button
@@ -27,9 +27,7 @@ function RecouvrementIndex() {
               className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium shadow-sm"
             >
               <Plus className="w-5 h-5" />
-              <span className="hidden sm:inline">
-                {t("recouvrement.create_reconciliation")}
-              </span>
+              <span className="hidden sm:inline">{t("actions.create")}</span>
               <span className="sm:hidden">{t("actions.create")}</span>
             </button>
           ) : (
@@ -44,14 +42,6 @@ function RecouvrementIndex() {
               <span className="sm:hidden">{t("common.back")}</span>
             </button>
           )}
-        </div>
-
-        <div className="order-2 sm:order-2">
-          <h1 className="text-lg sm:text-xl font-bold text-gray-900">
-            {viewMode === ViewMode.LIST
-              ? t("recouvrement.list_title")
-              : t("recouvrement.workflow_title")}
-          </h1>
         </div>
       </div>
 
@@ -74,7 +64,7 @@ function RecouvrementIndex() {
 
 // Configuration du Layout
 export default withAppLayout({
-  headerTitle: (t) => t("navigation.recouvrement") || "Recouvrement",
+  headerTitle: (t) => t("navigation.rapprochement_bancaire"),
 })(RecouvrementIndex);
 
 export async function getStaticProps({ locale }: GetStaticPropsContext) {
