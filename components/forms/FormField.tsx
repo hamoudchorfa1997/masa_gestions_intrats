@@ -13,6 +13,7 @@ import { TextareaField } from "./TextareaField";
 import { useRouter } from "next/router";
 import { FileUpload, type FileUploadRef } from "./FileUpload";
 import { ProductField } from "./ProductField";
+import { ProductFieldWithLots } from "./ProductFieldWithLots";
 import { CompoundField } from "./CompoundField";
 import { PasswordInput } from "./PasswordInput";
 
@@ -163,6 +164,7 @@ export function FormField<T extends FieldValues>({
           control={control}
           setValue={setValue}
           watch={watch}
+          onChange={field.onChange}
         />
       );
 
@@ -201,7 +203,14 @@ export function FormField<T extends FieldValues>({
         />
       );
     case "product":
-      return (
+      return field.withLots ? (
+        <ProductFieldWithLots
+          {...field}
+          control={control}
+          register={register}
+          sourceEntrepotId={field.sourceEntrepotId}
+        />
+      ) : (
         <ProductField
           {...field}
           control={control}

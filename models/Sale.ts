@@ -1,10 +1,12 @@
 import mongoose, { Schema, Document } from "mongoose";
+import { IAllocatedLot } from "./StockLot";
 
 interface ISoldProduct {
   productId: mongoose.Types.ObjectId;
   quantity: number;
   unitPrice: number;
   subsidyRate: number;
+  allocatedFromLots: IAllocatedLot[];
 }
 
 interface IPayment {
@@ -25,6 +27,20 @@ export interface ISale extends Document {
   payments: IPayment[];
 }
 
+const AllocatedLotSchema = new Schema<IAllocatedLot>(
+  {
+    lotId: {
+      type: String,
+      required: true,
+    },
+    quantityFromLot: {
+      type: Number,
+      required: true,
+    },
+  },
+  { _id: false },
+);
+
 const SoldProductSchema = new Schema<ISoldProduct>(
   {
     productId: {
@@ -43,6 +59,10 @@ const SoldProductSchema = new Schema<ISoldProduct>(
     subsidyRate: {
       type: Number,
       required: true,
+    },
+    allocatedFromLots: {
+      type: [AllocatedLotSchema],
+      default: [],
     },
   },
   { _id: false },

@@ -10,6 +10,7 @@ import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
+import { CreatedLots } from "@/components/lots";
 
 function ViewReception() {
   const router = useRouter();
@@ -52,8 +53,7 @@ function ViewReception() {
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <button
             onClick={() => router.back()}
-            className="p-1 hover:bg-gray-100 rounded-full"
-          >
+            className="p-1 hover:bg-gray-100 rounded-full">
             <ArrowLeft className="w-6 h-6" />
           </button>
           {t("actions.details")}
@@ -142,8 +142,7 @@ function ViewReception() {
                       <span
                         className={`px-3 py-1 rounded-full text-sm font-medium ${getQualityStatusColor(
                           item.qualityStatus,
-                        )}`}
-                      >
+                        )}`}>
                         {getQualityStatusLabel(item.qualityStatus)}
                       </span>
                     </td>
@@ -153,8 +152,7 @@ function ViewReception() {
                 <tr>
                   <td
                     colSpan={4}
-                    className="px-6 py-4 text-center text-gray-500"
-                  >
+                    className="px-6 py-4 text-center text-gray-500">
                     {t("common.no_data")}
                   </td>
                 </tr>
@@ -163,6 +161,19 @@ function ViewReception() {
           </table>
         </div>
       </div>
+
+      {/* Created Lots Section */}
+      {reception.createdLots && reception.createdLots.length > 0 && (
+        <div className="mt-8 border-t pt-8">
+          <h2 className="text-xl font-bold mb-4">
+            {t("Lots créés")} (Traçabilité)
+          </h2>
+          <CreatedLots
+            lots={reception.createdLots}
+            products={reception.receivedProducts.map((p: any) => p.product)}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -2,11 +2,23 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Entrepot from "@/models/Entrepot";
 import Product from "@/models/Product";
+import Stock from "@/models/Stock";
+import StockLot from "@/models/StockLot";
 import { PaginatedResponse } from "@/types/api";
 import { IEntrepot } from "@/models/Entrepot";
 
 // Ensure models are registered for aggregation
 void Product;
+void Stock;
+void StockLot;
+
+interface EntrepotWithStockData extends IEntrepot {
+  stocks: any[];
+  totalStocks: number;
+  totalQuantity: number;
+  totalLots: number;
+  productsData: any[];
+}
 
 export default async function handler(
   req: NextApiRequest,
@@ -24,7 +36,7 @@ export default async function handler(
 
 async function handleGet(
   req: NextApiRequest,
-  res: NextApiResponse<PaginatedResponse<IEntrepot>>,
+  res: NextApiResponse<PaginatedResponse<EntrepotWithStockData>>,
 ) {
   try {
     const { page = 1, limit = 10, search = "" } = req.query;
@@ -56,12 +68,111 @@ async function handleGet(
       },
       {
         $lookup: {
+          from: "stocklots",
+          localField: "_id",
+          foreignField: "entrepotId",
+          as: "lots",
+        },
+      },
+      {
+        $lookup: {
           from: "products",
           localField: "stocks.productId",
           foreignField: "_id",
           as: "productsData",
         },
       },
+      {
+        $addFields: {
+          totalStocks: { $size: "$stocks" },
+          totalQuantity: { $sum: "$stocks.actualQuantity" },
+          totalLots: { $size: "$lots" },
+        },
+      },
+      // Calculate productsData by grouping lots by product
+      {
+        $addFields: {
+          productsData: {
+            $let: {
+              vars: {
+                // Get unique product IDs from lots (more accurate than stocks)
+                uniqueProducts: {
+                  $map: {
+                    input: {
+                      $setUnion: [
+                        {
+                          $map: {
+                            input: "$lots",
+                            as: "lot",
+                            in: "$$lot.productId",
+                          },
+                        },
+                        [],
+                      ],
+                    },
+                    as: "pid",
+                    in: "$$pid",
+                  },
+                },
+              },
+              in: {
+                $map: {
+                  input: "$$uniqueProducts",
+                  as: "pid",
+                  in: {
+                    _id: "$$pid",
+                    product: {
+                      $arrayElemAt: [
+                        {
+                          $filter: {
+                            input: "$productsData",
+                            as: "pd",
+                            cond: { $eq: ["$$pd._id", "$$pid"] },
+                          },
+                        },
+                        0,
+                      ],
+                    },
+                    // Sum quantities from all lots for this product
+                    totalQuantity: {
+                      $sum: {
+                        $map: {
+                          input: {
+                            $filter: {
+                              input: "$lots",
+                              as: "lot",
+                              cond: { $eq: ["$$lot.productId", "$$pid"] },
+                            },
+                          },
+                          as: "lot",
+                          in: "$$lot.quantity",
+                        },
+                      },
+                    },
+                    // Sum theoretical quantities from all lots as well (same as actual)
+                    totalTheoreticalQuantity: {
+                      $sum: {
+                        $map: {
+                          input: {
+                            $filter: {
+                              input: "$lots",
+                              as: "lot",
+                              cond: { $eq: ["$$lot.productId", "$$pid"] },
+                            },
+                          },
+                          as: "lot",
+                          in: "$$lot.quantity",
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      // Keep only essential stock fields for reference
       {
         $addFields: {
           stocks: {

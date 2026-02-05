@@ -1,6 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Sale from "@/models/Sale";
+import Stock from "@/models/Stock";
+import StockLot from "@/models/StockLot";
 import AutorisationAchat from "@/models/AutorisationAchat";
 import BeneficiaireCampain from "@/models/BeneficiaireCampain";
 import Campaign from "@/models/Campaign";
@@ -8,6 +10,7 @@ import Entrepot from "@/models/Entrepot";
 import Product from "@/models/Product";
 import Beneficiaire from "@/models/Beneficiaire";
 import mongoose from "mongoose";
+import { allocateLots, decrementLots } from "@/lib/lot-utils";
 
 export default async function handler(
   req: NextApiRequest,
@@ -47,13 +50,13 @@ async function handleGet(req: NextApiRequest, res: NextApiResponse) {
         // Populate autorisationAchatId
         if (sale.autorisationAchatId) {
           const autorisation = await AutorisationAchat.findById(
-            sale.autorisationAchatId
+            sale.autorisationAchatId,
           ).lean();
           if (autorisation) {
             // Populate beneficiaire
             if (autorisation.beneficiaireId) {
               const beneficiaire = await Beneficiaire.findById(
-                autorisation.beneficiaireId
+                autorisation.beneficiaireId,
               )
                 .select("nameFr nameAr nni phoneNumber")
                 .lean();
@@ -91,7 +94,7 @@ async function handleGet(req: NextApiRequest, res: NextApiResponse) {
         }
 
         return sale;
-      })
+      }),
     );
 
     return res.status(200).json({
@@ -107,8 +110,10 @@ async function handleGet(req: NextApiRequest, res: NextApiResponse) {
   }
 }
 
-// Create a new sale
+// Create a new sale with lot-based tracking
 async function handlePost(req: NextApiRequest, res: NextApiResponse) {
+  const session = await mongoose.startSession();
+
   try {
     const {
       autorisationAchatId,
@@ -132,15 +137,23 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
       });
     }
 
+    session.startTransaction();
+
     // Verify autorisation exists and is validated
-    const autorisation = await AutorisationAchat.findById(autorisationAchatId);
+    const autorisation = await AutorisationAchat.findById(
+      autorisationAchatId,
+      null,
+      { session },
+    );
     if (!autorisation) {
+      await session.abortTransaction();
       return res.status(404).json({
         message: "Autorisation d'achat not found",
       });
     }
 
     if (!autorisation.isValidated) {
+      await session.abortTransaction();
       return res.status(400).json({
         message: "Autorisation must be validated before creating a sale",
       });
@@ -149,9 +162,12 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
     // Get beneficiary campaign to verify quantities
     const beneficiaireCampaign = await BeneficiaireCampain.findById(
       beneficiaireCampaignId,
+      null,
+      { session },
     ).populate("productsAllocated.productId");
 
     if (!beneficiaireCampaign) {
+      await session.abortTransaction();
       return res.status(404).json({
         message: "Beneficiary campaign not found",
       });
@@ -166,12 +182,14 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
       );
 
       if (!allocated) {
+        await session.abortTransaction();
         return res.status(400).json({
           message: `Product ${soldProduct.productId} is not allocated to this beneficiary`,
         });
       }
 
       if (soldProduct.quantity > allocated.quantity) {
+        await session.abortTransaction();
         return res.status(400).json({
           message: `Requested quantity for product ${soldProduct.productId} exceeds allocated amount`,
         });
@@ -179,24 +197,21 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
     }
 
     // Get campaign to find entrepot (warehouse)
-    const campaign = await Campaign.findById(campaignId);
+    const campaign = await Campaign.findById(campaignId, null, { session });
     if (!campaign) {
+      await session.abortTransaction();
       return res.status(404).json({
         message: "Campaign not found",
       });
     }
 
-    // TODO: Get the entrepot from campaign or use a default one
-    // For now, we'll use a placeholder or the first entrepot
+    // Get the entrepot from campaign or use a default one
     let entrepotId: mongoose.Types.ObjectId;
     try {
-      const Entrepot =
-        mongoose.models.Entrepot || (await import("@/models/Entrepot")).default;
-      const firstEntrepot = await Entrepot.findOne({});
+      const firstEntrepot = await Entrepot.findOne({}, null, { session });
       if (firstEntrepot) {
         entrepotId = firstEntrepot._id;
       } else {
-        // Create a temporary entrepot ID
         entrepotId = new mongoose.Types.ObjectId();
         console.warn("No entrepot found, using temporary ID");
       }
@@ -208,28 +223,88 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
     // Generate invoice number
     const invoiceNumber = `INV-${Date.now()}-${Math.random().toString(36).substring(7).toUpperCase()}`;
 
-    // Create sale with first product (based on schema structure)
-    // Note: The Sale model has soldProducts as a single object, not an array
-    const sale = await Sale.create({
-      invoiceNumber,
-      autorisationAchatId,
-      entrepotId,
-      soldProducts: soldProducts[0], // Schema expects single object, not array
-      totalAmount,
-      status: "PAID",
-      soldAt: new Date(),
-      payments: [
+    // ✨ NEW: Process each sold product with lot allocation
+    const processedProducts = [];
+
+    for (const product of soldProducts) {
+      const { productId, quantity, unitPrice, subsidyRate } = product;
+      let allocatedFromLots = [];
+
+      try {
+        // ✨ NEW: Allocate lots for this product (FIFO)
+        allocatedFromLots = await allocateLots(
+          new mongoose.Types.ObjectId(productId),
+          entrepotId,
+          quantity,
+          session,
+        );
+
+        console.log(
+          `Allocated lots for product ${productId}:`,
+          allocatedFromLots,
+        );
+
+        // ✨ NEW: Decrement the allocated lots
+        await decrementLots(allocatedFromLots, session);
+
+        // ✨ NEW: Update aggregate stock
+        const stock = await Stock.findOne(
+          { entrepotId, productId: new mongoose.Types.ObjectId(productId) },
+          null,
+          { session },
+        );
+
+        if (stock) {
+          stock.actualQuantity -= quantity;
+          stock.theoreticalQuantity -= quantity;
+          stock.lastUpdatedAt = new Date();
+          stock.lastRecalculatedAt = new Date();
+          await stock.save({ session });
+        }
+
+        // ✨ NEW: Store lot allocations with the sold product
+        processedProducts.push({
+          productId,
+          quantity,
+          unitPrice,
+          subsidyRate,
+          allocatedFromLots, // Track which lots supplied this sale
+        });
+      } catch (error: any) {
+        await session.abortTransaction();
+        session.endSession();
+        throw new Error(
+          `Error processing sale for product ${productId}: ${error.message}`,
+        );
+      }
+    }
+
+    // Create sale with lot tracking
+    const sale = await Sale.create(
+      [
         {
-          paidAmount: totalAmount,
-          paymentMode: paymentMode || "CASH",
-          paidAt: new Date(),
-          paymentProof: paymentProof || "",
+          invoiceNumber,
+          autorisationAchatId,
+          entrepotId,
+          soldProducts: processedProducts,
+          totalAmount,
+          status: "PAID",
+          soldAt: new Date(),
+          payments: [
+            {
+              paidAmount: totalAmount,
+              paymentMode: paymentMode || "CASH",
+              paidAt: new Date(),
+              paymentProof: paymentProof || "",
+            },
+          ],
         },
       ],
-    });
+      { session },
+    );
 
     // Populate the created sale for response
-    const populatedSale = await Sale.findById(sale._id)
+    const populatedSale = await Sale.findById(sale[0]._id)
       .populate({
         path: "autorisationAchatId",
         populate: [
@@ -238,18 +313,25 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
         ],
       })
       .populate("entrepotId", "name location")
-      .populate("soldProducts.productId", "name unit");
+      .populate("soldProducts.productId", "name unit")
+      .session(session);
+
+    await session.commitTransaction();
+    session.endSession();
 
     return res.status(201).json({
       success: true,
-      message: "Sale created successfully",
+      message: "Sale created successfully with lot tracking",
       data: populatedSale,
     });
-  } catch (error) {
+  } catch (error: any) {
+    await session.abortTransaction();
+    session.endSession();
+
     console.error("Error creating sale:", error);
     return res.status(500).json({
-      message: "Internal server error",
-      error: error instanceof Error ? error.message : "Unknown error",
+      message: "Error creating sale",
+      error: error.message,
     });
   }
 }

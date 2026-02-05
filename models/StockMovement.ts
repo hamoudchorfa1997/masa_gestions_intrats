@@ -1,17 +1,54 @@
 import mongoose, { Schema, Document } from "mongoose";
+import { IAllocatedLot } from "./StockLot";
+
+interface IMovementProduct {
+  productId: mongoose.Types.ObjectId;
+  quantity: number;
+  allocatedFromLots: IAllocatedLot[];
+}
 
 export interface IStockMovement extends Document {
   entrepotDepartId: mongoose.Types.ObjectId;
   entrepotDestinationId: mongoose.Types.ObjectId;
-  products: {
-    productId: mongoose.Types.ObjectId;
-    quantity: number;
-  }[];
+  products: IMovementProduct[];
   movedAt: Date;
   movedBy?: mongoose.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }
+
+const AllocatedLotSchema = new Schema<IAllocatedLot>(
+  {
+    lotId: {
+      type: String,
+      required: true,
+    },
+    quantityFromLot: {
+      type: Number,
+      required: true,
+    },
+  },
+  { _id: false },
+);
+
+const MovementProductSchema = new Schema<IMovementProduct>(
+  {
+    productId: {
+      type: Schema.Types.ObjectId,
+      ref: "Product",
+      required: true,
+    },
+    quantity: {
+      type: Number,
+      required: true,
+    },
+    allocatedFromLots: {
+      type: [AllocatedLotSchema],
+      default: [],
+    },
+  },
+  { _id: false },
+);
 
 const StockMovementSchema = new Schema<IStockMovement>(
   {
@@ -25,16 +62,10 @@ const StockMovementSchema = new Schema<IStockMovement>(
       ref: "Warehouse",
       required: true,
     },
-    products: [
-      {
-        productId: {
-          type: Schema.Types.ObjectId,
-          ref: "Product",
-          required: true,
-        },
-        quantity: { type: Number, required: true },
-      },
-    ],
+    products: {
+      type: [MovementProductSchema],
+      required: true,
+    },
     movedAt: { type: Date, required: true },
     movedBy: { type: Schema.Types.ObjectId, ref: "User" },
   },
