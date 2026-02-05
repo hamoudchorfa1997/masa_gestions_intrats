@@ -32,7 +32,26 @@ interface AutorisationData {
     email?: string;
   };
   createdAt: Date;
+  ReceptionSchema: {
+    receivedAt: Date;
+    hasDamages: Boolean;
+
+    documents: [String];
+    //
+  };
+  letterOfCreditId: {
+    bankName: String;
+  };
+  receivedProductSchema: {
+    quantity: Number;
+    qualityStatus: String;
+  };
+  receptionId: {
+    receivedAt: Date;
+  };
 }
+
+type ReceptionData = any;
 
 export const generateAutorisationAchatPDF = (data: AutorisationData) => {
   const doc = new jsPDF();
@@ -229,4 +248,150 @@ export const generateAutorisationAchatPDF = (data: AutorisationData) => {
 
   // Save the PDF
   doc.save(filename);
+};
+
+export const generatePvReceiptPDF = (data: any) => {
+  const doc = new jsPDF();
+
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin = 20;
+  let currentY = 20;
+
+  /* =======================
+     HEADER
+  ======================= */
+  doc.setFontSize(18);
+  doc.setFont("helvetica", "bold");
+  doc.text("PROCÈS-VERBAL DE RÉCEPTION", pageWidth / 2, currentY, {
+    align: "center",
+  });
+
+  currentY += 10;
+  doc.setFontSize(11);
+  doc.setFont("helvetica", "normal");
+  doc.text(
+    "Ministère de l'Agriculture et de l'Élevage",
+    pageWidth / 2,
+    currentY,
+    { align: "center" },
+  );
+
+  currentY += 15;
+  doc.setLineWidth(0.5);
+  doc.line(margin, currentY, pageWidth - margin, currentY);
+  currentY += 15;
+
+  /* =======================
+     INFORMATIONS RÉCEPTION
+  ======================= */
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.text("INFORMATIONS DE LA RÉCEPTION", margin, currentY);
+  currentY += 8;
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+
+  doc.text(
+    `Numéro de réception : ${data._id.toString().toUpperCase()}`,
+    margin,
+    currentY,
+  );
+  currentY += 6;
+
+  const receivedAt = data.receivedAt
+    ? new Date(data.receivedAt).toLocaleDateString("fr-FR")
+    : "-";
+  doc.text(`Date de réception : ${receivedAt}`, margin, currentY);
+  currentY += 6;
+
+  doc.text(`Campagne : ${data.campaign?.name ?? "-"}`, margin, currentY);
+  currentY += 6;
+
+  doc.text(
+    `Banque (Lettre de crédit) : ${data.letterOfCredit?.bankName ?? "-"}`,
+    margin,
+    currentY,
+  );
+  currentY += 15;
+
+  /* =======================
+     TABLE PRODUITS
+  ======================= */
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.text("DÉTAIL DES PRODUITS REÇUS", margin, currentY);
+  currentY += 8;
+
+  // Table header
+  doc.setFillColor(230, 230, 230);
+  doc.rect(margin, currentY, pageWidth - 2 * margin, 8, "F");
+
+  doc.setFontSize(9);
+  doc.text("Produit", margin + 2, currentY + 5);
+  doc.text("Quantité", pageWidth / 2 - 10, currentY + 5);
+  doc.text("État qualité", pageWidth - margin - 40, currentY + 5);
+  currentY += 8;
+
+  doc.setFont("helvetica", "normal");
+
+  data.receivedProducts.forEach((item: any) => {
+    if (currentY > pageHeight - 40) {
+      doc.addPage();
+      currentY = 20;
+    }
+
+    doc.rect(margin, currentY, pageWidth - 2 * margin, 8);
+
+    doc.text(item.product?.name ?? "-", margin + 2, currentY + 5);
+
+    doc.text(
+      `${item.quantity} ${item.product?.unit ?? ""}`,
+      pageWidth / 2 - 10,
+      currentY + 5,
+    );
+
+    doc.text(item.qualityStatus ?? "-", pageWidth - margin - 40, currentY + 5);
+
+    currentY += 8;
+  });
+
+  currentY += 10;
+
+  /* =======================
+     MENTION
+  ======================= */
+  doc.setFont("helvetica", "italic");
+  doc.setFontSize(9);
+  doc.text(
+    "Le présent procès-verbal atteste que les produits mentionnés ci-dessus ont été réceptionnés conformément aux procédures en vigueur.",
+    margin,
+    currentY,
+    { maxWidth: pageWidth - 2 * margin },
+  );
+
+  /* =======================
+     FOOTER
+  ======================= */
+  currentY = pageHeight - 25;
+  doc.setLineWidth(0.3);
+  doc.line(margin, currentY, pageWidth - margin, currentY);
+  currentY += 6;
+
+  doc.setFontSize(8);
+  doc.text(
+    `Généré le ${new Date().toLocaleString("fr-FR")}`,
+    pageWidth / 2,
+    currentY,
+    { align: "center" },
+  );
+
+  /* =======================
+     SAVE
+  ======================= */
+  const filename = `PV_Reception_${data._id.slice(-6)}.pdf`;
+  //   doc.save(filename);
+  const pdfBlob = doc.output("bloburl");
+  window.open(pdfBlob, "_blank");
 };
