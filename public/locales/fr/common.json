@@ -83,8 +83,19 @@
   "currentPassword": "Mot de passe actuel",
   "newPassword": "Nouveau mot de passe",
   "confirmNewPassword": "Confirmer le nouveau mot de passe",
+
   "passwordChanged": "Mot de passe changé avec succès",
   "changePasswordError": "Erreur lors du changement de mot de passe",
+  "resetPassword": "Réinitialiser le mot de passe",
+  "enterNewPassword": "Entrez votre nouveau mot de passe",
+  "passwordMinLength": "Le mot de passe doit contenir au moins 7 caractères",
+  "passwordResetFailed": "Échec de la réinitialisation du mot de passe",
+  "invalidOrExpiredToken": "Ce lien de réinitialisation de mot de passe est invalide ou a expiré. Veuillez demander un nouveau lien de réinitialisation.",
+  "verifyingToken": "Vérification du jeton...",
+  "backToLogin": "Retour à la connexion",
+  "resettingPassword": "Réinitialisation en cours...",
+  "error": "Erreur",
+
   "userName": "Nom d'utilisateur",
   "phoneNumber": "Numéro de téléphone",
   "professionalInfo": "Informations professionnelles",
@@ -500,5 +511,7 @@
       "validate": "Valider",
       "postpone": "Reporter"
     }
-  }
+  },
+  "location": "Location",
+  "Ajouter Entrepot": "Ajouter Entrepot"
 }

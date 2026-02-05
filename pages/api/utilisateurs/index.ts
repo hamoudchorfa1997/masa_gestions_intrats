@@ -4,7 +4,6 @@ import { getServerSession } from "next-auth";
 import dbConnect from "@/lib/db";
 import User from "@/models/User";
 import RolePermission from "@/models/RolePermission";
-import Institution from "@/models/Institution";
 import { PaginatedResponse, ApiError } from "@/types/api";
 import { IUser } from "@/models";
 import { authOptions } from "@/lib/auth/config";

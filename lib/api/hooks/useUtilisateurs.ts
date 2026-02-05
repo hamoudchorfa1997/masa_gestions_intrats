@@ -77,3 +77,36 @@ export const useDeleteUtilisateur = () => {
     },
   });
 };
+
+// Request password reset
+export const useRequestPasswordReset = () => {
+  return useMutation({
+    mutationFn: (userId: string) =>
+      utilisateurService.requestPasswordReset(userId),
+  });
+};
+
+// Verify reset token
+export const useVerifyResetToken = (token: string) => {
+  return useQuery({
+    queryKey: ["resetToken", token],
+    queryFn: () => utilisateurService.verifyResetToken(token),
+    enabled: !!token,
+  });
+};
+
+// Reset password
+export const useResetPassword = () => {
+  return useMutation({
+    mutationFn: ({
+      token,
+      password,
+      passwordConfirmation,
+    }: {
+      token: string;
+      password: string;
+      passwordConfirmation: string;
+    }) =>
+      utilisateurService.resetPassword(token, password, passwordConfirmation),
+  });
+};

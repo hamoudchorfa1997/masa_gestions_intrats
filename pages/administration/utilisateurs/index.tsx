@@ -5,12 +5,16 @@ import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useTranslation } from "next-i18next";
 import React, { useMemo, useState } from "react";
-import { useUtilisateurs } from "@/lib/api/hooks/useUtilisateurs";
+import {
+  useUtilisateurs,
+  useRequestPasswordReset,
+} from "@/lib/api/hooks/useUtilisateurs";
 import { useRouter } from "next/router";
 import { useDebounce } from "use-debounce";
 import Link from "next/link";
 import { Restricted } from "@/components/restricted/Restricted";
 import { PERMISSIONS } from "@/constants/permissions";
+import toast from "react-hot-toast";
 
 function Utilisateurs() {
   const { t } = useTranslation("common");
@@ -19,6 +23,7 @@ function Utilisateurs() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebounce(search, 500);
+  const resetPasswordMutation = useRequestPasswordReset();
 
   // Reset page when search changes
   React.useEffect(() => {
@@ -78,13 +83,28 @@ function Utilisateurs() {
             </Link>
           </Restricted>
           <Restricted permission={PERMISSIONS.USER.RESET_PASSWORD}>
-            <Link
-              href={`/administration/utilisateurs/${row.original._id}/reset-password`}
-              className="bg-orange-50 hover:bg-orange-100 p-2 rounded-full text-orange-600 transition-colors"
+            <button
+              onClick={async () => {
+                try {
+                  await resetPasswordMutation.mutateAsync(row.original._id);
+                  toast.success(
+                    t("passwordResetLinkSent") ||
+                      "Password reset link has been sent to the user's email",
+                  );
+                } catch (error: any) {
+                  toast.error(
+                    error.response?.data?.message ||
+                      t("passwordResetFailed") ||
+                      "Failed to send reset link",
+                  );
+                }
+              }}
+              disabled={resetPasswordMutation.isPending}
+              className="bg-orange-50 hover:bg-orange-100 disabled:opacity-50 disabled:cursor-not-allowed p-2 rounded-full text-orange-600 transition-colors"
               title="Réinitialiser le mot de passe"
             >
               <Key className="w-4 h-4" />
-            </Link>
+            </button>
           </Restricted>
         </div>
       ),
