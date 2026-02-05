@@ -45,7 +45,8 @@
     "add_besoins": "المتطلبات",
     "campaigns": "الحملات",
     "add_campaign": " حملة جديدة",
-    "lettres_de_credit": "طلب تمويل"
+    "lettres_de_credit": "طلب تمويل",
+    "statists": "الإحصائيات"
   },
   "auth": {
     "profile": "الملف الشخصي",
@@ -177,11 +178,14 @@
     "receptions": {
       "products": "المنتجات"
     },
-    "common": {
-      "back": "رجوع"
-    },
+    "back": "رجوع",
+    "select_campaign": "اختر حملة",
+    "select": "اختر",
     "filters": "معايير مشتركة",
-    "all": "الكل"
+    "all": "الكل",
+
+    "of": "على",
+    "step": "خطوة"
   },
   "actions": {
     "actions": "إجراءات",
@@ -347,12 +351,14 @@
     "statistics": {
       "title": "التحصيلات",
       "amount_sold": "المبلغ المباع",
-      "bank_deposit": "مبلغ الإيداع البنكي",
+      "bank_deposit": "مبلغ الإيداع المصرفي",
       "cdd_funding": "تمويل CDD",
-      "ma_payment": "المبلغ المطلوب دفعه من MA",
+      "ma_payment": "المبلغ المستحق للدفع من قبل MA",
       "all_campaigns": "جميع الحملات",
       "search_campaign": "البحث عن حملة...",
-      "loading": "جاري تحميل الإحصائيات..."
+      "loading": "جاري تحميل الإحصائيات...",
+      "no_campaign_found": "لم يتم العثور على حملة",
+      "no_statistics_for_campaign": "هذه الحملة لا تحتوي على إحصائيات بعد"
     },
     "import": {
       "title": "استيراد المعاملات البنكية",

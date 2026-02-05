@@ -200,12 +200,55 @@ export default async function handler(
               },
             ],
           },
+          // Convert to MRU if currency is not MRU
+          amountInMRU: {
+            $cond: {
+              if: {
+                $and: [
+                  { $ne: ["$currency", "MRU"] },
+                  { $gt: [{ $ifNull: ["$exchangeRateToMRU", 0] }, 0] },
+                ],
+              },
+              then: {
+                $multiply: [
+                  {
+                    $ifNull: [
+                      "$itemAmount",
+                      {
+                        $multiply: [
+                          "$chargedQuantity.quantity",
+                          {
+                            $ifNull: [
+                              "$campaignSettings.settings.unitPrice",
+                              0,
+                            ],
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                  { $ifNull: ["$exchangeRateToMRU", 1] },
+                ],
+              },
+              else: {
+                $ifNull: [
+                  "$itemAmount",
+                  {
+                    $multiply: [
+                      "$chargedQuantity.quantity",
+                      { $ifNull: ["$campaignSettings.settings.unitPrice", 0] },
+                    ],
+                  },
+                ],
+              },
+            },
+          },
         },
       },
       {
         $group: {
           _id: null,
-          total: { $sum: "$amount" },
+          total: { $sum: "$amountInMRU" },
         },
       },
     );
@@ -213,25 +256,8 @@ export default async function handler(
     const cddFundingResult = await LetterOfCredit.aggregate(cddFundingPipeline);
     const amountCDD = cddFundingResult[0]?.total || 0;
 
-    // Get the most common currency from validated letters of credit
-    const currencyPipeline: any[] = [
-      {
-        $match: {
-          isValidatedByCdd: true,
-          currency: { $exists: true, $ne: null },
-        },
-      },
-      {
-        $group: {
-          _id: "$currency",
-          count: { $sum: 1 },
-        },
-      },
-      { $sort: { count: -1 } },
-      { $limit: 1 },
-    ];
-    const currencyResult = await LetterOfCredit.aggregate(currencyPipeline);
-    const cddCurrency = currencyResult[0]?._id || "MRU";
+    // All amounts are now in MRU
+    const cddCurrency = "MRU";
 
     // Amount to be paid by MA: Calculate percentage that MA needs to pay from sales
     // MA pays the subsidy percentage (subsidyRate) of the total sales filtered by campaign

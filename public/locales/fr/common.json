@@ -48,8 +48,8 @@
     "workflow": "Workflow",
     "rapprochement_bancaire": "Rapprochement bancaire",
     "rapprochement": "Rapprochement",
-    "recouvrement_statistics": "Statistiques de recouvrement"
-
+    "recouvrement_statistics": "Statistiques de recouvrement",
+    "statists": "Statistiques"
   },
   "auth": {
     "profile": "Profil",
@@ -208,14 +208,17 @@
       "receptions": "Réceptions",
       "rapprochement": "Rapprochement bancaire"
     },
-    "common": {
-      "back": "Retour"
-    },
+    "back": "Retour",
+    "select_campaign": "Sélectionner une campagne",
+    "select": "Sélectionner",
     "filters": "Filtres communs",
     "actions": {
       "create": "Créer"
     },
-    "all": "Tous"
+    "all": "Tous",
+
+    "step": "Étape",
+    "of": "Sur"
   },
   "approvisionnement": {
     "products": "Produits",
@@ -406,7 +409,9 @@
       "ma_payment": "Montant à payer par MA",
       "all_campaigns": "Toutes les campagnes",
       "search_campaign": "Rechercher une campagne...",
-      "loading": "Chargement des statistiques..."
+      "loading": "Chargement des statistiques...",
+      "no_campaign_found": "Aucune campagne trouvée",
+      "no_statistics_for_campaign": "Cette campagne n'a pas encore de statistiques"
     },
     "import": {
       "title": "Importer les Transactions Bancaires",
