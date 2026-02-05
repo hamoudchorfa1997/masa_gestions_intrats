@@ -21,6 +21,36 @@ export const ImportStep: React.FC<ImportStepProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const importMutation = useImportBankTransactions();
+  const handleDrag = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    // Optionnel: changer le style du dropzone
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const droppedFiles = e.dataTransfer?.files;
+    if (!droppedFiles || droppedFiles.length === 0) return;
+
+    const selectedFile = droppedFiles[0];
+    // Vérifier le type comme dans handleFileSelect
+    const isValid =
+      selectedFile.type ===
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
+      selectedFile.type === "application/vnd.ms-excel" ||
+      selectedFile.name.endsWith(".xlsx") ||
+      selectedFile.name.endsWith(".xls");
+
+    if (isValid) {
+      setFile(selectedFile);
+      setError("");
+    } else {
+      setError(t("recouvrement.import.invalid_file"));
+      setFile(null);
+    }
+  };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -109,7 +139,13 @@ export const ImportStep: React.FC<ImportStepProps> = ({
         </div>
       </div>
 
-      <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-primary transition-colors">
+      <div
+        className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-primary transition-colors"
+        onDragEnter={handleDrag}
+        onDragOver={handleDrag}
+        onDragLeave={handleDrag}
+        onDrop={handleDrop}
+      >
         <input
           ref={fileInputRef}
           type="file"
