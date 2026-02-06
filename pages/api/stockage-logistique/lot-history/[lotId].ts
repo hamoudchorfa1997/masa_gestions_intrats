@@ -61,13 +61,47 @@ export default async function handler(
     // Build timeline
     const timeline: any[] = [];
 
+    // Calculate original quantity by working backwards from current quantity + all removals
+    let originalQuantity = lot.quantity;
+
+    // Add back quantities from outgoing transfers
+    movements.forEach((movement) => {
+      const movedProduct = movement.products.find((p: any) =>
+        p.allocatedFromLots.some((l: any) => l.lotId === lotId),
+      );
+
+      if (movedProduct) {
+        const allocatedLot = movedProduct.allocatedFromLots.find(
+          (l: any) => l.lotId === lotId,
+        );
+        originalQuantity += allocatedLot.quantityFromLot;
+      }
+    });
+
+    // Add back quantities from operations that removed stock
+    operations.forEach((operation) => {
+      if (
+        operation.operationType === "RETURN" ||
+        operation.operationType === "DAMAGE" ||
+        operation.operationType === "LOSS" ||
+        operation.operationType === "DISPOSAL"
+      ) {
+        originalQuantity += operation.affectedQuantity;
+      } else if (
+        operation.operationType === "ADJUSTMENT" &&
+        operation.details?.adjustmentType === "REMOVAL"
+      ) {
+        originalQuantity += operation.affectedQuantity;
+      }
+    });
+
     // Add creation event with source warehouse for different operation types
     const creationEvent: any = {
       event: "CREATED",
       type: "LOT_CREATION",
       sourceType: lot.sourceType,
       timestamp: lot.enteredAt,
-      quantity: lot.quantity, // Initial quantity when lot created
+      quantity: originalQuantity, // Original quantity when lot was created
       quantityType: undefined, // Will be set based on sourceType
       details: {
         entrepotId: lot.entrepotId._id || lot.entrepotId,
