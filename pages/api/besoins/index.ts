@@ -3,12 +3,17 @@ import dbConnect from "@/lib/db";
 import Besoin from "@/models/Besoin";
 import { PaginatedResponse } from "@/types/api";
 import { IBesoin } from "@/models";
+import { handlePaginatedApiError } from "@/lib/api-error-handler";
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
-  await dbConnect();
+  try {
+    await dbConnect();
+  } catch (error) {
+    return handlePaginatedApiError(error, res, "Failed to connect to database");
+  }
 
   switch (req.method) {
     case "GET":
@@ -22,7 +27,7 @@ export default async function handler(
 
 async function handleGet(
   req: NextApiRequest,
-  res: NextApiResponse<PaginatedResponse<IBesoin>>
+  res: NextApiResponse<PaginatedResponse<IBesoin>>,
 ) {
   try {
     const { page = 1, limit = 10, search = "", status } = req.query;
@@ -100,7 +105,7 @@ async function handleGet(
     ];
 
     const data = await Besoin.aggregate(pipeline);
-    
+
     // Count with same filters
     const countPipeline: any = [
       {
@@ -129,12 +134,7 @@ async function handleGet(
       },
     });
   } catch (error) {
-    console.error("Error fetching besoins:", error);
-    return res.status(500).json({
-      message: "Internal server error",
-      data: [],
-      pagination: { page: 1, limit: 10, total: 0, totalPages: 0 },
-    } as any);
+    return handlePaginatedApiError(error, res, "Error fetching besoins");
   }
 }
 

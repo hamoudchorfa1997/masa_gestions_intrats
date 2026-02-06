@@ -5,12 +5,20 @@ import { PaginatedResponse } from "@/types/api";
 import { IBeneficiaire } from "@/models";
 import axios from "axios";
 import BeneficiaireCampain from "@/models/BeneficiaireCampain";
+import {
+  handlePaginatedApiError,
+  handleApiError,
+} from "@/lib/api-error-handler";
 
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse,
 ) {
-  await dbConnect();
+  try {
+    await dbConnect();
+  } catch (error) {
+    return handleApiError(error, res, "Failed to connect to database");
+  }
 
   switch (req.method) {
     case "GET":
@@ -57,12 +65,7 @@ async function handleGet(
       },
     });
   } catch (error) {
-    console.error("Error fetching beneficiaires:", error);
-    return res.status(500).json({
-      message: "Internal server error",
-      data: [],
-      pagination: { page: 1, limit: 10, total: 0, totalPages: 0 },
-    } as any);
+    return handlePaginatedApiError(error, res, "Error fetching beneficiaires");
   }
 }
 
