@@ -12,6 +12,81 @@ export const PERMISSIONS = {
     UPDATE: "role:update",
     DELETE: "role:delete",
   },
+  BESOIN: {
+    READ: "besoin:read",
+    CREATE: "besoin:create",
+    UPDATE: "besoin:update",
+    DELETE: "besoin:delete",
+  },
+  CONSULTATION: {
+    READ: "consultation:read",
+    CREATE: "consultation:create",
+    UPDATE: "consultation:update",
+    DELETE: "consultation:delete",
+  },
+  RECEPTION: {
+    READ: "reception:read",
+    CREATE: "reception:create",
+    UPDATE: "reception:update",
+    DELETE: "reception:delete",
+  },
+  LETTRE_CREDIT: {
+    READ: "lettre_credit:read",
+    CREATE: "lettre_credit:create",
+    UPDATE: "lettre_credit:update",
+    DELETE: "lettre_credit:delete",
+  },
+  STOCKAGE_LOGISTIQUE: {
+    READ: "stockage_logistique:read",
+    CREATE: "stockage_logistique:create",
+    UPDATE: "stockage_logistique:update",
+    DELETE: "stockage_logistique:delete",
+  },
+  BENEFICIAIRE: {
+    READ: "beneficiaire:read",
+    CREATE: "beneficiaire:create",
+    UPDATE: "beneficiaire:update",
+    DELETE: "beneficiaire:delete",
+  },
+  HISTORIQUE: {
+    READ: "historique:read",
+  },
+  RECOUVREMENT_STATISTIQUE: {
+    READ: "recouvrement_statistique:read",
+  },
+  RECOUVREMENT_RAPPROCHEMENT: {
+    READ: "recouvrement_rapprochement:read",
+  },
+  INVENTAIRE: {
+    READ: "inventaire:read",
+    CREATE: "inventaire:create",
+    UPDATE: "inventaire:update",
+    DELETE: "inventaire:delete",
+  },
+  COMPAGNE: {
+    READ: "compagne:read",
+    CREATE: "compagne:create",
+    UPDATE: "compagne:update",
+    DELETE: "compagne:delete",
+  },
+  PRODUIT: {
+    READ: "produit:read",
+    CREATE: "produit:create",
+    UPDATE: "produit:update",
+    DELETE: "produit:delete",
+  },
+  ENTREPOT: {
+    READ: "entrepot:read",
+    CREATE: "entrepot:create",
+    UPDATE: "entrepot:update",
+    DELETE: "entrepot:delete",
+  },
+  FOURNISSEUR: {
+    READ: "fournisseur:read",
+    CREATE: "fournisseur:create",
+    UPDATE: "fournisseur:update",
+    DELETE: "fournisseur:delete",
+  },
 } as const;
 
 export interface PermissionCategory {
@@ -27,74 +102,122 @@ export interface PermissionItem {
   description?: string;
 }
 
-export const PERMISSION_CATEGORIES: PermissionCategory[] = [
-  {
-    key: "USER",
-    label: "Gestion des utilisateurs",
-    permissions: [
-      {
-        key: "READ",
-        value: "user:read",
-        label: "Lecture",
-        description: "Voir la liste des utilisateurs",
-      },
-      {
-        key: "CREATE",
-        value: "user:create",
-        label: "Création",
-        description: "Créer de nouveaux utilisateurs",
-      },
-      {
-        key: "UPDATE",
-        value: "user:update",
-        label: "Modification",
-        description: "Modifier les utilisateurs existants",
-      },
-      {
-        key: "DELETE",
-        value: "user:delete",
-        label: "Suppression",
-        description: "Supprimer les utilisateurs",
-      },
-      {
-        key: "RESET_PASSWORD",
-        value: "user:reset_password",
-        label: "Réinitialiser le mot de passe",
-        description: "Réinitialiser le mot de passe des utilisateurs",
-      },
-    ],
+// Mapping des libellés et descriptions pour chaque permission
+interface PermissionMetadata {
+  label: string;
+  description?: string;
+}
+
+type PermissionMetadataMap = {
+  [category: string]: {
+    categoryLabel: string;
+    permissions: {
+      [action: string]: PermissionMetadata;
+    };
+  };
+};
+
+// Traductions standards pour les actions communes
+const ACTION_LABELS: Record<
+  string,
+  { label: string; descriptionTemplate: string }
+> = {
+  READ: {
+    label: "Lecture",
+    descriptionTemplate: "Voir la liste des {category}",
   },
-  {
-    key: "ROLE",
-    label: "Gestion des rôles",
-    permissions: [
-      {
-        key: "READ",
-        value: "role:read",
-        label: "Lecture",
-        description: "Voir la liste des rôles",
-      },
-      {
-        key: "CREATE",
-        value: "role:create",
-        label: "Création",
-        description: "Créer de nouveaux rôles",
-      },
-      {
-        key: "UPDATE",
-        value: "role:update",
-        label: "Modification",
-        description: "Modifier les rôles existants",
-      },
-      {
-        key: "DELETE",
-        value: "role:delete",
-        label: "Suppression",
-        description: "Supprimer les rôles",
-      },
-    ],
+  CREATE: {
+    label: "Création",
+    descriptionTemplate: "Créer de nouveaux {category}",
   },
-];
+  UPDATE: {
+    label: "Modification",
+    descriptionTemplate: "Modifier les {category} existants",
+  },
+  DELETE: {
+    label: "Suppression",
+    descriptionTemplate: "Supprimer les {category}",
+  },
+  RESET_PASSWORD: {
+    label: "Réinitialiser le mot de passe",
+    descriptionTemplate: "Réinitialiser le mot de passe des {category}",
+  },
+};
+
+// Traductions des noms de catégories
+const CATEGORY_LABELS: Record<string, string> = {
+  USER: "utilisateurs",
+  ROLE: "rôles",
+  BESOIN: "besoins",
+  CONSULTATION: "consultations",
+};
+
+// Génération automatique des métadonnées à partir de PERMISSIONS
+const generatePermissionMetadata = (): PermissionMetadataMap => {
+  const metadata: PermissionMetadataMap = {};
+
+  Object.entries(PERMISSIONS).forEach(([categoryKey, permissions]) => {
+    const categoryLabel =
+      CATEGORY_LABELS[categoryKey] || categoryKey.toLowerCase();
+    const categoryLabelFormatted =
+      categoryLabel.charAt(0).toUpperCase() + categoryLabel.slice(1);
+
+    metadata[categoryKey] = {
+      categoryLabel: `Gestion des ${categoryLabel}`,
+      permissions: {},
+    };
+
+    Object.keys(permissions).forEach((actionKey) => {
+      const actionConfig = ACTION_LABELS[actionKey];
+      if (actionConfig) {
+        metadata[categoryKey].permissions[actionKey] = {
+          label: actionConfig.label,
+          description: actionConfig.descriptionTemplate.replace(
+            "{category}",
+            categoryLabel,
+          ),
+        };
+      } else {
+        // Fallback pour les actions non standard
+        metadata[categoryKey].permissions[actionKey] = {
+          label: actionKey.replace(/_/g, " "),
+        };
+      }
+    });
+  });
+
+  return metadata;
+};
+
+const PERMISSION_METADATA: PermissionMetadataMap = generatePermissionMetadata();
+
+// Génération automatique de PERMISSION_CATEGORIES à partir de PERMISSIONS
+const generatePermissionCategories = (): PermissionCategory[] => {
+  return Object.entries(PERMISSIONS).map(([categoryKey, permissions]) => {
+    const metadata = PERMISSION_METADATA[categoryKey];
+
+    const permissionItems: PermissionItem[] = Object.entries(permissions).map(
+      ([actionKey, permissionValue]) => {
+        const actionMetadata = metadata?.permissions[actionKey];
+        return {
+          key: actionKey,
+          value: permissionValue,
+          label: actionMetadata?.label || actionKey,
+          description: actionMetadata?.description,
+        };
+      },
+    );
+
+    return {
+      key: categoryKey,
+      label: metadata?.categoryLabel || categoryKey,
+      permissions: permissionItems,
+    };
+  });
+};
+
+export const PERMISSION_CATEGORIES: PermissionCategory[] =
+  generatePermissionCategories();
 
 export const getAllPermissions = (): string[] => {
   const permissions: string[] = [];
