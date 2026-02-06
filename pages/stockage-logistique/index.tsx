@@ -774,35 +774,66 @@ function StockageAndLogistique() {
                                 event: any,
                               ): "in" | "out" | "neutral" => {
                                 const type = event.type || event.event;
+                                const currentEntrepotId =
+                                  lotHistory.lot.entrepot?._id;
+
                                 switch (type) {
                                   // Events that ADD quantity
                                   case "RECEPTION":
+                                  case "RECEIVED":
                                   case "MIGRATION":
                                     return "in";
+
+                                  // For transfers, check if this lot is source or destination
                                   case "TRANSFER":
                                   case "MOVED":
-                                    // For transfers, check if current lot is destination
+                                    // If event has from/to info, compare with current lot's warehouse
+                                    if (event.from && event.to) {
+                                      const fromId =
+                                        event.from._id || event.from;
+                                      const toId = event.to._id || event.to;
+
+                                      // If current lot warehouse is destination: green (adding)
+                                      if (
+                                        currentEntrepotId ===
+                                        (typeof toId === "string"
+                                          ? toId
+                                          : toId._id)
+                                      ) {
+                                        return "in";
+                                      }
+                                      // If current lot warehouse is source: red (removing)
+                                      if (
+                                        currentEntrepotId ===
+                                        (typeof fromId === "string"
+                                          ? fromId
+                                          : fromId._id)
+                                      ) {
+                                        return "out";
+                                      }
+                                    }
+                                    // For new lots created by transfer: green
                                     if (
-                                      event.event === "MOVED" ||
-                                      (event.event === "CREATED" &&
-                                        event.type === "TRANSFER")
+                                      event.event === "CREATED" ||
+                                      event.event === "MOVED"
                                     ) {
-                                      return "in"; // New lot is created at destination
+                                      return "in";
                                     }
                                     return "neutral";
-                                  case "RECEIVED":
-                                    return "in";
+
                                   // Events that REMOVE quantity
                                   case "RETURN":
                                   case "DAMAGE":
                                   case "LOSS":
                                   case "DISPOSAL":
                                     return "out";
+
                                   case "ADJUSTMENT":
                                     return event.adjustmentType ===
                                       "ADDITION"
                                       ? "in"
                                       : "out";
+
                                   default:
                                     return "neutral";
                                 }
