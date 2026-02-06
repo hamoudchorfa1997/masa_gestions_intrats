@@ -57,8 +57,6 @@ async function connectWithRetry(attempt = 1): Promise<typeof mongoose> {
       maxIdleTimeMS: 45000,
       retryWrites: true,
       retryReads: true,
-      // DNS settings
-      familySort: "ipv4First",
     };
 
     return await mongoose.connect(MONGODB_URI, opts);
