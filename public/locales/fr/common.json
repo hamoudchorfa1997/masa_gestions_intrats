@@ -83,7 +83,6 @@
   "currentPassword": "Mot de passe actuel",
   "newPassword": "Nouveau mot de passe",
   "confirmNewPassword": "Confirmer le nouveau mot de passe",
-
   "passwordChanged": "Mot de passe changé avec succès",
   "changePasswordError": "Erreur lors du changement de mot de passe",
   "resetPassword": "Réinitialiser le mot de passe",
@@ -95,7 +94,6 @@
   "backToLogin": "Retour à la connexion",
   "resettingPassword": "Réinitialisation en cours...",
   "error": "Erreur",
-
   "userName": "Nom d'utilisateur",
   "phoneNumber": "Numéro de téléphone",
   "professionalInfo": "Informations professionnelles",
@@ -227,9 +225,11 @@
       "create": "Créer"
     },
     "all": "Tous",
-
     "step": "Étape",
-    "of": "Sur"
+    "of": "Sur",
+    "lettreCredit": {
+      "details": "Détails de la Lettre de Crédit"
+    }
   },
   "approvisionnement": {
     "products": "Produits",
@@ -321,6 +321,7 @@
     "validatedAt": "Date de Validation",
     "validatedAtRequired": "La date de validation est requise",
     "validatedByCdd": "Validé par CDD",
+    "pendingValidation": "En attente de validation",
     "chargedQuantity": "Quantités Chargées",
     "product": "Produit",
     "selectProduct": "Sélectionner un produit",
@@ -352,7 +353,11 @@
     "noConsultationSelected": "Aucune consultation sélectionnée",
     "goToConsultations": "Aller aux consultations",
     "notFound": "Lettre de crédit non trouvée",
-    "goBack": "Retour"
+    "goBack": "Retour",
+    "details": "Détails de la Lettre de Crédit",
+    "campaignInfo": "Informations de la Campagne",
+    "bankInfo": "Informations Bancaires",
+    "importantDates": "Dates Importantes"
   },
   "actions": {
     "actions": "Actions",

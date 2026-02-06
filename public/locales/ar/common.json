@@ -312,6 +312,7 @@
     "validatedAt": "تاريخ المصادقة",
     "validatedAtRequired": "تاريخ المصادقة مطلوب",
     "validatedByCdd": "تمت المصادقة من قبل CDD",
+    "pendingValidation": "في انتظار المصادقة",
     "chargedQuantity": "الكميات المحملة",
     "product": "المنتج",
     "selectProduct": "اختر المنتج",
@@ -343,7 +344,11 @@
     "noConsultationSelected": "لم يتم تحديد مناقصة",
     "goToConsultations": "الذهاب إلى المناقصات",
     "notFound": "الاعتماد المستندي غير موجود",
-    "goBack": "رجوع"
+    "goBack": "رجوع",
+    "details": "تفاصيل الاعتماد المستندي",
+    "campaignInfo": "معلومات الحملة",
+    "bankInfo": "المعلومات البنكية",
+    "importantDates": "التواريخ المهمة"
   },
   "recouvrement": {
     "workflow": "سير عمل التحصيل",
