@@ -1,4 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { LotLineageNode } from "@/lib/lot-lineage";
 
 export interface LotHistoryTimeline {
   event: "CREATED" | "MOVED" | "MODIFIED";
@@ -30,6 +31,7 @@ export interface LotHistoryResponse {
     sourceType: string;
   };
   timeline: LotHistoryTimeline[];
+  lineage?: LotLineageNode | null; // Lot parentage/lineage tree
   summary: {
     totalEvents: number;
     created: Date;

@@ -3,6 +3,9 @@ import connectDB from "@/lib/db";
 import StockLot from "@/models/StockLot";
 import StockOperation from "@/models/StockOperation";
 import StockMovement from "@/models/StockMovement";
+import Entrepot from "@/models/Entrepot";
+import Reception from "@/models/Reception";
+import { fetchLotLineage, LotLineageNode } from "@/lib/lot-lineage";
 
 /**
  * GET /api/stockage-logistique/lot-history/[lotId]
@@ -58,19 +61,90 @@ export default async function handler(
     // Build timeline
     const timeline: any[] = [];
 
-    // Add creation event
-    timeline.push({
+    // Add creation event with source warehouse for different operation types
+    const creationEvent: any = {
       event: "CREATED",
       type: "LOT_CREATION",
       sourceType: lot.sourceType,
       timestamp: lot.enteredAt,
+      quantity: lot.quantity, // Initial quantity when lot created
+      quantityType: undefined, // Will be set based on sourceType
       details: {
         entrepotId: lot.entrepotId._id || lot.entrepotId,
         entrepot: lot.entrepotId,
       },
-    });
+    };
 
-    // Add all movements
+    // Handle different source types
+    if (lot.sourceType === "TRANSFER" && lot.sourceDetails?.fromEntrepotId) {
+      const sourceWarehouse = await Entrepot.findById(
+        lot.sourceDetails.fromEntrepotId,
+      )
+        .select("name location")
+        .lean();
+
+      if (sourceWarehouse) {
+        creationEvent.from = sourceWarehouse;
+        creationEvent.to = lot.entrepotId;
+        creationEvent.event = "MOVED";
+        creationEvent.type = "TRANSFER";
+        creationEvent.quantityType = "transferred";
+      }
+    } else if (lot.sourceType === "RECEPTION") {
+      creationEvent.event = "RECEIVED";
+      creationEvent.type = "RECEPTION";
+      creationEvent.reason = "Réception de lot";
+      creationEvent.quantityType = "transferred";
+
+      // Try to get reception details if available
+      if (lot.sourceDetails?.receptionDate) {
+        creationEvent.receptionDate = lot.sourceDetails.receptionDate;
+      }
+      if (lot.sourceDetails?.letterOfCreditId) {
+        creationEvent.details.letterOfCreditId =
+          lot.sourceDetails.letterOfCreditId;
+      }
+    } else if (lot.sourceType === "MIGRATION") {
+      creationEvent.event = "MIGRATED";
+      creationEvent.type = "MIGRATION";
+      creationEvent.reason = "Migration de lot";
+      creationEvent.quantityType = "transferred";
+
+      if (lot.sourceDetails?.fromEntrepotId) {
+        const sourceWarehouse = await Entrepot.findById(
+          lot.sourceDetails.fromEntrepotId,
+        )
+          .select("name location")
+          .lean();
+
+        if (sourceWarehouse) {
+          creationEvent.from = sourceWarehouse;
+          creationEvent.to = lot.entrepotId;
+        }
+      }
+    } else if (lot.sourceType === "RETURN") {
+      creationEvent.event = "RETURNED";
+      creationEvent.type = "RETURN";
+      creationEvent.reason = "Retour de lot";
+      creationEvent.quantityType = "transferred";
+
+      if (lot.sourceDetails?.fromEntrepotId) {
+        const sourceWarehouse = await Entrepot.findById(
+          lot.sourceDetails.fromEntrepotId,
+        )
+          .select("name location")
+          .lean();
+
+        if (sourceWarehouse) {
+          creationEvent.from = sourceWarehouse;
+          creationEvent.to = lot.entrepotId;
+        }
+      }
+    }
+
+    timeline.push(creationEvent);
+
+    // Add all movements (for subsequent transfers)
     movements.forEach((movement) => {
       const movedProduct = movement.products.find((p: any) =>
         p.allocatedFromLots.some((l: any) => l.lotId === lotId),
@@ -88,26 +162,81 @@ export default async function handler(
           from: movement.entrepotDepartId,
           to: movement.entrepotDestinationId,
           quantity: allocatedLot.quantityFromLot,
+          quantityType: "transferred",
           movedBy: movement.movedBy,
         });
       }
     });
 
-    // Add all operations
+    // Add all operations with customized quantity display
     operations.forEach((operation) => {
-      timeline.push({
+      const operationEvent: any = {
         event: "MODIFIED",
         type: operation.operationType,
         timestamp: operation.createdAt,
-        quantity: {
-          previous: operation.previousQuantity,
-          affected: operation.affectedQuantity,
-          new: operation.newQuantity,
-        },
         reason: operation.reason,
         details: operation.details,
         createdBy: operation.createdBy,
-      });
+      };
+
+      // Customize quantity display based on operation type
+      switch (operation.operationType) {
+        case "RETURN":
+          operationEvent.quantity = {
+            previous: operation.previousQuantity,
+            returned: operation.affectedQuantity,
+            new: operation.newQuantity,
+          };
+          operationEvent.quantityType = "return";
+          break;
+
+        case "DAMAGE":
+          operationEvent.quantity = {
+            previous: operation.previousQuantity,
+            damaged: operation.affectedQuantity,
+            new: operation.newQuantity,
+          };
+          operationEvent.quantityType = "damage";
+          break;
+
+        case "LOSS":
+          operationEvent.quantity = {
+            previous: operation.previousQuantity,
+            lost: operation.affectedQuantity,
+            new: operation.newQuantity,
+          };
+          operationEvent.quantityType = "loss";
+          break;
+
+        case "DISPOSAL":
+          operationEvent.quantity = {
+            previous: operation.previousQuantity,
+            disposed: operation.affectedQuantity,
+            new: operation.newQuantity,
+          };
+          operationEvent.quantityType = "disposal";
+          break;
+
+        case "ADJUSTMENT":
+          operationEvent.quantity = {
+            previous: operation.previousQuantity,
+            adjusted: operation.affectedQuantity,
+            new: operation.newQuantity,
+          };
+          operationEvent.adjustmentType = operation.details?.adjustmentType;
+          operationEvent.quantityType = "adjustment";
+          break;
+
+        default:
+          operationEvent.quantity = {
+            previous: operation.previousQuantity,
+            affected: operation.affectedQuantity,
+            new: operation.newQuantity,
+          };
+          operationEvent.quantityType = "generic";
+      }
+
+      timeline.push(operationEvent);
     });
 
     // Sort timeline by timestamp
@@ -115,6 +244,9 @@ export default async function handler(
       (a, b) =>
         new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
     );
+
+    // Fetch lot lineage (parent lots)
+    const lineage = await fetchLotLineage(lotId as string);
 
     return res.status(200).json({
       success: true,
@@ -129,6 +261,7 @@ export default async function handler(
         sourceType: lot.sourceType,
       },
       timeline,
+      lineage, // Include full lineage tree
       summary: {
         totalEvents: timeline.length,
         created: lot.enteredAt,

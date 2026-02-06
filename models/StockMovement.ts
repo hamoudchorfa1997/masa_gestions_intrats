@@ -54,12 +54,12 @@ const StockMovementSchema = new Schema<IStockMovement>(
   {
     entrepotDepartId: {
       type: Schema.Types.ObjectId,
-      ref: "Warehouse",
+      ref: "Entrepot",
       required: true,
     },
     entrepotDestinationId: {
       type: Schema.Types.ObjectId,
-      ref: "Warehouse",
+      ref: "Entrepot",
       required: true,
     },
     products: {
