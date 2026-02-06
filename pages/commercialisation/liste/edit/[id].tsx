@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { useRouter } from "next/router";
 import {
   useCampagnes,
+  useCampagne,
   useCampagneBeneficiaires,
 } from "@/lib/api/hooks/useCampagnes";
 import { useEffect, useState, useMemo } from "react";
@@ -18,21 +19,34 @@ function EditBeneficiaire() {
   const { id, campaignId } = router.query;
   const updateBeneficiaire = useUpdateBeneficiaire();
   const { data: campaignsData } = useCampagnes();
+  const { data: campaignData } = useCampagne(campaignId as string);
   const { data: beneficiairesData } = useCampagneBeneficiaires(
     campaignId as string,
   );
   const [currentCampaign, setCurrentCampaign] = useState<any>(null);
   const [beneficiaire, setBeneficiaire] = useState<any>(null);
 
-  // Find the current campaign
+  // Find the current campaign - prefer beneficiairesData.campaign or direct fetch
   useEffect(() => {
-    if (campaignsData?.data && campaignId) {
+    if (beneficiairesData?.campaign) {
+      setCurrentCampaign(beneficiairesData.campaign);
+    } else if (campaignData) {
+      setCurrentCampaign(campaignData);
+    } else if (campaignsData?.data && campaignId) {
       const campaign = campaignsData.data.find(
         (c: any) => c._id === campaignId,
       );
       setCurrentCampaign(campaign);
     }
-  }, [campaignsData, campaignId]);
+  }, [campaignsData, campaignId, campaignData, beneficiairesData]);
+
+  // Extract product IDs from campaign settings
+  const campaignProductIds = useMemo(() => {
+    if (!currentCampaign?.settings) return [];
+    return currentCampaign.settings.map((s: any) => 
+      s.productId?._id?.toString() || s.productId?.toString()
+    );
+  }, [currentCampaign]);
 
   // Find the beneficiary
   useEffect(() => {
@@ -85,6 +99,7 @@ function EditBeneficiaire() {
               name: "products",
               type: "product",
               isRequired: false,
+              campaignProductIds: campaignProductIds,
               defaultValue:
                 beneficiaire?.productsAllocated?.map((p: any) => ({
                   productId: p.productId?._id,
@@ -156,7 +171,7 @@ function EditBeneficiaire() {
       resetButtonText: t("common.cancel"),
       forceEnableSubmit: true, // Override validation to always enable submit button
     };
-  }, [beneficiaire, id, campaignId, t, updateBeneficiaire, router]);
+  }, [beneficiaire, id, campaignId, t, updateBeneficiaire, router, campaignProductIds]);
 
   if (!id || !campaignId) {
     return (
@@ -185,6 +200,20 @@ function EditBeneficiaire() {
     return (
       <div className="flex justify-center items-center h-64">
         <p className="text-gray-500">{t("common.loading")}</p>
+      </div>
+    );
+  }
+
+  // Wait for campaign to load before showing the form
+  if (!currentCampaign) {
+    return (
+      <div className="min-h-screen bg-gray-50 p-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-center p-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#1A4D45]"></div>
+            <span className="ml-3 text-gray-600">Chargement de la campagne...</span>
+          </div>
+        </div>
       </div>
     );
   }
