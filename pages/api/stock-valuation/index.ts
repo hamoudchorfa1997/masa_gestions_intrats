@@ -1,10 +1,13 @@
 import { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
-import StockLot from "@/models/StockLot";
-import Product from "@/models/Product";
-import Entrepot from "@/models/Entrepot";
-import Reception from "@/models/Reception";
-import LetterOfCredit from "@/models/LetterOfCredit";
+// Import models from barrel export to ensure proper registration
+import {
+  StockLot,
+  Entrepot,
+  Reception,
+  LetterOfCredit,
+  Product,
+} from "@/models";
 
 interface ILotWithCost {
   lotId: string;
@@ -183,6 +186,14 @@ export default async function handler(
   const { method } = req;
 
   await dbConnect();
+
+  // Ensure all models are registered - access modelName to trigger model initialization
+  // This prevents "Schema hasn't been registered" errors with populate operations
+  void StockLot.modelName;
+  void Product.modelName;
+  void Entrepot.modelName;
+  void Reception.modelName;
+  void LetterOfCredit.modelName;
 
   switch (method) {
     case "GET":

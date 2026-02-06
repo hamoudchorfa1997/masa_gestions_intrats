@@ -109,7 +109,13 @@ export const NAVBAR_ITEMS: NavItem[] = [
     id: "inventaire",
     label: "navigation.inventaire",
     icon: "/icons/inventaire.svg",
-    href: "/inventaire",
+    children: [
+      {
+        id: "stock-valuation",
+        label: "stockValuation.title",
+        href: "/inventaire/stock-valuation",
+      },
+    ],
   },
   {
     id: "rapports",
