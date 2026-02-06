@@ -67,7 +67,7 @@ function StockValuation() {
         </div>
         <button
           onClick={handleExport}
-          className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded hover:bg-purple-700"
+          className="flex items-center gap-2 px-4 py-2 bg-[#013E01] text-white rounded hover:bg-[#025301]"
         >
           <Download size={18} />
           {t("stockValuation.export_valuation")}
