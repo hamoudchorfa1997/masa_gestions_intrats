@@ -68,11 +68,11 @@ export default async function handler(
           continue;
         }
 
-        // Check if migration lot already exists
+        // Check if reception lot already exists
         const existingLot = await StockLot.findOne({
           entrepotId: stock.entrepotId,
           productId: stock.productId,
-          sourceType: "MIGRATION",
+          sourceType: "RECEPTION",
         });
 
         if (existingLot) {
@@ -80,7 +80,7 @@ export default async function handler(
           continue;
         }
 
-        // Generate lot ID and create migration lot
+        // Generate lot ID and create reception lot
         const lotId = generateLotId();
 
         const newLot = new StockLot({
@@ -88,7 +88,7 @@ export default async function handler(
           entrepotId: stock.entrepotId,
           productId: stock.productId,
           quantity: stock.actualQuantity,
-          sourceType: "MIGRATION",
+          sourceType: "RECEPTION",
           sourceId: stock._id,
           sourceDetails: {
             receptionDate: stock.createdAt || new Date(),

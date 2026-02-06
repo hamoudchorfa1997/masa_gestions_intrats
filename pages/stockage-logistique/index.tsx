@@ -495,12 +495,6 @@ function StockageAndLogistique() {
                                         ),
                                         label: "Retour",
                                       },
-                                      MIGRATION: {
-                                        icon: (
-                                          <Package className="w-4 h-4 text-purple-600" />
-                                        ),
-                                        label: "Migration",
-                                      },
                                     };
                                     return sources[sourceType] || sourceType;
                                   };
@@ -780,7 +774,7 @@ function StockageAndLogistique() {
                                       CREATED: "Création du lot",
                                       RECEPTION: "Réception de lot",
                                       TRANSFER: "Transfert entre entrepôts",
-                                      MIGRATION: "Migration de lot",
+
                                       RETURN: "Retour de stock",
                                       DAMAGE: "Stock endommagé",
                                       LOSS: "Perte de stock",
@@ -802,8 +796,7 @@ function StockageAndLogistique() {
                                       // Events that ADD quantity
                                       case "RECEPTION":
                                       case "RECEIVED":
-                                      case "MIGRATION":
-                                        return "in";
+
 
                                       // For transfers, check if this lot is source or destination
                                       case "TRANSFER":
@@ -879,7 +872,6 @@ function StockageAndLogistique() {
                                         return "bg-green-50 border-green-300";
                                       case "MOVED":
                                       case "TRANSFER":
-                                      case "MIGRATION":
                                         return "bg-blue-50 border-blue-300";
                                       case "RECEPTION":
                                       case "RECEIVED":
@@ -908,7 +900,6 @@ function StockageAndLogistique() {
                                         return "bg-green-50 border-green-200";
                                       case "MOVED":
                                       case "TRANSFER":
-                                      case "MIGRATION":
                                         return "bg-blue-50 border-blue-200";
                                       case "RECEPTION":
                                       case "RECEIVED":

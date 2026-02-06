@@ -138,24 +138,6 @@ export default async function handler(
         creationEvent.details.letterOfCreditId =
           lot.sourceDetails.letterOfCreditId;
       }
-    } else if (lot.sourceType === "MIGRATION") {
-      creationEvent.event = "MIGRATED";
-      creationEvent.type = "MIGRATION";
-      creationEvent.reason = "Migration de lot";
-      creationEvent.quantityType = "transferred";
-
-      if (lot.sourceDetails?.fromEntrepotId) {
-        const sourceWarehouse = await Entrepot.findById(
-          lot.sourceDetails.fromEntrepotId,
-        )
-          .select("name location")
-          .lean();
-
-        if (sourceWarehouse) {
-          creationEvent.from = sourceWarehouse;
-          creationEvent.to = lot.entrepotId;
-        }
-      }
     } else if (lot.sourceType === "RETURN") {
       creationEvent.event = "RETURNED";
       creationEvent.type = "RETURN";
