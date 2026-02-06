@@ -64,6 +64,18 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
       mimeType?: string;
     } | null>(null);
 
+    useEffect(() => {
+      const handleWindowDragOver = (e: DragEvent) => e.preventDefault();
+      const handleWindowDrop = (e: DragEvent) => e.preventDefault();
+
+      window.addEventListener("dragover", handleWindowDragOver);
+      window.addEventListener("drop", handleWindowDrop);
+
+      return () => {
+        window.removeEventListener("dragover", handleWindowDragOver);
+        window.removeEventListener("drop", handleWindowDrop);
+      };
+    }, []);
     const uploadToS3 = async (file: File): Promise<string> => {
       const formData = new FormData();
       formData.append("file", file);
@@ -86,7 +98,6 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
       const data = await res.json();
       return data.fileUrl;
     };
-
     // Expose uploadPendingFiles function via ref
     useImperativeHandle(
       ref,
@@ -164,7 +175,7 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
               );
               setPendingFiles(combined);
               // Set placeholder value for validation
-              onChange(combined.map(f => f.name));
+              onChange(combined.map((f) => f.name));
             } else {
               // Single file mode: replace with the new file
               setPendingFiles([newPendingFiles[0]]);
@@ -176,6 +187,40 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
             setDragActive(false);
           };
 
+          // const handleDrag = (e: React.DragEvent<HTMLDivElement>) => {
+          //   e.preventDefault();
+          //   e.stopPropagation();
+          //   if (e.type === "dragenter" || e.type === "dragover") {
+          //     setDragActive(true);
+          //   } else if (e.type === "dragleave") {
+          //     setDragActive(false);
+          //   }
+          // };
+
+          // const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+          //   e.preventDefault();
+          //   e.stopPropagation();
+          //   setDragActive(false);
+
+          //   const droppedFiles = e.dataTransfer?.files;
+          //   if (!droppedFiles || droppedFiles.length === 0) return;
+
+          //   const newPendingFiles = Array.from(droppedFiles);
+
+          //   if (multiple) {
+          //     const combined = [...pendingFiles, ...newPendingFiles].slice(
+          //       0,
+          //       maxFiles,
+          //     );
+          //     setPendingFiles(combined);
+          //     // Set placeholder value for validation
+          //     onChange(combined.map((f) => f.name));
+          //   } else {
+          //     setPendingFiles([newPendingFiles[0]]);
+          //     // Set placeholder value for validation
+          //     onChange(newPendingFiles[0].name);
+          //   }
+          // };
           const handleDrag = (e: React.DragEvent<HTMLDivElement>) => {
             e.preventDefault();
             e.stopPropagation();
@@ -202,11 +247,9 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                 maxFiles,
               );
               setPendingFiles(combined);
-              // Set placeholder value for validation
-              onChange(combined.map(f => f.name));
+              onChange(combined.map((f) => f.name));
             } else {
               setPendingFiles([newPendingFiles[0]]);
-              // Set placeholder value for validation
               onChange(newPendingFiles[0].name);
             }
           };
@@ -216,7 +259,7 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
             setPendingFiles(newFiles);
             // Update form value
             if (multiple) {
-              onChange(newFiles.length > 0 ? newFiles.map(f => f.name) : []);
+              onChange(newFiles.length > 0 ? newFiles.map((f) => f.name) : []);
             } else {
               onChange(null);
             }
@@ -237,7 +280,8 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                   {pendingFiles.map((file, index) => (
                     <div
                       key={`pending-${index}`}
-                      className="flex items-center justify-between bg-yellow-50 px-3 py-2 rounded-lg border border-yellow-200">
+                      className="flex items-center justify-between bg-yellow-50 px-3 py-2 rounded-lg border border-yellow-200"
+                    >
                       <span className="text-sm text-gray-700 truncate flex-1">
                         {file.name}
                         <span className="text-xs text-yellow-600 ml-2">
@@ -255,14 +299,16 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                               mimeType: file.type,
                             })
                           }
-                          className="p-1 text-gray-400 hover:text-blue-500 transition-colors">
+                          className="p-1 text-gray-400 hover:text-blue-500 transition-colors"
+                        >
                           <Eye className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => removeFile(index)}
                           disabled={uploading}
-                          className="p-1 text-gray-400 hover:text-red-500 transition-colors disabled:opacity-50">
+                          className="p-1 text-gray-400 hover:text-red-500 transition-colors disabled:opacity-50"
+                        >
                           <X className="w-4 h-4" />
                         </button>
                       </div>
@@ -271,7 +317,8 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                   {files.map((fileUrl, index) => (
                     <div
                       key={`uploaded-${index}`}
-                      className="flex items-center justify-between bg-green-50 px-3 py-2 rounded-lg border border-green-200">
+                      className="flex items-center justify-between bg-green-50 px-3 py-2 rounded-lg border border-green-200"
+                    >
                       <span className="text-sm text-gray-700 truncate flex-1">
                         {fileUrl.split("/").pop()}
                         <span className="text-xs text-green-600 ml-2">
@@ -288,7 +335,8 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                               name: fileUrl.split("/").pop() || "file",
                             })
                           }
-                          className="p-1 text-gray-400 hover:text-blue-500 transition-colors">
+                          className="p-1 text-gray-400 hover:text-blue-500 transition-colors"
+                        >
                           <Eye className="w-4 h-4" />
                         </button>
                         <button
@@ -296,7 +344,8 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                           onClick={() =>
                             removeFile(index + pendingFiles.length)
                           }
-                          className="p-1 text-gray-400 hover:text-red-500 transition-colors">
+                          className="p-1 text-gray-400 hover:text-red-500 transition-colors"
+                        >
                           <X className="w-4 h-4" />
                         </button>
                       </div>
@@ -311,56 +360,53 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                 onDragLeave={handleDrag}
                 onDragOver={handleDrag}
                 onDrop={handleDrop}
-                className={`flex items-center justify-center w-full transition-colors ${
-                  dragActive ? "bg-gray-100" : ""
-                }`}>
-                <label
-                  htmlFor={`dropzone-${name}`}
-                  className={`flex flex-col items-center justify-center w-full h-64 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${
-                    disabled || uploading
-                      ? "opacity-50 cursor-not-allowed bg-gray-50 border-gray-200"
-                      : dragActive
-                        ? "bg-gray-100 border-blue-500"
-                        : "bg-gray-50 border-gray-300 hover:bg-gray-100 hover:border-gray-400"
-                  }`}>
-                  <div className="flex flex-col items-center justify-center pt-5 pb-6 px-4">
-                    <svg
-                      className="w-8 h-8 mb-4 text-gray-500"
-                      aria-hidden="true"
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      fill="none"
-                      viewBox="0 0 24 24">
-                      <path
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M15 17h3a3 3 0 0 0 0-6h-.025a5.56 5.56 0 0 0 .025-.5A5.5 5.5 0 0 0 7.207 9.021C7.137 9.017 7.071 9 7 9a4 4 0 1 0 0 8h2.167M12 19v-9m0 0-2 2m2-2 2 2"
-                      />
-                    </svg>
-                    <p className="mb-2 text-sm text-gray-700">
-                      <span className="font-semibold">
-                        {t("common.choose_file")}
-                      </span>{" "}
-                      {t("common.or_drag_drop") || "or drag and drop"}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {accept || "All file types accepted"}
-                    </p>
-                  </div>
-                  <input
-                    ref={inputRef}
-                    id={`dropzone-${name}`}
-                    type="file"
-                    accept={accept || ""}
-                    multiple={multiple}
-                    disabled={disabled || uploading}
-                    className="hidden"
-                    onChange={handleFileChange}
-                  />
-                </label>
+                className={`flex items-center justify-center w-full h-64 transition-colors rounded-lg border-2 border-dashed
+    ${
+      disabled || uploading
+        ? "opacity-50 cursor-not-allowed bg-gray-50 border-gray-200"
+        : dragActive
+          ? "bg-gray-100 border-blue-500"
+          : "bg-gray-50 border-gray-300 hover:bg-gray-100 hover:border-gray-400"
+    }`}
+              >
+                <div className="flex flex-col items-center justify-center pt-5 pb-6 px-4 pointer-events-none">
+                  <svg
+                    className="w-8 h-8 mb-4 text-gray-500"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M15 17h3a3 3 0 0 0 0-6h-.025a5.56 5.56 0 0 0 .025-.5A5.5 5.5 0 0 0 7.207 9.021C7.137 9.017 7.071 9 7 9a4 4 0 1 0 0 8h2.167M12 19v-9m0 0-2 2m2-2 2 2"
+                    />
+                  </svg>
+                  <p className="mb-2 text-sm text-gray-700">
+                    <span className="font-semibold">
+                      {t("common.choose_file")}
+                    </span>{" "}
+                    {t("common.or_drag_drop") || "or drag and drop"}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {accept || "All file types accepted"}
+                  </p>
+                </div>
+                <input
+                  ref={inputRef}
+                  id={`dropzone-${name}`}
+                  type="file"
+                  accept={accept || ""}
+                  multiple={multiple}
+                  disabled={disabled || uploading}
+                  className="hidden"
+                  onChange={handleFileChange}
+                />
               </div>
 
               {error && <p className="text-red-500 text-sm">{error.message}</p>}

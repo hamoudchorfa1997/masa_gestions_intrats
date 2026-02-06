@@ -14,17 +14,19 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FilePreview } from "@/components/common/FilePreview";
+import { useTranslation } from "next-i18next";
 
 function LettreCreditDetails() {
   const router = useRouter();
   const { id } = router.query;
+  const { t } = useTranslation("common");
 
   const { data: lettreCredit, isLoading } = useLettreCredit(id as string);
   console.log("Lettre de crédit data:", lettreCredit);
   if (isLoading) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p>Chargement...</p>
+        <p>{t("common.loading")}</p>
       </div>
     );
   }
@@ -32,7 +34,7 @@ function LettreCreditDetails() {
   if (!lettreCredit) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p>Lettre de crédit non trouvée</p>
+        <p>{t("lettreCredit.notFound")}</p>
       </div>
     );
   }
@@ -62,7 +64,9 @@ function LettreCreditDetails() {
             : "bg-yellow-100 text-yellow-800"
         }`}
       >
-        {isValidated ? "Validé CDD" : "En attente de validation"}
+        {isValidated
+          ? t("lettreCredit.validatedByCdd")
+          : t("lettreCredit.pendingValidation")}
       </span>
     );
   };
@@ -77,7 +81,7 @@ function LettreCreditDetails() {
           className="flex items-center gap-2"
         >
           <ArrowLeft className="w-4 h-4" />
-          Retour
+          {t("common.back")}
         </Button>
         <div className="flex items-center gap-3">
           {getValidationBadge(lettreCredit.isValidatedByCdd)}
@@ -89,7 +93,7 @@ function LettreCreditDetails() {
             }
             className="bg-[#2E7D32] hover:bg-[#1B5E20]"
           >
-            Modifier
+            {t("common.edit")}
           </Button>
         </div>
       </div>
@@ -98,7 +102,7 @@ function LettreCreditDetails() {
       <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
         <div className="bg-gradient-to-r from-[#2E7D32] to-[#1B5E20] px-6 py-4">
           <h1 className="text-xl font-semibold text-white">
-            Détails de la Lettre de Crédit
+            {t("lettreCredit.details")}
           </h1>
         </div>
 
@@ -107,17 +111,21 @@ function LettreCreditDetails() {
           <div>
             <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <FileText className="w-5 h-5 text-[#2E7D32]" />
-              Informations de la Campagne
+              {t("lettreCredit.campaignInfo")}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
               <div>
-                <p className="text-sm text-gray-600">Campagne Agricole</p>
+                <p className="text-sm text-gray-600">
+                  {t("lettreCredit.campaign")}
+                </p>
                 <p className="font-semibold text-gray-900">
                   {campaign?.name || "N/A"}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-gray-600">Date de livraison</p>
+                <p className="text-sm text-gray-600">
+                  {t("lettreCredit.deliveryDate")}
+                </p>
                 <p className="font-semibold text-gray-900">
                   {besoin?.deliveryDeadlineAt
                     ? format(new Date(besoin.deliveryDeadlineAt), "dd/MM/yyyy")
@@ -131,12 +139,12 @@ function LettreCreditDetails() {
           <div>
             <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <Building2 className="w-5 h-5 text-[#2E7D32]" />
-              Informations Bancaires
+              {t("lettreCredit.bankInfo")}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-blue-50 p-4 rounded-lg">
               <div>
                 <p className="text-sm text-blue-900 font-medium">
-                  Nom de la Banque
+                  {t("lettreCredit.bankName")}
                 </p>
                 <p className="text-lg font-semibold text-blue-900">
                   {lettreCredit.bankName || "N/A"}
@@ -149,14 +157,14 @@ function LettreCreditDetails() {
           <div>
             <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <Calendar className="w-5 h-5 text-[#2E7D32]" />
-              Dates Importantes
+              {t("lettreCredit.importantDates")}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="bg-blue-50 p-4 rounded-lg">
                 <div className="flex items-center gap-2 mb-2">
                   <Calendar className="w-4 h-4 text-blue-600" />
                   <p className="text-sm font-medium text-blue-900">
-                    Date d'Ouverture
+                    {t("lettreCredit.openedAt")}
                   </p>
                 </div>
                 <p className="text-lg font-semibold text-blue-900">
@@ -170,7 +178,7 @@ function LettreCreditDetails() {
                 <div className="flex items-center gap-2 mb-2">
                   <CheckCircle className="w-4 h-4 text-green-600" />
                   <p className="text-sm font-medium text-green-900">
-                    Date de Confirmation
+                    {t("lettreCredit.confirmedAt")}
                   </p>
                 </div>
                 <p className="text-lg font-semibold text-green-900">
@@ -184,7 +192,7 @@ function LettreCreditDetails() {
                 <div className="flex items-center gap-2 mb-2">
                   <CheckCircle className="w-4 h-4 text-purple-600" />
                   <p className="text-sm font-medium text-purple-900">
-                    Date de Validation
+                    {t("lettreCredit.validatedAt")}
                   </p>
                 </div>
                 <p className="text-lg font-semibold text-purple-900">
@@ -203,17 +211,17 @@ function LettreCreditDetails() {
               <div>
                 <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                   <Package className="w-5 h-5 text-[#2E7D32]" />
-                  Quantités Chargées
+                  {t("lettreCredit.chargedQuantity")}
                 </h2>
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse">
                     <thead>
                       <tr className="bg-[#2E7D32] text-white">
                         <th className="text-left px-4 py-3 text-sm font-medium">
-                          Produit
+                          {t("lettreCredit.product")}
                         </th>
                         <th className="text-left px-4 py-3 text-sm font-medium">
-                          Quantité
+                          {t("lettreCredit.quantity")}
                         </th>
                       </tr>
                     </thead>
@@ -248,7 +256,7 @@ function LettreCreditDetails() {
           {lettreCredit.documents && lettreCredit.documents.length > 0 && (
             <div>
               <h2 className="text-lg font-semibold text-gray-900 mb-4">
-                Documents
+                {t("lettreCredit.documents")}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {lettreCredit.documents.map((doc: string, index: number) => (
@@ -268,7 +276,7 @@ function LettreCreditDetails() {
 }
 
 export default withAppLayout({
-  headerTitle: () => "Détails de la Lettre de Crédit",
+  headerTitle: (t) => t("lettreCredit.details"),
 })(LettreCreditDetails);
 
 export async function getServerSideProps({

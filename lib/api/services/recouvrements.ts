@@ -40,7 +40,7 @@ export interface RecouvrementStatistics {
   amountBankDeposit: number;
   amountCDD: number;
   amountMA: number;
-  cddCurrency?: string;
+  cddCurrency: string; // Always "MRU" - all amounts are converted
 }
 
 export const recouvrementService = {

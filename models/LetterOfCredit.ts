@@ -4,6 +4,7 @@ export interface ILetterOfCredit extends Document {
   consultationId: mongoose.Types.ObjectId;
   bankName?: string;
   currency?: string; // Currency of the letter of credit (e.g., 'USD', 'EUR', 'MRU')
+  exchangeRateToMRU?: number; // Exchange rate to convert the letter of credit amount to MRU, if currency is not MRU
   openedAt: Date;
   confirmedAt: Date;
   isValidatedByCdd: boolean;
@@ -35,6 +36,10 @@ const LetterOfCreditSchema = new Schema<ILetterOfCredit>(
       type: String,
       required: false,
       default: "MRU",
+    },
+    exchangeRateToMRU: {
+      type: Number,
+      required: false,
     },
     openedAt: {
       type: Date,

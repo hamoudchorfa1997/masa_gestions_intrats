@@ -225,7 +225,8 @@ export function RecouvrementWorkflow({
             </button>
             <span className="text-gray-400">|</span>
             <span className="text-gray-600 font-medium">
-              Étape {currentStep + 1} sur {steps.length}
+              {t("common.step")} {currentStep + 1} {t("common.of")}{" "}
+              {steps.length}
             </span>
           </div>
 
