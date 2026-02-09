@@ -77,12 +77,12 @@ function LettresCredit() {
       await deleteMutation.mutateAsync(lettreCreditToDelete);
       toast({
         title: t("common.success"),
-        description: t("letterCredit.delete_success"),
+        description: t("lettreCredit.delete_success"),
       });
     } catch {
       toast({
         title: t("common.error"),
-        description: t("letterCredit.delete_error"),
+        description: t("lettreCredit.delete_error"),
         variant: "destructive",
       });
     } finally {
@@ -93,7 +93,7 @@ function LettresCredit() {
 
   const columns = [
     {
-      header: t("letterCredit.campaign"),
+      header: t("lettreCredit.campaign"),
       accessorKey: "consultationId",
       cell: ({ row }: any) => {
         const consultation = row.original.consultationId;
@@ -102,12 +102,12 @@ function LettresCredit() {
       },
     },
     {
-      header: t("letterCredit.bank"),
+      header: t("lettreCredit.bank"),
       accessorKey: "bankName",
       cell: ({ row }: any) => row.original.bankName || "-",
     },
     {
-      header: t("letterCredit.openedAt"),
+      header: t("lettreCredit.openedAt"),
       accessorKey: "openedAt",
       cell: ({ row }: any) =>
         row.original.openedAt
@@ -115,7 +115,7 @@ function LettresCredit() {
           : "-",
     },
     {
-      header: t("letterCredit.confirmedAt"),
+      header: t("lettreCredit.confirmedAt"),
       accessorKey: "confirmedAt",
       cell: ({ row }: any) =>
         row.original.confirmedAt
@@ -123,7 +123,7 @@ function LettresCredit() {
           : "-",
     },
     {
-      header: t("letterCredit.cddValidation"),
+      header: t("lettreCredit.cddValidation"),
       accessorKey: "isValidatedByCdd",
       cell: ({ row }: any) => (
         <span
@@ -203,7 +203,7 @@ function LettresCredit() {
               <div className="pl-16 pr-6 py-4 flex justify-between items-center">
                 <div className="space-y-1">
                   <p className="text-sm text-gray-600">
-                    {t("letterCredit.selected_fournisseur")} :
+                    {t("lettreCredit.selected_fournisseur")} :
                     <span className="ml-2 font-medium">
                       {typeof availableConsultations[0]
                         ?.selectedFournisseurId === "object"
@@ -216,7 +216,7 @@ function LettresCredit() {
                   </p>
 
                   <p className="text-sm text-gray-600">
-                    {t("letterCredit.consultation_launch_date")} :
+                    {t("lettreCredit.consultation_launch_date")} :
                     <span className="ml-2 font-medium">
                       {availableConsultations[0]?.launchDateAt
                         ? format(
@@ -228,7 +228,7 @@ function LettresCredit() {
                   </p>
 
                   <p className="text-sm text-gray-600">
-                    {t("letterCredit.consultation_status")} :
+                    {t("lettreCredit.consultation_status")} :
                     {/* <span className="ml-2 font-medium ">
                     {creditRequestedConsultations?.data[0]?.status}
                   </span> */}
@@ -283,7 +283,7 @@ function LettresCredit() {
           <DialogHeader>
             <DialogTitle>{t("common.confirm_delete")}</DialogTitle>
             <DialogDescription>
-              {t("letterCredit.delete_confirm")}
+              {t("lettreCredit.delete_confirm")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
