@@ -113,8 +113,7 @@ function ConsultationDetails() {
 
     return (
       <span
-        className={`px-3 py-1 rounded-full text-sm font-medium ${config.bg} ${config.text}`}
-      >
+        className={`px-3 py-1 rounded-full text-sm font-medium ${config.bg} ${config.text}`}>
         {config.label}
       </span>
     );
@@ -127,8 +126,7 @@ function ConsultationDetails() {
         <Button
           variant="outline"
           onClick={() => router.push("/approvisionnement/consultations")}
-          className="flex items-center gap-2"
-        >
+          className="flex items-center gap-2">
           <ArrowLeft className="w-4 h-4" />
           Retour
         </Button>
@@ -138,8 +136,7 @@ function ConsultationDetails() {
             consultation.productOffers.length > 0 && (
               <Button
                 onClick={() => setIsModalOpen(true)}
-                className="bg-green-600 hover:bg-green-700 flex items-center gap-2"
-              >
+                className="bg-green-600 hover:bg-green-700 flex items-center gap-2">
                 <Award className="w-4 h-4" />
                 Attribuer la consultation
               </Button>
@@ -260,8 +257,7 @@ function ConsultationDetails() {
                   (fournisseur: any, index: number) => (
                     <div
                       key={index}
-                      className="bg-gradient-to-br from-gray-50 to-gray-100 p-4 rounded-lg border border-gray-200"
-                    >
+                      className="bg-gradient-to-br from-gray-50 to-gray-100 p-4 rounded-lg border border-gray-200">
                       <p className="font-semibold text-gray-900">
                         {typeof fournisseur === "object"
                           ? fournisseur.name || "N/A"
@@ -319,8 +315,9 @@ function ConsultationDetails() {
                               attr.productId === product.productId?._id,
                           );
                         const assignedSupplier =
-                          typeof attribution?.fournisseurId === "object"
-                            ? attribution.fournisseurId
+                          typeof attribution?.fournisseurId === "object" &&
+                          attribution.fournisseurId !== null
+                            ? (attribution.fournisseurId as { name?: string })
                             : null;
 
                         return (
@@ -328,8 +325,7 @@ function ConsultationDetails() {
                             key={index}
                             className={
                               index % 2 === 0 ? "bg-white" : "bg-gray-50"
-                            }
-                          >
+                            }>
                             <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
                               {product.productId?.nameFr ||
                                 product.productId?.name ||
@@ -343,7 +339,7 @@ function ConsultationDetails() {
                               consultation.productAttributions &&
                               consultation.productAttributions.length > 0 && (
                                 <td className="px-4 py-3 text-sm border-b border-gray-200">
-                                  {assignedSupplier ? (
+                                  {assignedSupplier && assignedSupplier.name ? (
                                     <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
                                       {assignedSupplier.name}
                                     </span>
@@ -376,8 +372,7 @@ function ConsultationDetails() {
                       `/approvisionnement/consultations/${consultation._id}/add-offer`,
                     )
                   }
-                  className="bg-[#2E7D32] hover:bg-[#1B5E20]"
-                >
+                  className="bg-[#2E7D32] hover:bg-[#1B5E20]">
                   + Ajouter une offre
                 </Button>
               )}
@@ -423,11 +418,9 @@ function ConsultationDetails() {
                       return (
                         <div
                           key={index}
-                          className="border border-gray-200 rounded-lg overflow-hidden"
-                        >
+                          className="border border-gray-200 rounded-lg overflow-hidden">
                           <div
-                            className={`bg-gradient-to-r ${gradientClass} px-4 py-3`}
-                          >
+                            className={`bg-gradient-to-r ${gradientClass} px-4 py-3`}>
                             <h3 className="text-white font-semibold">
                               {supplierGroup.supplier?.name ||
                                 "Fournisseur inconnu"}
@@ -473,8 +466,7 @@ function ConsultationDetails() {
                                           prodIndex % 2 === 0
                                             ? "bg-white"
                                             : "bg-gray-50"
-                                        }
-                                      >
+                                        }>
                                         <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
                                           {product?.nameFr ||
                                             product?.name ||
@@ -514,9 +506,10 @@ function ConsultationDetails() {
                                             <Button
                                               variant="ghost"
                                               size="sm"
-                                              onClick={() => setSelectedOffer(productOffer)}
-                                              className="text-[#2E7D32] hover:text-[#1B5E20] hover:bg-green-50"
-                                            >
+                                              onClick={() =>
+                                                setSelectedOffer(productOffer)
+                                              }
+                                              className="text-[#2E7D32] hover:text-[#1B5E20] hover:bg-green-50">
                                               <Eye className="w-4 h-4" />
                                             </Button>
                                           </div>
@@ -547,8 +540,7 @@ function ConsultationDetails() {
                         `/approvisionnement/consultations/${consultation._id}/add-offer`,
                       )
                     }
-                    className="bg-[#2E7D32] hover:bg-[#1B5E20]"
-                  >
+                    className="bg-[#2E7D32] hover:bg-[#1B5E20]">
                     + Ajouter la première offre
                   </Button>
                 )}
@@ -562,174 +554,172 @@ function ConsultationDetails() {
       <AttribuerConsultationModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        productOffers={consultation.productOffers || []}
-        products={besoin?.products || []}
+        productOffers={(consultation.productOffers || []) as any}
+        products={(besoin?.products || []) as any}
         onConfirm={handleConfirmAttribution}
         isLoading={attribuerMutation.isPending}
       />
 
       {/* Offer Details Modal */}
-      {selectedOffer && mounted && createPortal(
-        <div 
-          className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-[9999] p-4"
-          onClick={() => setSelectedOffer(null)}
-        >
-          <div 
-            className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header */}
-            <div className="bg-gradient-to-r from-[#2E7D32] to-[#388E3C] px-6 py-4 sticky top-0">
-              <h2 className="text-xl font-semibold text-white">
-                Détails de l'Offre
-              </h2>
-            </div>
+      {selectedOffer &&
+        mounted &&
+        createPortal(
+          <div
+            className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-[9999] p-4"
+            onClick={() => setSelectedOffer(null)}>
+            <div
+              className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}>
+              {/* Modal Header */}
+              <div className="bg-gradient-to-r from-[#2E7D32] to-[#388E3C] px-6 py-4 sticky top-0">
+                <h2 className="text-xl font-semibold text-white">
+                  Détails de l'Offre
+                </h2>
+              </div>
 
-            {/* Modal Content */}
-            <div className="p-6 space-y-6">
-              {/* Supplier Information */}
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h3 className="text-sm font-medium text-gray-600 mb-3">
-                  Fournisseur
-                </h3>
-                <div className="space-y-2">
-                  <p className="text-lg font-semibold text-gray-900">
-                    {typeof selectedOffer.fournisseurId === "object"
-                      ? selectedOffer.fournisseurId.name
-                      : "N/A"}
+              {/* Modal Content */}
+              <div className="p-6 space-y-6">
+                {/* Supplier Information */}
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <h3 className="text-sm font-medium text-gray-600 mb-3">
+                    Fournisseur
+                  </h3>
+                  <div className="space-y-2">
+                    <p className="text-lg font-semibold text-gray-900">
+                      {typeof selectedOffer.fournisseurId === "object"
+                        ? selectedOffer.fournisseurId.name
+                        : "N/A"}
+                    </p>
+                    {typeof selectedOffer.fournisseurId === "object" && (
+                      <>
+                        {selectedOffer.fournisseurId.email && (
+                          <p className="text-sm text-gray-600">
+                            <span className="font-medium">Email:</span>{" "}
+                            {selectedOffer.fournisseurId.email}
+                          </p>
+                        )}
+                        {selectedOffer.fournisseurId.address && (
+                          <p className="text-sm text-gray-600">
+                            <span className="font-medium">Adresse:</span>{" "}
+                            {selectedOffer.fournisseurId.address}
+                          </p>
+                        )}
+                        {selectedOffer.fournisseurId.country && (
+                          <p className="text-sm text-gray-600">
+                            <span className="font-medium">Pays:</span>{" "}
+                            {selectedOffer.fournisseurId.country}
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* Product Information */}
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <h3 className="text-sm font-medium text-gray-600 mb-3">
+                    Produit
+                  </h3>
+                  <div className="space-y-2">
+                    <p className="text-lg font-semibold text-gray-900">
+                      {typeof selectedOffer.productId === "object"
+                        ? selectedOffer.productId.nameFr ||
+                          selectedOffer.productId.name
+                        : "N/A"}
+                    </p>
+                    {typeof selectedOffer.productId === "object" &&
+                      selectedOffer.productId.unit && (
+                        <p className="text-sm text-gray-600">
+                          <span className="font-medium">Unité:</span>{" "}
+                          {selectedOffer.productId.unit}
+                        </p>
+                      )}
+                  </div>
+                </div>
+
+                {/* Price */}
+                <div className="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-lg border border-green-200">
+                  <h3 className="text-sm font-medium text-gray-600 mb-2">
+                    Prix Unitaire
+                  </h3>
+                  <p className="text-2xl font-bold text-[#2E7D32]">
+                    {selectedOffer.price
+                      ? `${selectedOffer.price.toLocaleString()} MRU`
+                      : "Non spécifié"}
                   </p>
-                  {typeof selectedOffer.fournisseurId === "object" && (
-                    <>
-                      {selectedOffer.fournisseurId.email && (
-                        <p className="text-sm text-gray-600">
-                          <span className="font-medium">Email:</span>{" "}
-                          {selectedOffer.fournisseurId.email}
-                        </p>
+                </div>
+
+                {/* Status */}
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-gray-600">
+                    Statut:
+                  </span>
+                  {selectedOffer.isSelected ? (
+                    <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">
+                      ✓ Sélectionné
+                    </span>
+                  ) : (
+                    <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm font-medium">
+                      En attente
+                    </span>
+                  )}
+                </div>
+
+                {/* Documents */}
+                <div>
+                  <h3 className="text-sm font-medium text-gray-600 mb-3">
+                    Documents
+                  </h3>
+                  {selectedOffer.documents &&
+                  selectedOffer.documents.length > 0 ? (
+                    <div className="space-y-2">
+                      {selectedOffer.documents.map(
+                        (doc: string, index: number) => {
+                          // If doc starts with /, it's already a full path
+                          // Otherwise, use the API endpoint to find and serve the file
+                          const fileUrl = doc.startsWith("/")
+                            ? doc
+                            : `/api/consultations/${consultation._id}/documents/${doc}`;
+
+                          return (
+                            <a
+                              key={index}
+                              href={fileUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center justify-between p-3 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition-colors group">
+                              <div className="flex items-center gap-3">
+                                <FileText className="w-5 h-5 text-blue-600" />
+                                <span className="text-sm text-gray-900 break-all">
+                                  {doc.split("/").pop()}
+                                </span>
+                              </div>
+                              <Download className="w-4 h-4 text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+                            </a>
+                          );
+                        },
                       )}
-                      {selectedOffer.fournisseurId.address && (
-                        <p className="text-sm text-gray-600">
-                          <span className="font-medium">Adresse:</span>{" "}
-                          {selectedOffer.fournisseurId.address}
-                        </p>
-                      )}
-                      {selectedOffer.fournisseurId.country && (
-                        <p className="text-sm text-gray-600">
-                          <span className="font-medium">Pays:</span>{" "}
-                          {selectedOffer.fournisseurId.country}
-                        </p>
-                      )}
-                    </>
+                    </div>
+                  ) : (
+                    <p className="text-gray-500 italic text-sm">
+                      Aucun document disponible
+                    </p>
                   )}
                 </div>
               </div>
 
-              {/* Product Information */}
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h3 className="text-sm font-medium text-gray-600 mb-3">
-                  Produit
-                </h3>
-                <div className="space-y-2">
-                  <p className="text-lg font-semibold text-gray-900">
-                    {typeof selectedOffer.productId === "object"
-                      ? selectedOffer.productId.nameFr ||
-                        selectedOffer.productId.name
-                      : "N/A"}
-                  </p>
-                  {typeof selectedOffer.productId === "object" &&
-                    selectedOffer.productId.unit && (
-                      <p className="text-sm text-gray-600">
-                        <span className="font-medium">Unité:</span>{" "}
-                        {selectedOffer.productId.unit}
-                      </p>
-                    )}
-                </div>
-              </div>
-
-              {/* Price */}
-              <div className="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-lg border border-green-200">
-                <h3 className="text-sm font-medium text-gray-600 mb-2">
-                  Prix Unitaire
-                </h3>
-                <p className="text-2xl font-bold text-[#2E7D32]">
-                  {selectedOffer.price
-                    ? `${selectedOffer.price.toLocaleString()} MRU`
-                    : "Non spécifié"}
-                </p>
-              </div>
-
-              {/* Status */}
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-gray-600">
-                  Statut:
-                </span>
-                {selectedOffer.isSelected ? (
-                  <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">
-                    ✓ Sélectionné
-                  </span>
-                ) : (
-                  <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm font-medium">
-                    En attente
-                  </span>
-                )}
-              </div>
-
-              {/* Documents */}
-              <div>
-                <h3 className="text-sm font-medium text-gray-600 mb-3">
-                  Documents
-                </h3>
-                {selectedOffer.documents &&
-                selectedOffer.documents.length > 0 ? (
-                  <div className="space-y-2">
-                    {selectedOffer.documents.map(
-                      (doc: string, index: number) => {
-                        // If doc starts with /, it's already a full path
-                        // Otherwise, use the API endpoint to find and serve the file
-                        const fileUrl = doc.startsWith('/') 
-                          ? doc 
-                          : `/api/consultations/${consultation._id}/documents/${doc}`;
-                        
-                        return (
-                          <a
-                            key={index}
-                            href={fileUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center justify-between p-3 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition-colors group"
-                          >
-                            <div className="flex items-center gap-3">
-                              <FileText className="w-5 h-5 text-blue-600" />
-                              <span className="text-sm text-gray-900 break-all">
-                                {doc.split('/').pop()}
-                              </span>
-                            </div>
-                            <Download className="w-4 h-4 text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity" />
-                          </a>
-                        );
-                      },
-                    )}
-                  </div>
-                ) : (
-                  <p className="text-gray-500 italic text-sm">
-                    Aucun document disponible
-                  </p>
-                )}
+              {/* Modal Footer */}
+              <div className="border-t border-gray-200 px-6 py-4 flex justify-end sticky bottom-0 bg-white">
+                <Button
+                  onClick={() => setSelectedOffer(null)}
+                  className="bg-[#2E7D32] hover:bg-[#1B5E20]">
+                  Fermer
+                </Button>
               </div>
             </div>
-
-            {/* Modal Footer */}
-            <div className="border-t border-gray-200 px-6 py-4 flex justify-end sticky bottom-0 bg-white">
-              <Button
-                onClick={() => setSelectedOffer(null)}
-                className="bg-[#2E7D32] hover:bg-[#1B5E20]"
-              >
-                Fermer
-              </Button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

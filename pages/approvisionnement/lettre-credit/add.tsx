@@ -160,8 +160,7 @@ function AddLettreCredit() {
         </p>
         <button
           onClick={() => router.push("/approvisionnement/consultations")}
-          className="px-4 py-2 bg-[#2E7D32] text-white rounded hover:bg-[#1B5E20]"
-        >
+          className="px-4 py-2 bg-[#2E7D32] text-white rounded hover:bg-[#1B5E20]">
           {t("lettreCredit.goToConsultations")}
         </button>
       </div>
@@ -181,7 +180,14 @@ function AddLettreCredit() {
               {t("lettreCredit.campaign")}
             </p>
             <p className="font-semibold text-gray-900">
-              {consultation.besoinsId?.campaignId?.name || "N/A"}
+              {typeof consultation.besoinsId === "object" &&
+              consultation.besoinsId &&
+              "campaignId" in consultation.besoinsId &&
+              typeof consultation.besoinsId.campaignId === "object" &&
+              consultation.besoinsId.campaignId &&
+              "name" in consultation.besoinsId.campaignId
+                ? (consultation.besoinsId.campaignId as any).name
+                : "N/A"}
             </p>
           </div>
           <div>
@@ -199,8 +205,11 @@ function AddLettreCredit() {
               {t("lettreCredit.selectedFournisseur")}
             </p>
             <p className="font-semibold text-gray-900">
-              {selectedFournisseur?.name ||
-                consultation.selectedFournisseurId?.name ||
+              {(typeof selectedFournisseur === "object" &&
+                (selectedFournisseur as any)?.name) ||
+                (typeof consultation.selectedFournisseurId === "object" &&
+                  "name" in consultation.selectedFournisseurId &&
+                  (consultation.selectedFournisseurId as any).name) ||
                 "N/A"}
             </p>
           </div>
@@ -237,8 +246,7 @@ function AddLettreCredit() {
                   {consultationProducts.map((product: any, index: number) => (
                     <tr
                       key={index}
-                      className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}
-                    >
+                      className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                       <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
                         {product.productName}
                       </td>

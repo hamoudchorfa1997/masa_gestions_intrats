@@ -155,6 +155,14 @@ function Profile() {
     }
   }, [utilisateur, isEditMode]);
 
+  // Helper to extract array from paginated response or direct array
+  const getArrayData = <T,>(data: { data: T[] } | T[] | undefined): T[] => {
+    if (!data) return [];
+    if (Array.isArray(data)) return data;
+    if ("data" in data && Array.isArray(data.data)) return data.data;
+    return [];
+  };
+
   const formConfig: FormConfig = {
     groups: [
       {
@@ -197,7 +205,7 @@ function Profile() {
             name: "role",
             type: "select",
             label: tCommon("role"),
-            options: (roles || []).map((role: any) => ({
+            options: getArrayData(roles).map((role: any) => ({
               label: role.name,
               value: role._id,
             })),
@@ -207,7 +215,7 @@ function Profile() {
             name: "institution",
             type: "select",
             label: tCommon("institution"),
-            options: (institutions || []).map((institution: any) => ({
+            options: getArrayData(institutions).map((institution: any) => ({
               label: institution.name,
               value: institution._id,
             })),
@@ -270,12 +278,10 @@ function Profile() {
               <div className="w-3 h-3 bg-primary/90 rounded-full animate-bounce"></div>
               <div
                 className="w-3 h-3 bg-primary/90 rounded-full animate-bounce"
-                style={{ animationDelay: "0.1s" }}
-              ></div>
+                style={{ animationDelay: "0.1s" }}></div>
               <div
                 className="w-3 h-3 bg-primary/90 rounded-full animate-bounce"
-                style={{ animationDelay: "0.2s" }}
-              ></div>
+                style={{ animationDelay: "0.2s" }}></div>
             </div>
             <p className="text-center text-gray-600 mt-4">
               {tCommon("loading")}
@@ -297,8 +303,7 @@ function Profile() {
                   className="w-8 h-8 text-red-600"
                   fill="none"
                   stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                  viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -337,14 +342,12 @@ function Profile() {
               <>
                 <button
                   onClick={() => setIsPasswordMode(true)}
-                  className="bg-white text-primary px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition-colors flex items-center gap-2"
-                >
+                  className="bg-white text-primary px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition-colors flex items-center gap-2">
                   <svg
                     className="w-4 h-4"
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                    viewBox="0 0 24 24">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -356,14 +359,12 @@ function Profile() {
                 </button>
                 <button
                   onClick={() => setIsEditMode(true)}
-                  className="bg-white text-primary px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition-colors flex items-center gap-2"
-                >
+                  className="bg-white text-primary px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition-colors flex items-center gap-2">
                   <svg
                     className="w-4 h-4"
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                    viewBox="0 0 24 24">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -401,8 +402,7 @@ function Profile() {
                 <svg
                   className="w-5 h-5 text-red-600"
                   fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
+                  viewBox="0 0 20 20">
                   <path
                     fillRule="evenodd"
                     d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
@@ -415,13 +415,11 @@ function Profile() {
               </div>
               <button
                 onClick={() => setError(null)}
-                className="text-red-400 hover:text-red-600"
-              >
+                className="text-red-400 hover:text-red-600">
                 <svg
                   className="w-5 h-5"
                   fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
+                  viewBox="0 0 20 20">
                   <path
                     fillRule="evenodd"
                     d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
@@ -463,8 +461,7 @@ function Profile() {
                   className="w-5 h-5 text-white"
                   fill="none"
                   stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                  viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -487,8 +484,7 @@ function Profile() {
                     className="w-4 h-4 text-gray-400"
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                    viewBox="0 0 24 24">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -510,8 +506,7 @@ function Profile() {
                     className="w-4 h-4 text-gray-400"
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                    viewBox="0 0 24 24">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -535,8 +530,7 @@ function Profile() {
                   className="w-5 h-5 text-white"
                   fill="none"
                   stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                  viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -559,8 +553,7 @@ function Profile() {
                     className="w-4 h-4 text-gray-400"
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                    viewBox="0 0 24 24">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -585,8 +578,7 @@ function Profile() {
                     className="w-4 h-4 text-gray-400"
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                    viewBox="0 0 24 24">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"

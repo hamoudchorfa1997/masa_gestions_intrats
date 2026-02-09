@@ -36,8 +36,7 @@ function ViewFournisseur() {
         <div className="flex gap-3">
           <button
             onClick={() => router.back()}
-            className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
-          >
+            className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200">
             <ArrowLeft className="w-4 h-4" />
             Retour
           </button>
@@ -45,8 +44,7 @@ function ViewFournisseur() {
             onClick={() =>
               router.push(`/approvisionnement/fournisseurs/${id}/edit`)
             }
-            className="flex items-center gap-2 px-4 py-2 text-white bg-green-600 rounded-md hover:bg-green-700"
-          >
+            className="flex items-center gap-2 px-4 py-2 text-white bg-green-600 rounded-md hover:bg-green-700">
             <Edit className="w-4 h-4" />
             Modifier
           </button>
@@ -92,23 +90,29 @@ function ViewFournisseur() {
             Informations système
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {fournisseur.createdAt && (
+            {(fournisseur as any).createdAt && (
               <div>
                 <label className="block text-sm font-medium text-gray-500 mb-1">
                   Date de création
                 </label>
                 <p className="text-gray-900">
-                  {format(new Date(fournisseur.createdAt), "dd/MM/yyyy HH:mm")}
+                  {format(
+                    new Date((fournisseur as any).createdAt),
+                    "dd/MM/yyyy HH:mm",
+                  )}
                 </p>
               </div>
             )}
-            {fournisseur.updatedAt && (
+            {(fournisseur as any).updatedAt && (
               <div>
                 <label className="block text-sm font-medium text-gray-500 mb-1">
                   Dernière modification
                 </label>
                 <p className="text-gray-900">
-                  {format(new Date(fournisseur.updatedAt), "dd/MM/yyyy HH:mm")}
+                  {format(
+                    new Date((fournisseur as any).updatedAt),
+                    "dd/MM/yyyy HH:mm",
+                  )}
                 </p>
               </div>
             )}
@@ -120,7 +124,9 @@ function ViewFournisseur() {
           <label className="block text-sm font-medium text-gray-500 mb-1">
             ID
           </label>
-          <p className="text-gray-600 text-sm font-mono">{fournisseur._id}</p>
+          <p className="text-gray-600 text-sm font-mono">
+            {(fournisseur._id as any)?.toString()}
+          </p>
         </div>
       </div>
     </div>

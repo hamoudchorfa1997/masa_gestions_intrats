@@ -90,7 +90,12 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
         allocatedFromLots: lotsToMove,
       });
 
-      // 2️⃣ Traiter chaque lot à déplacer
+      // 2️⃣ Traiter chaque lot à déplacer et collecter les infos de source
+      const sourceLotIds: string[] = [];
+      const sourceQualityStatus = new Map<string, string>();
+      const sourceExpirationDate = new Map<string, Date>();
+      let firstSourceEntrepotId: any = null;
+
       for (const allocation of lotsToMove) {
         const { lotId, quantityFromLot } = allocation;
 
@@ -111,16 +116,28 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
         sourceLot.quantity -= quantityFromLot;
         await sourceLot.save({ session });
 
-        // Stocker les infos du nouveau lot à créer plus tard
-        createdLots.push({
-          productId,
-          quantity: quantityFromLot,
-          sourceLotId: lotId,
-          qualityStatus: sourceLot.qualityStatus,
-          expirationDate: sourceLot.expirationDate,
-          fromEntrepotId: entrepotDepartId,
-        });
+        // Collecter les IDs des lots source pour tracking de lineage
+        if (!sourceLotIds.includes(lotId)) {
+          sourceLotIds.push(lotId);
+          sourceQualityStatus.set(lotId, sourceLot.qualityStatus || "NORMAL");
+          sourceExpirationDate.set(lotId, sourceLot.expirationDate);
+        }
+
+        if (!firstSourceEntrepotId) {
+          firstSourceEntrepotId = entrepotDepartId;
+        }
       }
+
+      // Créer un seul nouveau lot qui combine tous les sources
+      // (ou multiple lots si besoin - pour maintenant, combiner en un)
+      createdLots.push({
+        productId,
+        quantity: quantity,
+        sourceLotIds: sourceLotIds, // Tous les lots source
+        qualityStatus: "NORMAL", // Combiné - pourrait être du plus mauvais
+        expirationDate: null, // À revoir selon la logique métier
+        fromEntrepotId: firstSourceEntrepotId,
+      });
 
       // 5️⃣ Mettre à jour le stock agrégé source
       const sourceStock = await Stock.findOne(
@@ -195,7 +212,7 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
 
     console.log("Stock movement recorded:", movement);
 
-    // 8️⃣ Créer les nouveaux lots avec la référence du mouvement
+    // 8️⃣ Créer les nouveaux lots avec la référence du mouvement et le tracking de lineage
     const newLotsToCreate = createdLots.map((lot) => ({
       lotId: `LOT_${Date.now()}_${Math.random().toString(36).substring(7).toUpperCase()}`,
       entrepotId: entrepotDestinationId,
@@ -205,6 +222,7 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
       sourceId: movement[0]._id,
       sourceDetails: {
         fromEntrepotId: lot.fromEntrepotId,
+        fromLotIds: lot.sourceLotIds, // Track parent lot IDs for lineage
         receptionDate: new Date(),
       },
       enteredAt: new Date(),

@@ -7,8 +7,8 @@ import { FormBuilder, FormConfig } from "@/components/forms";
 import { useCreateBeneficiaire } from "@/lib/api/hooks/useBeneficiaire";
 import toast from "react-hot-toast";
 import { useRouter } from "next/router";
-import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
-import { useEffect, useState } from "react";
+import { useCampagnes, useCampagne } from "@/lib/api/hooks/useCampagnes";
+import { useEffect, useState, useMemo } from "react";
 
 function AddBeneficiaireCommercialisation() {
   const { t } = useTranslation("common");
@@ -16,20 +16,34 @@ function AddBeneficiaireCommercialisation() {
   const { campaignId } = router.query;
   const createBeneficiaire = useCreateBeneficiaire();
   const { data: campaignsData } = useCampagnes();
+  const { data: campaignData } = useCampagne(campaignId as string);
   const [currentCampaign, setCurrentCampaign] = useState<any>(null);
 
-  // Find the current campaign
+  // Find the current campaign - prefer direct fetch over list
   useEffect(() => {
-    if (campaignsData?.data && campaignId) {
+    if (campaignData) {
+      setCurrentCampaign(campaignData);
+    } else if (campaignsData?.data && campaignId) {
       const campaign = campaignsData.data.find(
         (c: any) => c._id === campaignId,
       );
       setCurrentCampaign(campaign);
     }
-  }, [campaignsData, campaignId]);
+  }, [campaignsData, campaignId, campaignData]);
+
+  // Extract product IDs from campaign settings
+  const campaignProductIds = useMemo(() => {
+    if (!currentCampaign?.settings) return [];
+    return currentCampaign.settings.map(
+      (s: any) => s.productId?._id?.toString() || s.productId?.toString(),
+    );
+  }, [currentCampaign]);
 
   const formConfig: FormConfig = {
     numberCols: 2,
+    defaultValues: {
+      dateAdded: new Date().toISOString().split("T")[0],
+    },
     groups: [
       {
         fields: [
@@ -80,7 +94,6 @@ function AddBeneficiaireCommercialisation() {
             name: "dateAdded",
             type: "date",
             label: t("beneficiary.date_added"),
-            defaultValue: new Date().toISOString().split("T")[0],
           },
         ],
       },
@@ -89,6 +102,7 @@ function AddBeneficiaireCommercialisation() {
           {
             name: "products",
             type: "product",
+            campaignProductIds: campaignProductIds,
           },
         ],
       },
@@ -115,9 +129,13 @@ function AddBeneficiaireCommercialisation() {
       }
 
       // Check if all selected products have quantity > 0
-      const hasInvalidQuantity = filtredProducts.some((p: any) => !p.quantity || p.quantity <= 0);
+      const hasInvalidQuantity = filtredProducts.some(
+        (p: any) => !p.quantity || p.quantity <= 0,
+      );
       if (hasInvalidQuantity) {
-        toast.error("Tous les produits sélectionnés doivent avoir une quantité supérieure à zéro");
+        toast.error(
+          "Tous les produits sélectionnés doivent avoir une quantité supérieure à zéro",
+        );
         return;
       }
 
@@ -159,10 +177,25 @@ function AddBeneficiaireCommercialisation() {
             </p>
             <button
               onClick={() => router.push("/commercialisation/liste")}
-              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-            >
+              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
               Retour à la liste
             </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Wait for campaign data to load before showing the form
+  if (!currentCampaign) {
+    return (
+      <div className="min-h-screen bg-gray-50 p-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-center p-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#1A4D45]"></div>
+            <span className="ml-3 text-gray-600">
+              Chargement de la campagne...
+            </span>
           </div>
         </div>
       </div>

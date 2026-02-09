@@ -65,7 +65,7 @@ const CustomInput = forwardRef<
       label,
       required,
     },
-    ref
+    ref,
   ) => (
     <div className="flex flex-col">
       {/* Label */}
@@ -105,14 +105,13 @@ const CustomInput = forwardRef<
               e.stopPropagation();
               onClear?.();
             }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-          >
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
             <X className="w-4 h-4" />
           </button>
         )}
       </div>
     </div>
-  )
+  ),
 );
 CustomInput.displayName = "CustomInput";
 
@@ -160,13 +159,13 @@ export function DatePicker<T extends FieldValues>({
             if (minDate && dateValue < minDate) {
               return `La date doit être après le ${format(
                 minDate,
-                dateFormat
+                dateFormat,
               )}`;
             }
             if (maxDate && dateValue > maxDate) {
               return `La date doit être avant le ${format(
                 maxDate,
-                dateFormat
+                dateFormat,
               )}`;
             }
             return true;
@@ -175,7 +174,7 @@ export function DatePicker<T extends FieldValues>({
         render={({ field }) => (
           <RNDatePicker
             selected={field.value}
-            onChange={(date) => field.onChange(date)}
+            onChange={(date: Date | null) => field.onChange(date)}
             onBlur={field.onBlur}
             disabled={disabled}
             minDate={minDate}

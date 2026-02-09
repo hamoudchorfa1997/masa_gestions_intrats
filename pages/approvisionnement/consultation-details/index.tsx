@@ -49,12 +49,12 @@ function Besoins() {
     setIsModalOpen(true);
   };
 
-  const handleConfirmAttribution = async (fournisseurId: string) => {
+  const handleConfirmAttribution = async (attributions: Array<{ productId: string; fournisseurId: string }>) => {
     if (selectedConsultation) {
       try {
         await attribuerMutation.mutateAsync({
           id: selectedConsultation._id,
-          fournisseurId,
+          attributions,
         });
         setIsModalOpen(false);
         setSelectedConsultation(null);
@@ -245,7 +245,8 @@ function Besoins() {
           setIsModalOpen(false);
           setSelectedConsultation(null);
         }}
-        offers={selectedConsultation?.offers || []}
+        productOffers={selectedConsultation?.offers || []}
+        products={selectedConsultation?.besoinsId?.products || []}
         onConfirm={handleConfirmAttribution}
         isLoading={attribuerMutation.isPending}
       />
