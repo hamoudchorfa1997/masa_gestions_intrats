@@ -38,9 +38,7 @@ export const PERMISSIONS = {
   },
   STOCKAGE_LOGISTIQUE: {
     READ: "stockage_logistique:read",
-    CREATE: "stockage_logistique:create",
-    UPDATE: "stockage_logistique:update",
-    DELETE: "stockage_logistique:delete",
+    MOVE_STOCK: "stockage_logistique:move_stock",
   },
   BENEFICIAIRE: {
     READ: "beneficiaire:read",
