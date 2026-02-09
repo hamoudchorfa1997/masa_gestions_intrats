@@ -1,5 +1,8 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
-import { useConsultation, useUpdateConsultation } from "@/lib/api/hooks/useConsultations";
+import {
+  useConsultation,
+  useUpdateConsultation,
+} from "@/lib/api/hooks/useConsultations";
 import { useFournisseurs } from "@/lib/api/hooks/useFournisseurs";
 import { GetServerSidePropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
@@ -62,7 +65,7 @@ function AddOfferToConsultation() {
         subFolder: id as string,
       },
     ],
-    [fournisseurOptions, id]
+    [fournisseurOptions, id],
   );
 
   if (isLoading) {
@@ -88,7 +91,8 @@ function AddOfferToConsultation() {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
         <p className="text-orange-600 mb-4">
-          Cette consultation n'est pas ouverte. Vous ne pouvez pas ajouter d'offres.
+          Cette consultation n'est pas ouverte. Vous ne pouvez pas ajouter
+          d'offres.
         </p>
         <Button onClick={() => router.push("/approvisionnement/consultations")}>
           Retour aux consultations
@@ -111,7 +115,9 @@ function AddOfferToConsultation() {
       // Ensure documents is always an array
       const documents = Array.isArray(data.documents)
         ? data.documents
-        : data.documents ? [data.documents] : [];
+        : data.documents
+          ? [data.documents]
+          : [];
 
       // Create product offers for each selected product
       const newProductOffers = selectedProducts.map((productId) => ({
@@ -130,12 +136,13 @@ function AddOfferToConsultation() {
 
       await updateConsultation.mutateAsync({
         id: id as string,
-        data: { productOffers: updatedProductOffers },
+        data: { productOffers: updatedProductOffers as any },
       });
 
       toast({
         title: "Succès",
-        description: "Offres ajoutées avec succès pour les produits sélectionnés",
+        description:
+          "Offres ajoutées avec succès pour les produits sélectionnés",
       });
 
       router.push(`/approvisionnement/consultations/${id}`);
@@ -143,8 +150,7 @@ function AddOfferToConsultation() {
       toast({
         title: "Erreur",
         description:
-          error.response?.data?.message ||
-          "Erreur lors de l'ajout de l'offre",
+          error.response?.data?.message || "Erreur lors de l'ajout de l'offre",
         variant: "destructive",
       });
     }
@@ -166,7 +172,7 @@ function AddOfferToConsultation() {
     setSelectedProducts((prev) =>
       prev.includes(productId)
         ? prev.filter((id) => id !== productId)
-        : [...prev, productId]
+        : [...prev, productId],
     );
   };
 
@@ -177,8 +183,7 @@ function AddOfferToConsultation() {
         <Button
           variant="outline"
           onClick={() => router.push(`/approvisionnement/consultations/${id}`)}
-          className="flex items-center gap-2"
-        >
+          className="flex items-center gap-2">
           <ArrowLeft className="w-4 h-4" />
           Retour
         </Button>
@@ -216,7 +221,9 @@ function AddOfferToConsultation() {
             </h2>
             {products.length === 0 ? (
               <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg text-center">
-                <p className="text-gray-500">Aucun produit disponible pour cette consultation</p>
+                <p className="text-gray-500">
+                  Aucun produit disponible pour cette consultation
+                </p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -237,12 +244,13 @@ function AddOfferToConsultation() {
                         isSelected
                           ? "border-green-500 bg-green-50"
                           : "border-gray-200 bg-white hover:border-green-300"
-                      }`}
-                    >
+                      }`}>
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <h3 className="font-semibold text-gray-800 text-base">
-                            {productObj.nameFr || productObj.name || "Produit sans nom"}
+                            {productObj.nameFr ||
+                              productObj.name ||
+                              "Produit sans nom"}
                           </h3>
                           {productObj.nameAr && (
                             <p className="text-sm text-gray-500 mt-0.5">
@@ -251,7 +259,10 @@ function AddOfferToConsultation() {
                           )}
                           <div className="mt-2 space-y-1">
                             <p className="text-sm text-gray-600">
-                              <span className="font-medium">Quantité demandée:</span> {product.quantity} {productObj.unit || "unités"}
+                              <span className="font-medium">
+                                Quantité demandée:
+                              </span>{" "}
+                              {product.quantity} {productObj.unit || "unités"}
                             </p>
                             {productObj.category && (
                               <p className="text-xs text-gray-500">
