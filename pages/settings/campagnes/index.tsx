@@ -12,7 +12,6 @@ import { useRouter } from "next/router";
 import { useMemo } from "react";
 import { useDebounce } from "use-debounce";
 import { useTranslation } from "react-i18next";
-import Edit from "../[id]-exemple/edit";
 
 function Campagne() {
   const router = useRouter();
@@ -72,8 +71,7 @@ function Campagne() {
               status === "OPEN"
                 ? "bg-green-100 text-green-800"
                 : "bg-red-100 text-red-800"
-            }`}
-          >
+            }`}>
             {status === "OPEN" ? t("campaign.open") : t("campaign.closed")}
           </span>
         );
@@ -115,19 +113,17 @@ function Campagne() {
           <button
             onClick={() =>
               router.push(
-                `/approvisionnement/campagnes/${row.original._id}/edit`
+                `/approvisionnement/campagnes/${row.original._id}/edit`,
               )
             }
             className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 transition-colors"
-            title="Voir"
-          >
+            title="Voir">
             <Edit2Icon className="w-4 h-4" />
           </button>
           <button
             onClick={() => handleDelete(row.original._id)}
             className="bg-red-50 hover:bg-red-100 p-2 rounded-full text-red-500 transition-colors"
-            title="Supprimer"
-          >
+            title="Supprimer">
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
@@ -142,7 +138,7 @@ function Campagne() {
       total: data?.pagination.total || 0,
       totalPages: data?.pagination.totalPages || 0,
     }),
-    [data]
+    [data],
   );
 
   return (
