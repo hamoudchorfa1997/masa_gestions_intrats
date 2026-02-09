@@ -416,6 +416,14 @@ export const FormBuilder = forwardRef(
 
     const schema = generateZodSchema(allFields);
 
+    const methods = useForm({
+      resolver: zodResolver(schema),
+      shouldUnregister: true,
+      defaultValues,
+      mode: "onChange",
+      reValidateMode: "onChange",
+    });
+
     const {
       register,
       handleSubmit,
@@ -425,13 +433,7 @@ export const FormBuilder = forwardRef(
       setValue,
       trigger,
       formState: { errors, isSubmitting, isValid },
-    } = useForm({
-      resolver: zodResolver(schema),
-      shouldUnregister: true,
-      defaultValues,
-      mode: "onChange",
-      reValidateMode: "onChange",
-    });
+    } = methods;
     useImperativeHandle(ref, () => ({
       resetForm: () => reset(defaultValues),
       reset: (values: any) => reset(values),
@@ -491,17 +493,6 @@ export const FormBuilder = forwardRef(
     const handleReset = () => {
       reset(defaultValues);
       router.back();
-    };
-
-    const methods = {
-      register,
-      handleSubmit,
-      control,
-      watch,
-      reset,
-      setValue,
-      trigger,
-      formState: { errors, isSubmitting, isValid },
     };
 
     return (
