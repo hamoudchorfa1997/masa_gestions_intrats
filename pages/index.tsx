@@ -1,8 +1,8 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
 import { GetServerSidePropsContext } from "next";
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { getServerSession } from "next-auth";
-import authOptions from "./api/auth/[...nextauth]";
+import { authOptions } from "@/lib/auth/config";
+import { getTranslations } from "@/lib/i18n";
 
 function Home() {
   return <div>Home Page Content</div>;
@@ -32,7 +32,7 @@ export async function getServerSideProps({
 
   return {
     props: {
-      ...(await serverSideTranslations(locale ?? "fr", ["common"])),
+      ...(await getTranslations(locale ?? "fr", ["common"])),
     },
   };
 }

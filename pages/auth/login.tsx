@@ -7,6 +7,7 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/router";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/config";
+import { getTranslations } from "@/lib/i18n";
 
 function Login() {
   const [username, setUsername] = useState("");
@@ -222,6 +223,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   }
 
   return {
-    props: {},
+    props: {
+      ...(await getTranslations(context.locale ?? "fr", ["common", "auth"])),
+    },
   };
 }
