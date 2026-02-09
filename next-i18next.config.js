@@ -6,6 +6,8 @@ module.exports = {
     locales: ["fr", "ar"],
     localeDetection: false,
   },
-  localePath: path.resolve("./public/locales"),
+  ns: ["common"],
+  defaultNS: "common",
+  localePath: path.join(__dirname, "public/locales"),
   reloadOnPrerender: process.env.NODE_ENV === "development",
 };

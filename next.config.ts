@@ -1,8 +1,15 @@
-const nextI18nConfig = require("./next-i18next.config");
+import path from "path";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  i18n: nextI18nConfig.i18n,
+  i18n: {
+    defaultLocale: "fr",
+    locales: ["fr", "ar"],
+    localeDetection: false,
+  },
+  typescript: {
+    tsconfigPath: "./tsconfig.json",
+  },
   async rewrites() {
     return [
       {
