@@ -19,7 +19,7 @@ function RecouvrementIndex() {
   return (
     <div className="space-y-6">
       {/* Barre d'action supérieure (Header dynamique) */}
-      <div className="flex flex-col sm:flex-row justify-end items-start sm:items-center bg-white p-4 sm:p-6 gap-4">
+      <div className="flex flex-col sm:flex-row justify-end items-start sm:items-center bg-white  sm:p-1 gap-4">
         <div className="flex gap-3 order-1 sm:order-1">
           {viewMode === ViewMode.LIST ? (
             <button
