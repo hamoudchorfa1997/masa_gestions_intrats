@@ -1,17 +1,20 @@
+import { INVENTAIRE_STATUS } from "@/constants/status";
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface IInventory extends Document {
   productId: mongoose.Types.ObjectId;
   entrepotId: mongoose.Types.ObjectId;
+  campaignId?: mongoose.Types.ObjectId;
 
   theoreticalQuantity: number;
   actualQuantity?: number;
 
   lastMovementAt?: Date;
-  lastInventoryAt?: Date;
+  inventoryAt?: Date;
 
   discrepancy?: number;
-  status: "OK" | "EXCESS" | "SHORTAGE";
+  status: keyof typeof INVENTAIRE_STATUS;
+  comment?: string;
 
   recalculatedAt: Date;
 }
@@ -28,6 +31,12 @@ const InventorySchema = new Schema<IInventory>(
       type: Schema.Types.ObjectId,
       ref: "Entrepot",
       required: true,
+      index: true,
+    },
+    campaignId: {
+      type: Schema.Types.ObjectId,
+      ref: "Campaign",
+      required: false,
       index: true,
     },
 
@@ -50,15 +59,20 @@ const InventorySchema = new Schema<IInventory>(
 
     status: {
       type: String,
-      enum: ["OK", "EXCESS", "SHORTAGE"],
-      default: "OK",
+      enum: Object.values(INVENTAIRE_STATUS),
+      default: INVENTAIRE_STATUS.OK,
+    },
+
+    comment: {
+      type: String,
+      required: false,
     },
 
     lastMovementAt: {
       type: Date,
     },
 
-    lastInventoryAt: {
+    inventoryAt: {
       type: Date,
     },
 

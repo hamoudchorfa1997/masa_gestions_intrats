@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   ColumnDef,
+  ColumnFiltersState,
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
@@ -9,7 +10,7 @@ import {
 } from "@tanstack/react-table";
 
 import { useTranslation } from "react-i18next";
-import { TableToolbar } from "@/components/tables/TableToolbar";
+import { FilterConfig, TableToolbar } from "@/components/tables/TableToolbar";
 import { TablePagination } from "@/components/tables/TablePagination";
 import EmptyStateComponent from "@/components/tables/EmptyStateComponent";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -64,7 +65,7 @@ export interface TableProps<TData> {
   // Table styling
   className?: string;
   containerClassName?: string;
-
+  filters?: FilterConfig[];
   // Event handlers
   onRowClick?: (row: any) => void;
   onRowSelectionChange?: (selectedRows: any[]) => void;
@@ -80,6 +81,9 @@ export interface TableProps<TData> {
   actionsColumnHeader?: string;
   actionsColumnWidth?: string;
   noGrid?: boolean;
+  isFilterable?: boolean;
+  isColumnVisibilityEnabled?: boolean;
+  isRowSelectionEnabled?: boolean;
 }
 
 export function Table<TData>({
@@ -108,10 +112,18 @@ export function Table<TData>({
   addNewRowButtonHref = "",
   addNewRowButtonText = "",
   onAddNewRow,
+  isFilterable = false,
+  isColumnVisibilityEnabled = true,
+  isRowSelectionEnabled = false,
+  filters = [],
 }: TableProps<TData>) {
   const { t } = useTranslation();
   const [globalFilter, setGlobalFilter] = React.useState("");
-
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    [],
+  );
+  const [columnVisibility, setColumnVisibility] = React.useState({});
+  const [rowSelection, setRowSelection] = React.useState({});
   const { locale } = useRouter();
 
   // Use controlled or internal search value
@@ -142,6 +154,7 @@ export function Table<TData>({
       manualPagination: !!pagination,
       state: {
         globalFilter: isSearchable && !useBackendSearch ? searchValue : "",
+        columnFilters: isFilterable ? columnFilters : [],
         pagination: pagination
           ? {
               pageIndex: pagination.page - 1,
@@ -152,9 +165,17 @@ export function Table<TData>({
               pageSize: initialPageSize,
             },
       },
+      enableColumnFilters: isFilterable && !useBackendSearch,
       enableGlobalFilter: isSearchable && !useBackendSearch,
+
       onGlobalFilterChange:
         isSearchable && !useBackendSearch ? setGlobalFilter : undefined,
+      onColumnFiltersChange:
+        isFilterable && !useBackendSearch ? setColumnFilters : undefined,
+      onColumnVisibilityChange: isColumnVisibilityEnabled
+        ? setColumnVisibility
+        : undefined,
+      onRowSelectionChange: isRowSelectionEnabled ? setRowSelection : undefined,
       getCoreRowModel: getCoreRowModel(),
       getFilteredRowModel:
         isSearchable && !useBackendSearch ? getFilteredRowModel() : undefined,
@@ -202,22 +223,28 @@ export function Table<TData>({
   return (
     <div className={`bg-white p-6 min-h-[600px] ${containerClassName || ""}`}>
       {/* Toolbar */}
-      {(isSearchable || toolbarContent || addNewRowButton) && (
-        <TableToolbar
-          table={table}
-          searchValue={searchValue}
-          onSearchChange={handleSearchChange}
-          searchPlaceholder={searchPlaceholder}
-          showSearch={isSearchable}
-          addNewRowButton={addNewRowButton}
-          addNewRowButtonHref={addNewRowButtonHref}
-          addNewRowButtonText={addNewRowButtonText}
-          addNewRowButtonPermission={addNewRowButtonPermission}
-          onAddNewRow={onAddNewRow}
-        >
-          {toolbarContent}
-        </TableToolbar>
-      )}
+      {(isSearchable ||
+        toolbarContent ||
+        addNewRowButton ||
+        filters.length > 0) &&
+        (toolbarContent || filters.length > 0) && (
+          <TableToolbar
+            table={table}
+            searchValue={searchValue}
+            onSearchChange={handleSearchChange}
+            searchPlaceholder={t("searchPlaceholder")}
+            showSearch={isSearchable}
+            showColumnVisibility={isColumnVisibilityEnabled}
+            addNewRowButton={addNewRowButton}
+            addNewRowButtonHref={addNewRowButtonHref}
+            addNewRowButtonText={addNewRowButtonText}
+            addNewRowButtonPermission={addNewRowButtonPermission}
+            onAddNewRow={onAddNewRow}
+            filters={filters}
+          >
+            {toolbarContent}
+          </TableToolbar>
+        )}
 
       {/* Table Structure */}
       <div className="overflow-x-auto w-full border-t border-gray-100">

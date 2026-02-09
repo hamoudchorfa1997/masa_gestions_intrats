@@ -56,6 +56,7 @@ async function getInventories(req: NextApiRequest, res: NextApiResponse) {
     let query = Inventory.find(filter)
       .populate("productId", "name unit")
       .populate("entrepotId", "name location")
+
       .sort({ recalculatedAt: -1 })
       .skip(skip)
       .limit(limitNum);
@@ -76,6 +77,7 @@ async function getInventories(req: NextApiRequest, res: NextApiResponse) {
       query = Inventory.find(filter)
         .populate("productId", "name unit")
         .populate("entrepotId", "name location")
+        .populate("campaignId", "name")
         .sort({ recalculatedAt: -1 })
         .skip(skip)
         .limit(limitNum);
@@ -116,7 +118,7 @@ async function createOrUpdateInventory(
 
     // Calculate discrepancy and status
     let discrepancy = 0;
-    let status: "OK" | "EXCESS" | "SHORTAGE" = "OK";
+    let status;
 
     if (actualQuantity !== undefined) {
       discrepancy = actualQuantity - theoreticalQuantity;

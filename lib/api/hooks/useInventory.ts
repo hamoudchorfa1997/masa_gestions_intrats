@@ -9,6 +9,7 @@ interface InventoryParams {
   entrepotId?: string;
   productId?: string;
   status?: string;
+  campaignId?: string;
 }
 
 interface PhysicalInventoryItem {
@@ -103,6 +104,34 @@ export const useUpdatePhysicalInventory = () => {
       });
       queryClient.invalidateQueries({
         queryKey: inventoryKeys.detail(variables.id),
+      });
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.synthesis(),
+      });
+    },
+  });
+};
+
+// Batch update physical inventory
+export const useBatchUpdatePhysical = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      items,
+      inventoryDate,
+    }: {
+      items: Array<{
+        productId: string;
+        entrepotId: string;
+        actualQuantity: number;
+        comment?: string;
+      }>;
+      inventoryDate?: Date;
+    }) => inventoryService.batchUpdatePhysical(items, inventoryDate),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.lists(),
       });
       queryClient.invalidateQueries({
         queryKey: inventoryKeys.synthesis(),

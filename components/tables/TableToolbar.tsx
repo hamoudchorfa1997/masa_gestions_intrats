@@ -1,12 +1,43 @@
 import * as React from "react";
 import { Table } from "@tanstack/react-table";
+import { Input } from "../ui/input";
 import { Button } from "../ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { GradientButton } from "@/components/forms";
 import Link from "next/link";
-import { Plus, Search, ChevronDown } from "lucide-react";
+import { ListFilter, Plus } from "lucide-react";
+
+import { Restricted } from "@/components/restricted/Restricted";
+import { Permission } from "@/types/permissions";
 import { useTranslation } from "react-i18next";
-import { FaFilter } from "react-icons/fa";
-import { useRouter } from "next/router";
-import Restricted from "../restricted/Restricted";
+
+export interface FilterOption {
+  value: string;
+  label: string;
+}
+
+export interface FilterConfig {
+  key: string;
+  placeholder: string;
+  options: FilterOption[];
+  value?: string;
+  onValueChange: (value: string) => void;
+  width?: string;
+  showAllOption?: boolean;
+  allOptionLabel?: string;
+}
 
 interface TableToolbarProps<TData> {
   table: Table<TData>;
@@ -14,172 +45,139 @@ interface TableToolbarProps<TData> {
   onSearchChange?: (value: string) => void;
   searchPlaceholder?: string;
   showSearch?: boolean;
+  showColumnVisibility?: boolean;
   children?: React.ReactNode;
   addNewRowButton?: boolean;
   addNewRowButtonHref?: string;
   addNewRowButtonText?: string;
-  addNewRowButtonPermission?: Permission;
   onAddNewRow?: () => void;
-  showFilterColumns?: boolean;
+  addNewRowButtonPermission?: Permission;
+  filters?: FilterConfig[];
+  useBackendSearch?: boolean;
+  searchDebounceMs?: number;
 }
 
 export function TableToolbar<TData>({
   table,
   searchValue = "",
   onSearchChange,
-  searchPlaceholder,
+  searchPlaceholder = "Search...",
   showSearch = true,
+  showColumnVisibility = true,
   children,
   addNewRowButton = false,
   addNewRowButtonHref = "#",
   addNewRowButtonText = "Add New",
   onAddNewRow,
   addNewRowButtonPermission,
-  showFilterColumns = true,
+  filters = [],
 }: TableToolbarProps<TData>) {
   const { t } = useTranslation();
-
-  const { locale } = useRouter();
-  const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
-  const dropdownRef = React.useRef<HTMLDivElement>(null);
-
-  // Close dropdown when clicking outside
-  React.useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsDropdownOpen(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const columns = table.getAllLeafColumns();
-  const visibleColumnsCount = columns.filter((col) =>
-    col.getIsVisible(),
-  ).length;
+  const renderFilter = (filter: FilterConfig, index: number) => (
+    <div className="mx-2">
+      <Select
+        key={filter.key + index}
+        value={filter.value ?? "all"}
+        onValueChange={(value) => {
+          // Handle "all" option by passing empty string
+          const filterValue = value === "all" ? "" : value;
+          filter.onValueChange(filterValue);
+        }}
+      >
+        <SelectTrigger
+          className={`${
+            filter.width || "w-40"
+          }  hover:border-[#D8DFE7] focus:border-[#D8DFE7] focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none data-[state=open]:border-[#D8DFE7] !border-[#D8DFE7] !outline-none`}
+        >
+          <SelectValue placeholder={filter.placeholder} />
+        </SelectTrigger>
+        <SelectContent>
+          {filter.showAllOption !== false && (
+            <SelectItem value="all">
+              {t(
+                filter.allOptionLabel ||
+                  `Tous les ${filter.placeholder.toLowerCase()}`,
+              )}
+            </SelectItem>
+          )}
+          {filter.options.map((option, index) => (
+            <SelectItem key={option.value + index} value={option.value}>
+              {t(option.label)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
 
   return (
-    <div className="flex justify-between items-center mb-8">
-      <div className="relative flex border border-gray-200 rounded-md shadow-lg z-10">
-        {showFilterColumns && (
-          <div className="relative" ref={dropdownRef}>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="gap-2 border-0 border-r rounded-none"
-            >
-              <FaFilter className="w-4 h-4" />
-              <span>{t("all")}</span>
-              <ChevronDown className="w-4 h-4" />
-            </Button>
-
-            {isDropdownOpen && (
-              <div className="absolute left-0 top-full mt-2 w-56 bg-white">
-                <div className="p-3  flex items-center justify-between">
-                  <span className="text-sm font-medium">
-                    {t("showHideColumns")}
-                  </span>
-                </div>
-
-                <div className="max-h-64 overflow-y-auto p-2">
-                  {columns.map((column) => (
-                    <label
-                      key={column.id}
-                      className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 rounded cursor-pointer text-sm"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={column.getIsVisible()}
-                        onChange={(e) => {
-                          column.toggleVisibility(e.target.checked);
-                        }}
-                        className="w-4 h-4 rounded border-gray-300 cursor-pointer checked:text-primary checked:bg-primary"
-                      />
-                      <span className="truncate">
-                        {column.columnDef.header
-                          ? typeof column.columnDef.header === "string"
-                            ? column.columnDef.header
-                            : column.id
-                          : column.id}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-
-                <div className="border-t  p-2 flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => table.toggleAllColumnsVisible(true)}
-                    className="flex-1 text-xs"
-                  >
-                    {t("showAll")}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => table.toggleAllColumnsVisible(false)}
-                    className="flex-1 text-xs"
-                  >
-                    {t("hideAll")}
-                  </Button>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+    <div className="grid gap-4 md:flex items-center justify-between p-3 border-t border-gray-100 bg-white rounded-t-lg shadow-md  shadow-[#F0F4F2]/10">
+      <div className="flex items-center space-x-2">
         {showSearch && (
-          <div className="relative">
-            <Search
-              className={` absolute ${
-                locale === "ar" ? "right-1" : "left-3"
-              } top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400`}
-            />
-            <input
-              type="text"
-              placeholder={searchPlaceholder || t("search") + "..."}
-              value={searchValue}
-              onChange={(e) => onSearchChange?.(e.target.value)}
-              className={`w-full ${
-                locale === "ar" ? "pr-10" : "pl-10"
-              } py-2 text-sm text-gray-900 placeholder-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`}
-            />
-          </div>
+          <Input
+            placeholder={searchPlaceholder}
+            value={searchValue}
+            onChange={(e) => onSearchChange?.(e.target.value)}
+            className="max-w-xs h-9 text-xs focus:border-[#D8DFE7] focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none !border-[#D8DFE7] !outline-none"
+          />
         )}
-      </div>
 
-      <div className="flex items-center gap-2">
+        {/* Render filters from props - Hidden on mobile */}
+        <div className="hidden md:flex items-center space-x-2">
+          {filters.map(renderFilter, 0)}
+        </div>
+
+        {/* Legacy children support - can be removed once all components are migrated */}
         {children}
 
-        {addNewRowButton && (
-          <Restricted permission={addNewRowButtonPermission}>
-            <>
-              {onAddNewRow ? (
-                <Button
-                  onClick={onAddNewRow}
-                  className="bg-secondary hover:bg-primary/90 text-white gap-2"
-                >
-                  <Plus className="h-4 w-4" />
-                  {addNewRowButtonText}
-                </Button>
-              ) : (
-                <Link href={addNewRowButtonHref}>
-                  <Button className="bg-secondary hover:bg-primary/90 text-white gap-2">
-                    <Plus className="h-4 w-4" />
-                    {addNewRowButtonText}
-                  </Button>
-                </Link>
-              )}
-            </>
-          </Restricted>
+        {showColumnVisibility && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <div className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm p-1 font-bold text-[#787486] cursor-pointer">
+                <ListFilter className="w-8 h-8" />
+              </div>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-[200px]">
+              {table
+                .getAllColumns()
+                .filter((column) => column.getCanHide())
+                .map((column) => {
+                  return (
+                    <DropdownMenuCheckboxItem
+                      key={column.id}
+                      className="capitalize"
+                      checked={column.getIsVisible()}
+                      onCheckedChange={(value) =>
+                        column.toggleVisibility(!!value)
+                      }
+                    >
+                      {t(column.id)}
+                    </DropdownMenuCheckboxItem>
+                  );
+                })}
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
+      {addNewRowButton && (
+        <Restricted permission={addNewRowButtonPermission}>
+          <div className="flex justify-end ">
+            {onAddNewRow ? (
+              <GradientButton rounded={false} size="sm" onClick={onAddNewRow}>
+                <Plus className="w-4 h-4 mr-1" />
+                {addNewRowButtonText}
+              </GradientButton>
+            ) : (
+              <Link href={addNewRowButtonHref}>
+                <GradientButton rounded={false} size="sm">
+                  <Plus className="w-4 h-4 mr-1" />
+                  {addNewRowButtonText}
+                </GradientButton>
+              </Link>
+            )}
+          </div>
+        </Restricted>
+      )}
     </div>
   );
 }

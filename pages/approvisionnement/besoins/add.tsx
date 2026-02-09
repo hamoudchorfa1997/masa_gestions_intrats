@@ -47,7 +47,7 @@ function AddBesoin() {
     },
   });
   const formConfig: FormConfig = {
-    numberCols: 2,
+    numberCols: 1,
     groups: [
       {
         fields: [
@@ -84,10 +84,6 @@ function AddBesoin() {
             label: t("approvisionnement.justification"),
             isRequired: true,
           },
-        ],
-      },
-      {
-        fields: [
           {
             name: "products",
             type: "product",
