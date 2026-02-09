@@ -54,7 +54,10 @@ function StockValuation() {
       maximumFractionDigits: 2,
     }).format(value);
   };
-
+  console.log(
+    "Rendering StockValuation component with selectedEntrepot:",
+    selectedEntrepot,
+  );
   return (
     <div className="space-y-6">
       {/* Header */}
