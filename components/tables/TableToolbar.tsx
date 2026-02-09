@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { FaFilter } from "react-icons/fa";
 import { useRouter } from "next/router";
 import Restricted from "../restricted/Restricted";
+import { Permission } from "@/types/permissions";
 
 interface TableToolbarProps<TData> {
   table: Table<TData>;
