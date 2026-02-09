@@ -43,8 +43,8 @@ function EditBeneficiaire() {
   // Extract product IDs from campaign settings
   const campaignProductIds = useMemo(() => {
     if (!currentCampaign?.settings) return [];
-    return currentCampaign.settings.map((s: any) => 
-      s.productId?._id?.toString() || s.productId?.toString()
+    return currentCampaign.settings.map(
+      (s: any) => s.productId?._id?.toString() || s.productId?.toString(),
     );
   }, [currentCampaign]);
 
@@ -58,7 +58,7 @@ function EditBeneficiaire() {
     }
   }, [beneficiairesData, id]);
 
-  const formConfig: FormConfig = useMemo(() => {
+  const formConfig: FormConfig | null = useMemo(() => {
     if (!beneficiaire) return null;
 
     return {
@@ -171,7 +171,15 @@ function EditBeneficiaire() {
       resetButtonText: t("common.cancel"),
       forceEnableSubmit: true, // Override validation to always enable submit button
     };
-  }, [beneficiaire, id, campaignId, t, updateBeneficiaire, router, campaignProductIds]);
+  }, [
+    beneficiaire,
+    id,
+    campaignId,
+    t,
+    updateBeneficiaire,
+    router,
+    campaignProductIds,
+  ]);
 
   if (!id || !campaignId) {
     return (
@@ -186,8 +194,7 @@ function EditBeneficiaire() {
             </p>
             <button
               onClick={() => router.push("/commercialisation/liste")}
-              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-            >
+              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
               Retour à la liste
             </button>
           </div>
@@ -211,7 +218,9 @@ function EditBeneficiaire() {
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-center p-12">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#1A4D45]"></div>
-            <span className="ml-3 text-gray-600">Chargement de la campagne...</span>
+            <span className="ml-3 text-gray-600">
+              Chargement de la campagne...
+            </span>
           </div>
         </div>
       </div>

@@ -36,17 +36,20 @@ function PayerBeneficiaire() {
   const [paymentProof, setPaymentProof] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const paymentFormRef = useRef<any>(null);
-  
+
   // Fetch available stock for each product in selected entrepot
-  const productIds = beneficiaire?.productsAllocated?.map((p: any) => p.productId?._id || p.productId) || [];
-  
+  const productIds =
+    beneficiaire?.productsAllocated?.map(
+      (p: any) => p.productId?._id || p.productId,
+    ) || [];
+
   const { data: stockAvailability, isLoading: isLoadingStock } = useQuery({
     queryKey: ["stock-availability", selectedEntrepotId, productIds],
     queryFn: async () => {
       if (!selectedEntrepotId || productIds.length === 0) return {};
-      
+
       const availability: { [productId: string]: number } = {};
-      
+
       // Fetch lots for each product
       await Promise.all(
         productIds.map(async (productId: string) => {
@@ -56,13 +59,16 @@ function PayerBeneficiaire() {
             });
             const lots = response.data || [];
             // Sum up all available quantities from lots
-            availability[productId] = lots.reduce((sum: number, lot: any) => sum + (lot.quantity || 0), 0);
+            availability[productId] = lots.reduce(
+              (sum: number, lot: any) => sum + (lot.quantity || 0),
+              0,
+            );
           } catch {
             availability[productId] = 0;
           }
-        })
+        }),
       );
-      
+
       return availability;
     },
     enabled: !!selectedEntrepotId && productIds.length > 0,
@@ -83,7 +89,12 @@ function PayerBeneficiaire() {
   // Set default entrepot when data is loaded
   useEffect(() => {
     const entrepots = entrepotsData?.data;
-    if (entrepots && Array.isArray(entrepots) && entrepots.length > 0 && !selectedEntrepotId) {
+    if (
+      entrepots &&
+      Array.isArray(entrepots) &&
+      entrepots.length > 0 &&
+      !selectedEntrepotId
+    ) {
       setSelectedEntrepotId(String(entrepots[0]._id));
     }
   }, [entrepotsData, selectedEntrepotId]);
@@ -159,14 +170,14 @@ function PayerBeneficiaire() {
   }, [beneficiaire, quantities, currentCampaign, stockAvailability]);
 
   const grandTotal = pricingDetails
-    .filter((p) => !p.isExceeded && p.requestedQty > 0)
-    .reduce((acc, curr) => acc + curr.totalPrice, 0);
+    .filter((p: any) => !p.isExceeded && p.requestedQty > 0)
+    .reduce((acc: number, curr: any) => acc + curr.totalPrice, 0);
 
   const hasErrors = pricingDetails.some(
-    (p) => p.isExceeded && p.requestedQty > 0,
+    (p: any) => p.isExceeded && p.requestedQty > 0,
   );
 
-  const hasMissingPricing = pricingDetails.some((p) => !p.hasPricing);
+  const hasMissingPricing = pricingDetails.some((p: any) => !p.hasPricing);
 
   // FormBuilder config for payment proof
   const paymentFormConfig: FormConfig = {
@@ -190,7 +201,6 @@ function PayerBeneficiaire() {
     ],
     submitButtonText: "",
     hasResetButton: false,
-    hasSubmitButton: false,
     onSubmit: async (data: any) => {
       setPaymentProof(data.paymentProof);
     },
@@ -206,7 +216,7 @@ function PayerBeneficiaire() {
     }
 
     const productsToSell = pricingDetails.filter(
-      (p) => p.requestedQty > 0 && !p.isExceeded,
+      (p: any) => p.requestedQty > 0 && !p.isExceeded,
     );
 
     if (productsToSell.length === 0) {
@@ -215,17 +225,17 @@ function PayerBeneficiaire() {
 
     // Check for stock exceeded errors
     const stockErrors = pricingDetails.filter(
-      (p) => p.isExceededStock && p.requestedQty > 0,
+      (p: any) => p.isExceededStock && p.requestedQty > 0,
     );
     if (stockErrors.length > 0) {
       return toast.error(
-        `Stock insuffisant pour: ${stockErrors.map((p) => p.name).join(", ")}. Veuillez réduire les quantités.`,
+        `Stock insuffisant pour: ${stockErrors.map((p: any) => p.name).join(", ")}. Veuillez réduire les quantités.`,
       );
     }
 
     // Check for allocation exceeded errors
     const allocationErrors = pricingDetails.filter(
-      (p) => p.isExceededAllocation && p.requestedQty > 0,
+      (p: any) => p.isExceededAllocation && p.requestedQty > 0,
     );
     if (allocationErrors.length > 0) {
       return toast.error(
@@ -268,9 +278,7 @@ function PayerBeneficiaire() {
 
     // Validate entrepot is selected
     if (!selectedEntrepotId) {
-      return toast.error(
-        "Veuillez sélectionner un entrepôt pour la vente.",
-      );
+      return toast.error("Veuillez sélectionner un entrepôt pour la vente.");
     }
 
     setIsSubmitting(true);
@@ -280,7 +288,7 @@ function PayerBeneficiaire() {
         beneficiaireCampaignId: beneficiaire._id,
         campaignId,
         entrepotId: selectedEntrepotId,
-        soldProducts: productsToSell.map((p) => ({
+        soldProducts: productsToSell.map((p: any) => ({
           productId: p.id,
           quantity: p.requestedQty,
           unitPrice: p.unitPrice,
@@ -335,8 +343,8 @@ function PayerBeneficiaire() {
                 <div className="mt-2 text-xs text-orange-700">
                   Produits sans prix:{" "}
                   {pricingDetails
-                    .filter((p) => !p.hasPricing)
-                    .map((p) => p.name)
+                    .filter((p: any) => !p.hasPricing)
+                    .map((p: any) => p.name)
                     .join(", ")}
                 </div>
               </div>
@@ -431,8 +439,7 @@ function PayerBeneficiaire() {
                 value={selectedEntrepotId}
                 onChange={(e) => setSelectedEntrepotId(e.target.value)}
                 disabled={!isValidated}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
-              >
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none disabled:bg-gray-100 disabled:cursor-not-allowed">
                 <option value="">Sélectionner un entrepôt...</option>
                 {entrepotsData?.data?.map((entrepot: any) => (
                   <option key={entrepot._id} value={entrepot._id}>
@@ -441,7 +448,8 @@ function PayerBeneficiaire() {
                 ))}
               </select>
               <p className="text-xs text-gray-500 mt-1">
-                Les produits seront prélevés des lots de cet entrepôt (FIFO - plus anciens d&apos;abord)
+                Les produits seront prélevés des lots de cet entrepôt (FIFO -
+                plus anciens d&apos;abord)
               </p>
             </div>
 
@@ -460,16 +468,18 @@ function PayerBeneficiaire() {
                 const maxAllowed = Math.min(p.quantity, availableStock);
                 const isExceededAllocation = requestedQty > p.quantity;
                 const isExceededStock = requestedQty > availableStock;
-                const hasError = (isExceededAllocation || isExceededStock) && requestedQty > 0;
+                const hasError =
+                  (isExceededAllocation || isExceededStock) && requestedQty > 0;
                 const pricing = getProductPricing(productId);
 
                 return (
                   <div
                     key={productId}
                     className={`border rounded-lg p-3 transition-all ${
-                      hasError ? "border-red-300 bg-red-50" : "border-gray-300 hover:border-blue-400"
-                    }`}
-                  >
+                      hasError
+                        ? "border-red-300 bg-red-50"
+                        : "border-gray-300 hover:border-blue-400"
+                    }`}>
                     <div className="flex justify-between items-start mb-2">
                       <label className="block text-sm font-semibold text-gray-800">
                         {p.productId?.name}
@@ -478,7 +488,12 @@ function PayerBeneficiaire() {
                         <span className="text-gray-500">Allocation: </span>
                         <span className="font-medium">{p.quantity}</span>
                         <span className="mx-2">|</span>
-                        <span className={availableStock > 0 ? "text-green-600" : "text-red-600"}>
+                        <span
+                          className={
+                            availableStock > 0
+                              ? "text-green-600"
+                              : "text-red-600"
+                          }>
                           Stock: {availableStock}
                         </span>
                       </div>
@@ -488,11 +503,13 @@ function PayerBeneficiaire() {
                         ⚠️ Prix non configuré
                       </div>
                     )}
-                    {availableStock === 0 && selectedEntrepotId && !isLoadingStock && (
-                      <div className="mb-2 px-2 py-1 bg-red-50 border border-red-200 rounded text-xs text-red-700">
-                        ⚠️ Aucun stock disponible dans cet entrepôt
-                      </div>
-                    )}
+                    {availableStock === 0 &&
+                      selectedEntrepotId &&
+                      !isLoadingStock && (
+                        <div className="mb-2 px-2 py-1 bg-red-50 border border-red-200 rounded text-xs text-red-700">
+                          ⚠️ Aucun stock disponible dans cet entrepôt
+                        </div>
+                      )}
                     <input
                       type="number"
                       placeholder="0"
@@ -518,12 +535,15 @@ function PayerBeneficiaire() {
                         Dépasse l&apos;allocation ({p.quantity} max)
                       </p>
                     )}
-                    {isExceededStock && !isExceededAllocation && requestedQty > 0 && (
-                      <p className="text-xs text-red-600 mt-1 flex items-center gap-1">
-                        <AlertCircle className="w-3 h-3" />
-                        Dépasse le stock disponible ({availableStock} unités en stock)
-                      </p>
-                    )}
+                    {isExceededStock &&
+                      !isExceededAllocation &&
+                      requestedQty > 0 && (
+                        <p className="text-xs text-red-600 mt-1 flex items-center gap-1">
+                          <AlertCircle className="w-3 h-3" />
+                          Dépasse le stock disponible ({availableStock} unités
+                          en stock)
+                        </p>
+                      )}
                   </div>
                 );
               })}
@@ -543,8 +563,7 @@ function PayerBeneficiaire() {
                     paymentType === "CASH"
                       ? "border-green-500 bg-green-50 text-green-700"
                       : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
-                  } disabled:opacity-50`}
-                >
+                  } disabled:opacity-50`}>
                   💵 Espèces
                 </button>
                 <button
@@ -555,8 +574,7 @@ function PayerBeneficiaire() {
                     paymentType === "OTHER"
                       ? "border-blue-500 bg-blue-50 text-blue-700"
                       : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
-                  } disabled:opacity-50`}
-                >
+                  } disabled:opacity-50`}>
                   💳 Autre
                 </button>
               </div>
@@ -574,8 +592,7 @@ function PayerBeneficiaire() {
                       className="w-5 h-5"
                       fill="none"
                       stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
+                      viewBox="0 0 24 24">
                       <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -591,20 +608,18 @@ function PayerBeneficiaire() {
           </div>
 
           {/* RIGHT COLUMN: Order Summary */}
-          {pricingDetails.filter((p) => p.requestedQty > 0).length > 0 && (
+          {pricingDetails.filter((p: any) => p.requestedQty > 0).length > 0 && (
             <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl shadow-lg border-2 border-blue-200 p-8 lg:sticky lg:top-6 h-fit">
               <div className="space-y-3 mb-6">
                 {pricingDetails
-                  .filter((p) => p.requestedQty > 0)
-                  .map((p) => (
+                  .filter((p: any) => p.requestedQty > 0)
+                  .map((p: any) => (
                     <div
                       key={p.id}
-                      className={`flex justify-between items-start py-3 border-b ${p.isExceeded ? "border-red-300 bg-red-50" : "border-gray-100"}`}
-                    >
+                      className={`flex justify-between items-start py-3 border-b ${p.isExceeded ? "border-red-300 bg-red-50" : "border-gray-100"}`}>
                       <div className="flex-1">
                         <p
-                          className={`font-medium text-sm ${p.isExceeded ? "text-red-700" : "text-gray-900"}`}
-                        >
+                          className={`font-medium text-sm ${p.isExceeded ? "text-red-700" : "text-gray-900"}`}>
                           {p.name} × {p.requestedQty}
                         </p>
                         {p.isExceeded && (
@@ -616,8 +631,7 @@ function PayerBeneficiaire() {
                       </div>
                       <div className="text-right">
                         <p
-                          className={`font-bold ${p.isExceeded ? "text-red-700" : "text-gray-900"}`}
-                        >
+                          className={`font-bold ${p.isExceeded ? "text-red-700" : "text-gray-900"}`}>
                           {p.totalPrice.toFixed(2)} MRU
                         </p>
                       </div>
@@ -668,8 +682,7 @@ function PayerBeneficiaire() {
           )}
           <button
             onClick={() => router.back()}
-            className="px-10 py-4 text-gray-400 font-bold hover:text-gray-600 transition-colors"
-          >
+            className="px-10 py-4 text-gray-400 font-bold hover:text-gray-600 transition-colors">
             Annuler
           </button>
           <button
@@ -677,8 +690,7 @@ function PayerBeneficiaire() {
             disabled={
               isSubmitting || !isValidated || hasErrors || hasMissingPricing
             }
-            className="px-12 py-4 bg-[#0F172A] text-white rounded-xl font-bold flex items-center gap-4 hover:bg-slate-800 disabled:opacity-30 shadow-xl shadow-slate-200 transition-all active:scale-95 disabled:cursor-not-allowed"
-          >
+            className="px-12 py-4 bg-[#0F172A] text-white rounded-xl font-bold flex items-center gap-4 hover:bg-slate-800 disabled:opacity-30 shadow-xl shadow-slate-200 transition-all active:scale-95 disabled:cursor-not-allowed">
             {isSubmitting ? "Traitement..." : "Enregistrer la vente"}
             <ChevronRight className="w-5 h-5" />
           </button>
