@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { hash, compare } from "bcryptjs";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../auth/[...nextauth]";
+import { authOptions } from "@/lib/auth/config";
 import dbConnect from "@/lib/db";
 import User from "@/models/User";
 
