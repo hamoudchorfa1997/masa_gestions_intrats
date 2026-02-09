@@ -1,11 +1,4 @@
 const path = require("path");
-const fs = require("fs");
-
-// Get the locales path, handling various environments
-const getLocalesPath = () => {
-  const cwd = process.cwd();
-  return path.join(cwd, "public/locales");
-};
 
 module.exports = {
   i18n: {
@@ -15,6 +8,6 @@ module.exports = {
   },
   ns: ["common"],
   defaultNS: "common",
-  localePath: getLocalesPath(),
+  localePath: path.resolve(process.cwd(), "./public/locales"),
   reloadOnPrerender: process.env.NODE_ENV === "development",
 };

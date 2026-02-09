@@ -3,12 +3,10 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "next-i18next";
 import { GetServerSidePropsContext, GetStaticPropsContext } from "next";
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/router";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/config";
-import { getTranslations } from "@/lib/i18n";
 
 function Login() {
   const [username, setUsername] = useState("");
@@ -224,8 +222,6 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   }
 
   return {
-    props: {
-      ...(await getTranslations(context.locale ?? "fr", ["common"])),
-    },
+    props: {},
   };
 }
