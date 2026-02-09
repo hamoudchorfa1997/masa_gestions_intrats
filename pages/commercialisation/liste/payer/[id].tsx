@@ -7,11 +7,13 @@ import {
   useCampagnes,
   useCampagneBeneficiaires,
 } from "@/lib/api/hooks/useCampagnes";
+import { useEntrepots } from "@/lib/api/hooks/useEntrepots";
 import { useEffect, useState, useMemo, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { useAutorisationAchat } from "@/lib/api/hooks/useAutorisationAchat";
 import apiClient from "@/lib/api/client";
-import { Image as ImageIcon, ChevronRight, AlertCircle } from "lucide-react";
+import { ChevronRight, AlertCircle, Warehouse } from "lucide-react";
 import { FormBuilder } from "@/components/forms";
 import type { FormConfig } from "@/components/forms/types";
 
@@ -24,23 +26,67 @@ function PayerBeneficiaire() {
   const { data: beneficiairesData } = useCampagneBeneficiaires(
     campaignId as string,
   );
+  const { data: entrepotsData } = useEntrepots();
 
   const [currentCampaign, setCurrentCampaign] = useState<any>(null);
   const [beneficiaire, setBeneficiaire] = useState<any>(null);
+  const [selectedEntrepotId, setSelectedEntrepotId] = useState<string>("");
   const [quantities, setQuantities] = useState<{ [key: string]: number }>({});
   const [paymentType, setPaymentType] = useState<"CASH" | "OTHER">("CASH");
   const [paymentProof, setPaymentProof] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const paymentFormRef = useRef<any>(null);
+  
+  // Fetch available stock for each product in selected entrepot
+  const productIds = beneficiaire?.productsAllocated?.map((p: any) => p.productId?._id || p.productId) || [];
+  
+  const { data: stockAvailability, isLoading: isLoadingStock } = useQuery({
+    queryKey: ["stock-availability", selectedEntrepotId, productIds],
+    queryFn: async () => {
+      if (!selectedEntrepotId || productIds.length === 0) return {};
+      
+      const availability: { [productId: string]: number } = {};
+      
+      // Fetch lots for each product
+      await Promise.all(
+        productIds.map(async (productId: string) => {
+          try {
+            const response = await apiClient.get("/stockage-logistique/lots", {
+              params: { productId, entrepotId: selectedEntrepotId },
+            });
+            const lots = response.data || [];
+            // Sum up all available quantities from lots
+            availability[productId] = lots.reduce((sum: number, lot: any) => sum + (lot.quantity || 0), 0);
+          } catch {
+            availability[productId] = 0;
+          }
+        })
+      );
+      
+      return availability;
+    },
+    enabled: !!selectedEntrepotId && productIds.length > 0,
+  });
 
   useEffect(() => {
-    if (campaignsData?.data && campaignId) {
+    // Prefer campaign from beneficiairesData (more reliable) over campaignsData list
+    if (beneficiairesData?.campaign) {
+      setCurrentCampaign(beneficiairesData.campaign);
+    } else if (campaignsData?.data && campaignId) {
       const campaign = campaignsData.data.find(
         (c: any) => c._id === campaignId,
       );
       setCurrentCampaign(campaign);
     }
-  }, [campaignsData, campaignId]);
+  }, [campaignsData, campaignId, beneficiairesData]);
+
+  // Set default entrepot when data is loaded
+  useEffect(() => {
+    const entrepots = entrepotsData?.data;
+    if (entrepots && Array.isArray(entrepots) && entrepots.length > 0 && !selectedEntrepotId) {
+      setSelectedEntrepotId(String(entrepots[0]._id));
+    }
+  }, [entrepotsData, selectedEntrepotId]);
 
   useEffect(() => {
     if (beneficiairesData?.beneficiaires && id) {
@@ -78,6 +124,7 @@ function PayerBeneficiaire() {
       const productId = p.productId?._id || p.productId;
       const requestedQty = quantities[productId] || 0;
       const allocatedQty = p.quantity || 0;
+      const availableStock = stockAvailability?.[productId] ?? 0;
       const pricing = getProductPricing(productId);
 
       const unitPrice = pricing?.unitPrice || 0;
@@ -86,7 +133,9 @@ function PayerBeneficiaire() {
       const subsidyRateDecimal = subsidyRate / 100;
       const priceAfterSubsidy = unitPrice * (1 - subsidyRateDecimal);
       const totalPrice = priceAfterSubsidy * requestedQty;
-      const isExceeded = requestedQty > allocatedQty;
+      const isExceededAllocation = requestedQty > allocatedQty;
+      const isExceededStock = requestedQty > availableStock;
+      const isExceeded = isExceededAllocation || isExceededStock;
       const hasPricing = !!pricing;
 
       return {
@@ -95,16 +144,19 @@ function PayerBeneficiaire() {
         unit: p.productId?.unit || "Kg",
         requestedQty,
         allocatedQty,
+        availableStock,
         unitPrice,
         subsidyRate,
         subsidyRateDecimal,
         priceAfterSubsidy,
         totalPrice,
         isExceeded,
+        isExceededAllocation,
+        isExceededStock,
         hasPricing,
       };
     });
-  }, [beneficiaire, quantities, currentCampaign]);
+  }, [beneficiaire, quantities, currentCampaign, stockAvailability]);
 
   const grandTotal = pricingDetails
     .filter((p) => !p.isExceeded && p.requestedQty > 0)
@@ -149,6 +201,10 @@ function PayerBeneficiaire() {
       return toast.error("Le bénéficiaire doit être validé avant l'achat.");
     }
 
+    if (!selectedEntrepotId) {
+      return toast.error("Veuillez sélectionner un entrepôt.");
+    }
+
     const productsToSell = pricingDetails.filter(
       (p) => p.requestedQty > 0 && !p.isExceeded,
     );
@@ -157,7 +213,21 @@ function PayerBeneficiaire() {
       return toast.error("Veuillez saisir au moins une quantité valide.");
     }
 
-    if (hasErrors) {
+    // Check for stock exceeded errors
+    const stockErrors = pricingDetails.filter(
+      (p) => p.isExceededStock && p.requestedQty > 0,
+    );
+    if (stockErrors.length > 0) {
+      return toast.error(
+        `Stock insuffisant pour: ${stockErrors.map((p) => p.name).join(", ")}. Veuillez réduire les quantités.`,
+      );
+    }
+
+    // Check for allocation exceeded errors
+    const allocationErrors = pricingDetails.filter(
+      (p) => p.isExceededAllocation && p.requestedQty > 0,
+    );
+    if (allocationErrors.length > 0) {
       return toast.error(
         "Certaines quantités dépassent les allocations autorisées. Veuillez les corriger.",
       );
@@ -196,12 +266,20 @@ function PayerBeneficiaire() {
       );
     }
 
+    // Validate entrepot is selected
+    if (!selectedEntrepotId) {
+      return toast.error(
+        "Veuillez sélectionner un entrepôt pour la vente.",
+      );
+    }
+
     setIsSubmitting(true);
     try {
       const saleData = {
         autorisationAchatId: autorisationData.data._id,
         beneficiaireCampaignId: beneficiaire._id,
         campaignId,
+        entrepotId: selectedEntrepotId,
         soldProducts: productsToSell.map((p) => ({
           productId: p.id,
           quantity: p.requestedQty,
@@ -341,35 +419,85 @@ function PayerBeneficiaire() {
               Sélection des produits et paiement
             </h2>
 
+            {/* Entrepot Selection */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                <span className="flex items-center gap-2">
+                  <Warehouse className="w-4 h-4" />
+                  Entrepôt source
+                </span>
+              </label>
+              <select
+                value={selectedEntrepotId}
+                onChange={(e) => setSelectedEntrepotId(e.target.value)}
+                disabled={!isValidated}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
+              >
+                <option value="">Sélectionner un entrepôt...</option>
+                {entrepotsData?.data?.map((entrepot: any) => (
+                  <option key={entrepot._id} value={entrepot._id}>
+                    {entrepot.name} - {entrepot.location}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-gray-500 mt-1">
+                Les produits seront prélevés des lots de cet entrepôt (FIFO - plus anciens d&apos;abord)
+              </p>
+            </div>
+
             {/* Product Inputs */}
             <div className="space-y-4 mb-8">
+              {isLoadingStock && selectedEntrepotId && (
+                <div className="text-sm text-gray-500 flex items-center gap-2">
+                  <div className="animate-spin h-4 w-4 border-2 border-blue-500 border-t-transparent rounded-full"></div>
+                  Chargement des stocks disponibles...
+                </div>
+              )}
               {beneficiaire?.productsAllocated?.map((p: any) => {
                 const productId = p.productId?._id || p.productId;
                 const requestedQty = quantities[productId] || 0;
-                const isExceeded = requestedQty > p.quantity;
+                const availableStock = stockAvailability?.[productId] ?? 0;
+                const maxAllowed = Math.min(p.quantity, availableStock);
+                const isExceededAllocation = requestedQty > p.quantity;
+                const isExceededStock = requestedQty > availableStock;
+                const hasError = (isExceededAllocation || isExceededStock) && requestedQty > 0;
                 const pricing = getProductPricing(productId);
 
                 return (
                   <div
                     key={productId}
-                    className="border border-gray-300 rounded-lg p-3 hover:border-blue-400 transition-all"
+                    className={`border rounded-lg p-3 transition-all ${
+                      hasError ? "border-red-300 bg-red-50" : "border-gray-300 hover:border-blue-400"
+                    }`}
                   >
-                    <label className="block text-sm font-semibold text-gray-800 mb-2">
-                      {p.productId?.name}
-                      <span className="text-gray-400 font-normal ml-2 text-xs">
-                        (Max {p.quantity})
-                      </span>
-                    </label>
+                    <div className="flex justify-between items-start mb-2">
+                      <label className="block text-sm font-semibold text-gray-800">
+                        {p.productId?.name}
+                      </label>
+                      <div className="text-right text-xs">
+                        <span className="text-gray-500">Allocation: </span>
+                        <span className="font-medium">{p.quantity}</span>
+                        <span className="mx-2">|</span>
+                        <span className={availableStock > 0 ? "text-green-600" : "text-red-600"}>
+                          Stock: {availableStock}
+                        </span>
+                      </div>
+                    </div>
                     {!pricing && (
                       <div className="mb-2 px-2 py-1 bg-orange-50 border border-orange-200 rounded text-xs text-orange-700">
                         ⚠️ Prix non configuré
+                      </div>
+                    )}
+                    {availableStock === 0 && selectedEntrepotId && !isLoadingStock && (
+                      <div className="mb-2 px-2 py-1 bg-red-50 border border-red-200 rounded text-xs text-red-700">
+                        ⚠️ Aucun stock disponible dans cet entrepôt
                       </div>
                     )}
                     <input
                       type="number"
                       placeholder="0"
                       min="0"
-                      max={p.quantity}
+                      max={maxAllowed}
                       value={quantities[productId] || ""}
                       onChange={(e) =>
                         setQuantities({
@@ -378,16 +506,22 @@ function PayerBeneficiaire() {
                         })
                       }
                       className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none ${
-                        isExceeded && requestedQty > 0
+                        hasError
                           ? "border-red-500 bg-red-50"
                           : "border-gray-300"
                       }`}
-                      disabled={!isValidated}
+                      disabled={!isValidated || availableStock === 0}
                     />
-                    {isExceeded && requestedQty > 0 && (
+                    {isExceededAllocation && requestedQty > 0 && (
                       <p className="text-xs text-red-600 mt-1 flex items-center gap-1">
                         <AlertCircle className="w-3 h-3" />
-                        Dépasse l&apos;allocation
+                        Dépasse l&apos;allocation ({p.quantity} max)
+                      </p>
+                    )}
+                    {isExceededStock && !isExceededAllocation && requestedQty > 0 && (
+                      <p className="text-xs text-red-600 mt-1 flex items-center gap-1">
+                        <AlertCircle className="w-3 h-3" />
+                        Dépasse le stock disponible ({availableStock} unités en stock)
                       </p>
                     )}
                   </div>
