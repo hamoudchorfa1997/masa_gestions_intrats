@@ -65,7 +65,6 @@ function MoveStockPage() {
   }));
 
   const formConfig: FormConfig = {
-    numberCols: 2,
     groups: [
       {
         fields: [
@@ -150,7 +149,7 @@ function MoveStockPage() {
       permission={PERMISSIONS.STOCKAGE_LOGISTIQUE.MOVE_STOCK}
       showFallback={true}
     >
-      <FormBuilder ref={formRef} {...formConfig} />;
+      <FormBuilder ref={formRef} {...formConfig} />
     </Restricted>
   );
 }
