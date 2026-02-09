@@ -4,6 +4,7 @@ interface ISourceDetails {
   fromEntrepotId?: mongoose.Types.ObjectId;
   letterOfCreditId?: mongoose.Types.ObjectId;
   receptionDate?: Date;
+  fromLotIds?: string[]; // Parent lot IDs for tracking lineage
 }
 
 interface IAllocatedLot {
@@ -38,6 +39,10 @@ const SourceDetailsSchema = new Schema<ISourceDetails>(
     },
     receptionDate: {
       type: Date,
+    },
+    fromLotIds: {
+      type: [String],
+      default: [],
     },
   },
   { _id: false },

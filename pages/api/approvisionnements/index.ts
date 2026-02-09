@@ -3,12 +3,20 @@ import dbConnect from "@/lib/db";
 import Approvisionnement from "@/models/Approvisionnement";
 import { PaginatedResponse } from "@/types/api";
 import { IApprovisionnement } from "@/models";
+import {
+  handlePaginatedApiError,
+  handleApiError,
+} from "@/lib/api-error-handler";
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
-  await dbConnect();
+  try {
+    await dbConnect();
+  } catch (error) {
+    return handleApiError(error, res, "Failed to connect to database");
+  }
 
   switch (req.method) {
     case "GET":
@@ -22,7 +30,7 @@ export default async function handler(
 
 async function handleGet(
   req: NextApiRequest,
-  res: NextApiResponse<PaginatedResponse<IApprovisionnement>>
+  res: NextApiResponse<PaginatedResponse<IApprovisionnement>>,
 ) {
   try {
     const { page = 1, limit = 10, search = "" } = req.query;
@@ -54,12 +62,11 @@ async function handleGet(
       },
     });
   } catch (error) {
-    console.error("Error fetching approvisionnements:", error);
-    return res.status(500).json({
-      message: "Internal server error",
-      data: [],
-      pagination: { page: 1, limit: 10, total: 0, totalPages: 0 },
-    } as any);
+    return handlePaginatedApiError(
+      error,
+      res,
+      "Error fetching approvisionnements",
+    );
   }
 }
 

@@ -225,7 +225,7 @@ async function seedTestData(): Promise<SeedStats> {
         entrepotId: stockData.entrepotId,
         productId: stockData.productId,
         quantity: stockData.quantity,
-        sourceType: stockData.receptionId ? "RECEPTION" : "MIGRATION",
+        sourceType: "RECEPTION",
         sourceId: stockData.receptionId || stock._id,
         sourceDetails: stockData.receptionId
           ? {

@@ -61,7 +61,7 @@ async function migrateToLots(): Promise<IMigrationStats> {
         const existingLot = await StockLot.findOne({
           entrepotId: stock.entrepotId,
           productId: stock.productId,
-          sourceType: "MIGRATION",
+          sourceType: "RECEPTION",
         });
 
         if (existingLot) {
@@ -75,13 +75,13 @@ async function migrateToLots(): Promise<IMigrationStats> {
         // Generate lot ID
         const lotId = generateLotId();
 
-        // Create migration lot
+        // Create reception lot for existing stock
         const newLot = new StockLot({
           lotId,
           entrepotId: stock.entrepotId,
           productId: stock.productId,
           quantity: stock.actualQuantity,
-          sourceType: "MIGRATION",
+          sourceType: "RECEPTION",
           sourceId: stock._id,
           sourceDetails: {
             receptionDate: stock.createdAt || new Date(),
@@ -118,11 +118,6 @@ async function migrateToLots(): Promise<IMigrationStats> {
 
     const verifyLots = await StockLot.find({});
     console.log(`📊 Total lots created: ${verifyLots.length}`);
-
-    const migrationLots = await StockLot.countDocuments({
-      sourceType: "MIGRATION",
-    });
-    console.log(`🏷️  Migration lots: ${migrationLots}`);
 
     const receptionLots = await StockLot.countDocuments({
       sourceType: "RECEPTION",
