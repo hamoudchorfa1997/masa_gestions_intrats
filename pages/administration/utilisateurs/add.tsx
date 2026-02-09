@@ -81,7 +81,7 @@ function AddUtilisateur() {
         name: "roleId",
         type: "select",
         label: t("role"),
-        options: (roles || []).map((role: any) => ({
+        options: ((Array.isArray(roles) ? roles : roles?.data) || []).map((role: any) => ({
           label: role.name,
           value: role._id,
         })),
@@ -91,7 +91,7 @@ function AddUtilisateur() {
         name: "institutionId",
         type: "select",
         label: t("institution"),
-        options: (institutions || []).map((institution: any) => ({
+        options: ((Array.isArray(institutions) ? institutions : institutions?.data) || []).map((institution: any) => ({
           label: institution.name,
           value: institution._id,
         })),
