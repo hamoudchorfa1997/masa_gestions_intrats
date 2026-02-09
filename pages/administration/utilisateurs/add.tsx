@@ -19,6 +19,14 @@ function AddUtilisateur() {
   const { t } = useTranslation("common");
   const { data: roles } = useRoles();
   const { data: institutions } = useInstitutions();
+
+  // Helper to extract array from paginated response or direct array
+  const getArrayData = <T,>(data: { data: T[] } | T[] | undefined): T[] => {
+    if (!data) return [];
+    if (Array.isArray(data)) return data;
+    if ("data" in data && Array.isArray(data.data)) return data.data;
+    return [];
+  };
   const formConfig: FormConfig = {
     fields: [
       {
@@ -81,7 +89,7 @@ function AddUtilisateur() {
         name: "roleId",
         type: "select",
         label: t("role"),
-        options: ((Array.isArray(roles) ? roles : roles?.data) || []).map((role: any) => ({
+        options: getArrayData(roles).map((role: any) => ({
           label: role.name,
           value: role._id,
         })),
@@ -91,7 +99,7 @@ function AddUtilisateur() {
         name: "institutionId",
         type: "select",
         label: t("institution"),
-        options: ((Array.isArray(institutions) ? institutions : institutions?.data) || []).map((institution: any) => ({
+        options: getArrayData(institutions).map((institution: any) => ({
           label: institution.name,
           value: institution._id,
         })),
