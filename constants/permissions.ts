@@ -12,6 +12,11 @@ export const PERMISSIONS = {
     UPDATE: "role:update",
     DELETE: "role:delete",
   },
+  RECEPTION: {
+    READ: "reception:read",
+    CREATE: "reception:create",
+    UPDATE: "reception:update",
+  },
 } as const;
 
 export interface PermissionCategory {

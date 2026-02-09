@@ -89,7 +89,8 @@ function StockageAndLogistique() {
                   i !== productsData.length - 1
                     ? "border-b border-gray-300"
                     : ""
-                }>
+                }
+              >
                 <div className="px-5 py-2.5">
                   {product.product?.name || "Produit inconnu"}
                 </div>
@@ -118,7 +119,8 @@ function StockageAndLogistique() {
                   i !== productsData.length - 1
                     ? "border-b border-gray-300"
                     : ""
-                }>
+                }
+              >
                 <div className="px-5 py-2.5">
                   {product.totalTheoreticalQuantity}{" "}
                   {product.product?.unit || ""}
@@ -148,7 +150,8 @@ function StockageAndLogistique() {
                   i !== productsData.length - 1
                     ? "border-b border-gray-300"
                     : ""
-                }>
+                }
+              >
                 <div className="px-5 py-2.5">
                   {product.totalQuantity} {product.product?.unit || ""}
                 </div>
@@ -191,7 +194,8 @@ function StockageAndLogistique() {
                     i !== productsData.length - 1
                       ? "border-b border-gray-300"
                       : ""
-                  }>
+                  }
+                >
                   <div className="px-5 py-2.5">
                     <span className={indicatorColor}>
                       {icon} {Math.abs(difference)}{" "}
@@ -222,7 +226,8 @@ function StockageAndLogistique() {
                 key={i}
                 className={
                   i !== stocks.length - 1 ? "border-b border-gray-300" : ""
-                }>
+                }
+              >
                 <div className="px-5 py-2.5">
                   {stock.lastVerifiedAt
                     ? new Date(stock.lastVerifiedAt).toLocaleDateString(
@@ -254,7 +259,8 @@ function StockageAndLogistique() {
                 setShowDetails(true);
               }}
               className="bg-green-100 hover:bg-green-200 p-2 rounded-full text-green-600 transition-colors"
-              title={t("Voir les stocks")}>
+              title={t("Voir les stocks")}
+            >
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -313,7 +319,8 @@ function StockageAndLogistique() {
                   setShowDetails(false);
                   setSelectedEntrepotId(null);
                 }}
-                className="text-gray-500 hover:text-gray-700 font-bold text-2xl">
+                className="text-gray-500 hover:text-gray-700 font-bold text-2xl"
+              >
                 ×
               </button>
             </div>
@@ -439,7 +446,8 @@ function StockageAndLogistique() {
                             <tr>
                               <td
                                 colSpan={6}
-                                className="px-6 py-8 text-center text-gray-500">
+                                className="px-6 py-8 text-center text-gray-500"
+                              >
                                 {t("Aucun lot")}
                               </td>
                             </tr>
@@ -500,7 +508,8 @@ function StockageAndLogistique() {
                                         lot.quantity === 0
                                           ? "bg-red-100 text-red-800"
                                           : "bg-green-100 text-green-800"
-                                      }`}>
+                                      }`}
+                                    >
                                       {lot.quantity}
                                     </span>
                                   </td>
@@ -514,7 +523,8 @@ function StockageAndLogistique() {
                                               "DAMAGED"
                                             ? "bg-red-100 text-red-800"
                                             : "bg-yellow-100 text-yellow-800"
-                                      }`}>
+                                      }`}
+                                    >
                                       {lot.qualityStatus}
                                     </span>
                                   </td>
