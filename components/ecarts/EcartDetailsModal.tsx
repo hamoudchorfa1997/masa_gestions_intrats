@@ -47,65 +47,107 @@ export default function EcartDetailsModal({
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* Basic Information */}
+          {/* Information & Discrepancy Card */}
           <Card>
             <CardHeader>
               <CardTitle className="text-base">
                 {t("common.information")}
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="grid grid-cols-2 gap-4">
+            <CardContent className="space-y-6">
+              {/* Overview Row */}
+              <div className="grid grid-cols-4 gap-4">
                 <div>
-                  <span className="text-sm font-medium text-gray-600">
+                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                     {t("common.status")}
                   </span>
-                  <div className="mt-1">
+                  <div className="mt-2">
                     <Badge className={getStatusColor(ecart.status)}>
                       {t(getStatusLabel(ecart.status))}
                     </Badge>
                   </div>
                 </div>
                 <div>
-                  <span className="text-sm font-medium text-gray-600">
+                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                     {t("ecarts.type")}
                   </span>
-                  <p className="text-sm mt-1">
+                  <p className="text-sm font-medium text-gray-900 mt-2">
                     {getTypeShortLabel(ecart.type)}
                   </p>
                 </div>
                 <div>
-                  <span className="text-sm font-medium text-gray-600">
+                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                     {t("ecarts.severity")}
                   </span>
-                  <div className="mt-1">
+                  <div className="mt-2">
                     <Badge className={getSeverityColor(severity)}>
                       {t(`severity.${severity}`)}
                     </Badge>
                   </div>
                 </div>
                 <div>
-                  <span className="text-sm font-medium text-gray-600">
+                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                     {t("ecarts.reference_document")}
                   </span>
-                  <p className="text-sm mt-1">{ecart.referenceDocumentType}</p>
+                  <p className="text-sm font-medium text-gray-900 mt-2">
+                    {ecart.referenceDocumentType}
+                  </p>
+                </div>
+              </div>
+
+              {/* Discrepancy Summary */}
+              <div className="border-t pt-6">
+                <p className="text-sm font-semibold text-gray-900 mb-4">
+                  {t("ecarts.discrepancy")}
+                </p>
+                <div className="grid grid-cols-3 gap-6">
+                  <div>
+                    <p className="text-xs text-gray-500 mb-1">
+                      {t("ecarts.expected_value")}
+                    </p>
+                    <p className="text-2xl font-bold text-gray-900">
+                      {ecart.expectedValue}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 mb-1">
+                      {t("ecarts.actual_value")}
+                    </p>
+                    <p className="text-2xl font-bold text-gray-900">
+                      {ecart.actualValue}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 mb-1">
+                      {t("ecarts.discrepancy_value")}
+                    </p>
+                    <p className="text-2xl font-bold text-red-600">
+                      {ecart.discrepancyValue}
+                    </p>
+                    <p className="text-xs text-red-500 mt-1">
+                      {formatDiscrepancyPercentage(ecart.discrepancyPercentage)}
+                    </p>
+                  </div>
                 </div>
               </div>
 
               {/* Description */}
-              <div>
-                <span className="text-sm font-medium text-gray-600">
+              <div className="border-t pt-6">
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
                   {t("ecarts.description")}
-                </span>
-                <p className="text-sm mt-1">{ecart.description}</p>
+                </p>
+                <p className="text-sm text-gray-700 leading-relaxed">
+                  {ecart.description}
+                </p>
               </div>
 
+              {/* Details */}
               {ecart.details && (
-                <div>
-                  <span className="text-sm font-medium text-gray-600">
+                <div className="border-t pt-6">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
                     {t("ecarts.details")}
-                  </span>
-                  <p className="text-sm mt-1 bg-gray-50 p-2 rounded">
+                  </p>
+                  <p className="text-sm text-gray-700 bg-gray-50 p-3 rounded leading-relaxed">
                     {ecart.details}
                   </p>
                 </div>
@@ -113,122 +155,93 @@ export default function EcartDetailsModal({
             </CardContent>
           </Card>
 
-          {/* Discrepancy Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">
-                {t("ecarts.discrepancy")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-3 gap-4">
-                <div className="bg-blue-50 p-3 rounded">
-                  <span className="text-sm text-gray-600">
-                    {t("ecarts.expected_value")}
-                  </span>
-                  <p className="text-lg font-semibold text-blue-600 mt-1">
-                    {ecart.expectedValue}
-                  </p>
-                </div>
-                <div className="bg-orange-50 p-3 rounded">
-                  <span className="text-sm text-gray-600">
-                    {t("ecarts.actual_value")}
-                  </span>
-                  <p className="text-lg font-semibold text-orange-600 mt-1">
-                    {ecart.actualValue}
-                  </p>
-                </div>
-                <div className="bg-red-50 p-3 rounded">
-                  <span className="text-sm text-gray-600">
-                    {t("ecarts.discrepancy_value")}
-                  </span>
-                  <p className="text-lg font-semibold text-red-600 mt-1">
-                    {ecart.discrepancyValue}
-                    <span className="text-sm ml-2">
-                      (
-                      {formatDiscrepancyPercentage(ecart.discrepancyPercentage)}
-                      )
-                    </span>
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Tabs defaultValue="general" className="w-full">
-            <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="general">{t("common.general")}</TabsTrigger>
-              <TabsTrigger value="justifications">
+          <Tabs defaultValue="general" className="w-full flex flex-col">
+            <TabsList className="grid w-full grid-cols-4 mb-4">
+              <TabsTrigger
+                value="general"
+                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                {t("common.general")}
+              </TabsTrigger>
+              <TabsTrigger
+                value="justifications"
+                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 {t("ecarts.justifications")} (
                 {ecart.justifications?.length || 0})
               </TabsTrigger>
-              <TabsTrigger value="adjustment">
+              <TabsTrigger
+                value="adjustment"
+                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 {t("ecarts.stock_adjustment")}
               </TabsTrigger>
-              <TabsTrigger value="history">{t("common.history")}</TabsTrigger>
+              <TabsTrigger
+                value="history"
+                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                {t("common.history")}
+              </TabsTrigger>
             </TabsList>
 
             {/* General Tab */}
-            <TabsContent value="general">
-              <Card>
-                <CardContent className="pt-6 space-y-3">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <span className="text-sm font-medium text-gray-600">
-                        {t("common.created_by")}
-                      </span>
-                      <p className="text-sm mt-1">{ecart.createdBy.fullName}</p>
-                      <p className="text-xs text-gray-500">
-                        {ecart.createdBy.email}
-                      </p>
-                    </div>
-                    <div>
-                      <span className="text-sm font-medium text-gray-600">
-                        {t("common.created_at")}
-                      </span>
-                      <p className="text-sm mt-1">
-                        {formatDateDisplay(ecart.createdAt)}
-                      </p>
-                    </div>
-                  </div>
-
-                  {ecart.validatedBy && (
-                    <div className="grid grid-cols-2 gap-4 border-t pt-4">
-                      <div>
-                        <span className="text-sm font-medium text-gray-600">
+            <TabsContent value="general" className="space-y-4">
+              {/* Validation Information */}
+              {ecart.validatedBy && (
+                <Card className="border-l-4 border-l-green-500">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                      {t("common.validation")}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-2 gap-6">
+                      <div className="space-y-1">
+                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                           {t("common.validated_by")}
-                        </span>
-                        <p className="text-sm mt-1">
+                        </p>
+                        <p className="text-sm font-medium text-gray-900">
                           {ecart.validatedBy.fullName}
                         </p>
                       </div>
-                      <div>
-                        <span className="text-sm font-medium text-gray-600">
+                      <div className="space-y-1">
+                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                           {t("common.validated_at")}
-                        </span>
-                        <p className="text-sm mt-1">
+                        </p>
+                        <p className="text-sm font-medium text-gray-900">
                           {ecart.validatedAt &&
                             formatDateDisplay(ecart.validatedAt)}
                         </p>
                       </div>
                     </div>
-                  )}
+                  </CardContent>
+                </Card>
+              )}
 
+              {/* References */}
+              <Card className="border-l-4 border-l-purple-500">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                    {t("common.references")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
                   {ecart.productId && (
-                    <div className="border-t pt-4">
-                      <span className="text-sm font-medium text-gray-600">
-                        {t("product.product")}
-                      </span>
-                      <p className="text-sm mt-1">{ecart.productId.name}</p>
+                    <div className="flex items-start justify-between pb-4 border-b last:border-b-0 last:pb-0">
+                      <div className="space-y-1">
+                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                          {t("product.product")}
+                        </p>
+                        <p className="text-sm font-medium text-gray-900">
+                          {ecart.productId.name}
+                        </p>
+                      </div>
                     </div>
                   )}
-
                   {ecart.entrepotId && (
-                    <div>
-                      <span className="text-sm font-medium text-gray-600">
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                         {t("warehouse.warehouse")}
-                      </span>
-                      <p className="text-sm mt-1">{ecart.entrepotId.name}</p>
+                      </p>
+                      <p className="text-sm font-medium text-gray-900">
+                        {ecart.entrepotId.name}
+                      </p>
                     </div>
                   )}
                 </CardContent>
@@ -268,7 +281,7 @@ export default function EcartDetailsModal({
                             </>
                           )}
                           {justification.supportingDocuments.length > 0 && (
-                            <div className="text-xs text-blue-600 mt-2">
+                            <div className="text-xs text-primary mt-2">
                               📎 {justification.supportingDocuments.length}{" "}
                               {t("ecarts.documents")}
                             </div>

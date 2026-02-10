@@ -206,6 +206,15 @@
     "date": "Date",
     "last_verified": "Dernière vérification",
     "new": "Nouveauté",
+    "information": "Informations",
+    "general": "Général",
+    "created_by": "Créé par",
+    "created_at": "Créé le",
+    "validated_by": "Validé par",
+    "validated_at": "Validé le",
+    "history": "Historique",
+    "notes": "Notes",
+    "quantity": "Quantité",
     "receptions": {
       "products": "Produits"
     },
@@ -236,7 +245,9 @@
     "of": "Sur",
     "lettreCredit": {
       "details": "Détails de la Lettre de Crédit"
-    }
+    },
+    "references": "Références",
+    "validation": "Validation"
   },
   "approvisionnement": {
     "products": "Produits",
@@ -396,7 +407,9 @@
     "Hectare": "Capacité du Produit par Hectare"
   },
   "capaciteProduitParHectare": "Capacité du Produit par Hectare",
-  "product": "Produit",
+  "product": {
+    "product": "Produit"
+  },
   "Ajouter un produit": "Ajouter un produit",
   "Ajouter Produit": "Ajouter produit",
   "buttons": {
@@ -728,9 +741,33 @@
     "units": "unités",
     "noName": "Produit sans nom"
   },
+  "warehouse": {
+    "warehouse": "Entrepôt"
+  },
+  "status": {
+    "pending": "En attente",
+    "justified": "Justifié",
+    "validated": "Validé",
+    "resolved": "Résolu",
+    "rejected": "Rejeté"
+  },
+  "severity": {
+    "low": "Faible",
+    "medium": "Moyen",
+    "high": "Élevé"
+  },
+  "adjustment": {
+    "damage": "Dommage",
+    "return": "Retour",
+    "loss": "Perte",
+    "adjustment": "Ajustement"
+  },
   "ecarts": {
     "ecart_details": "Détails de l'écart",
     "type": "Type d'écart",
+    "type.bl_pv": "BL vs PV",
+    "type.physical_vs_system": "Physique vs Système",
+    "type.sales_vs_banking": "Ventes vs Opération bancaire",
     "severity": "Niveau de sévérité",
     "reference_document": "Document de référence",
     "description": "Description",
