@@ -26,7 +26,7 @@ const schema = z.object({
         unitPrice: z.number().min(0, "Prix invalide"),
         subsidyRate: z.number().min(0).max(100),
         dosePerHa: z.number().min(0),
-      })
+      }),
     )
     .min(1, "Au moins un produit est requis"),
 });
@@ -152,10 +152,10 @@ function AddCampaign() {
             loading: t("actions.loading_creation"),
             success: t("actions.record_created"),
             error: t("actions.creation_error"),
-          }
+          },
         );
 
-        router.push("/approvisionnement/campagnes");
+        router.push("/settings/campagnes");
       } catch (error) {
         console.error("Failed to create campaign", error);
       }
@@ -173,9 +173,8 @@ export default withAppLayout({
 })(AddCampaign);
 
 export async function getStaticProps({ locale }: any) {
-  const { serverSideTranslations } = await import(
-    "next-i18next/serverSideTranslations"
-  );
+  const { serverSideTranslations } =
+    await import("next-i18next/serverSideTranslations");
 
   return {
     props: {
