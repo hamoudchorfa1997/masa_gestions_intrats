@@ -27,6 +27,7 @@ import {
   formatDateOnly,
   getAvailableActions,
 } from "@/lib/ecarts-utils";
+import { FilterConfig } from "@/components/tables/TableToolbar";
 
 export default function EcartsTable() {
   const { t } = useTranslation();
@@ -96,6 +97,82 @@ export default function EcartsTable() {
       );
     }
   };
+
+  {
+    /* <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-2">
+
+
+        <select
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
+          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="">{t("ecarts.all_status")}</option>
+          <option value="PENDING">{t("status.pending")}</option>
+          <option value="JUSTIFIED">{t("status.justified")}</option>
+          <option value="VALIDATED">{t("status.validated")}</option>
+          <option value="RESOLVED">{t("status.resolved")}</option>
+          <option value="REJECTED">{t("status.rejected")}</option>
+        </select>
+
+        <select
+          value={typeFilter}
+          onChange={(e) => {
+            setTypeFilter(e.target.value);
+            setPage(1);
+          }}
+          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="">{t("ecarts.all_types")}</option>
+          <option value="BL_PV">BL vs PV</option>
+          <option value="PHYSICAL_SYSTEM">
+            {t("ecarts.types.physical_vs_system")}
+          </option>
+          <option value="SALES_BANKING">
+            {t("ecarts.types.sales_vs_banking")}
+          </option>
+        </select>
+      </div> */
+  }
+
+  const tableFilter: FilterConfig[] = [
+    {
+      key: "status",
+      type: "select",
+      placeholder: t("ecarts.all_status"),
+      onValueChange: (value: string) => {
+        setStatusFilter(value);
+        setPage(1);
+      },
+      options: [
+        { value: "", label: t("ecarts.all_status") },
+        { value: "PENDING", label: t("status.pending") },
+        { value: "JUSTIFIED", label: t("status.justified") },
+        { value: "VALIDATED", label: t("status.validated") },
+        { value: "RESOLVED", label: t("status.resolved") },
+        { value: "REJECTED", label: t("status.rejected") },
+      ],
+    },
+    {
+      key: "type",
+      type: "select",
+      placeholder: t("ecarts.all_types"),
+      onValueChange: (value: string) => {
+        setTypeFilter(value);
+        setPage(1);
+      },
+      options: [
+        { value: "", label: t("ecarts.all_types") },
+        { value: "BL_PV", label: "BL vs PV" },
+        {
+          value: "PHYSICAL_SYSTEM",
+          label: t("ecarts.types.physical_vs_system"),
+        },
+        { value: "SALES_BANKING", label: t("ecarts.types.sales_vs_banking") },
+      ],
+    },
+  ];
 
   const columns: ColumnDef<IEcart>[] = useMemo(
     () => [
@@ -217,53 +294,6 @@ export default function EcartsTable() {
 
   return (
     <div className="space-y-4">
-      {/* <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-2">
-        <div className="flex-1">
-          <input
-            type="text"
-            placeholder={t("common.search")}
-            value={searchValue}
-            onChange={(e) => {
-              setSearchValue(e.target.value);
-              setPage(1);
-            }}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-
-        <select
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
-            setPage(1);
-          }}
-          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <option value="">{t("ecarts.all_status")}</option>
-          <option value="PENDING">{t("status.pending")}</option>
-          <option value="JUSTIFIED">{t("status.justified")}</option>
-          <option value="VALIDATED">{t("status.validated")}</option>
-          <option value="RESOLVED">{t("status.resolved")}</option>
-          <option value="REJECTED">{t("status.rejected")}</option>
-        </select>
-
-        <select
-          value={typeFilter}
-          onChange={(e) => {
-            setTypeFilter(e.target.value);
-            setPage(1);
-          }}
-          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <option value="">{t("ecarts.all_types")}</option>
-          <option value="BL_PV">BL vs PV</option>
-          <option value="PHYSICAL_SYSTEM">
-            {t("ecarts.types.physical_vs_system")}
-          </option>
-          <option value="SALES_BANKING">
-            {t("ecarts.types.sales_vs_banking")}
-          </option>
-        </select>
-      </div> */}
-
       <Table
         data={data?.data || []}
         columns={columns}
@@ -277,6 +307,7 @@ export default function EcartsTable() {
               }
             : undefined
         }
+        // filters={tableFilter}
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
         isSearchable={true}
