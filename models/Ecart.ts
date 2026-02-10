@@ -305,9 +305,8 @@ EcartSchema.index({
 });
 
 // Pre-save middleware to update status history
-EcartSchema.pre("save", function (next: any) {
+EcartSchema.pre("save", async function () {
   if (!this.isModified("status")) {
-    next();
     return;
   }
 
@@ -316,7 +315,6 @@ EcartSchema.pre("save", function (next: any) {
   }
 
   // Add current status to history - will be populated by API
-  next();
 });
 
 export default mongoose.models.Ecart ||
