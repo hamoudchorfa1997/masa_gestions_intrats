@@ -7,6 +7,7 @@ interface InventoryParams extends PaginationParams {
   productId?: string;
   status?: keyof typeof INVENTAIRE_STATUS;
   campaignId?: string;
+  inventoryAt?: string;
 }
 
 interface PhysicalInventoryItem {
@@ -59,25 +60,25 @@ export const inventoryService = {
   },
 
   // Recalculate theoretical inventory based on stock lots (FIFO)
-  recalculateTheoretical: async (entrepotId?: string) => {
-    const { data } = await apiClient.post<{ message: string; updated: number }>(
-      "/inventory/recalculate",
-      { entrepotId },
-    );
-    return data;
-  },
+  //   recalculateTheoretical: async (entrepotId?: string) => {
+  //     const { data } = await apiClient.post<{ message: string; updated: number }>(
+  //       "/inventory/recalculate",
+  //       { entrepotId },
+  //     );
+  //     return data;
+  //   },
 
   // Update physical inventory manually
-  updatePhysicalInventory: async (id: string, actualQuantity: number) => {
-    const { data } = await apiClient.patch<IInventory>(
-      `/inventory/${id}/physical`,
-      { actualQuantity },
-    );
-    return data;
-  },
+  //   updatePhysicalInventory: async (id: string, actualQuantity: number) => {
+  //     const { data } = await apiClient.patch<IInventory>(
+  //       `/inventory/${id}/physical`,
+  //       { actualQuantity },
+  //     );
+  //     return data;
+  //   },
 
   // Batch update physical inventory
-  batchUpdatePhysical: async (
+  batchCreatePhysical: async (
     items: Array<{
       productId: string;
       entrepotId: string;
@@ -90,7 +91,7 @@ export const inventoryService = {
       message: string;
       created: number;
       results: IInventory[];
-    }>("/inventory/batch-update", { items, inventoryDate });
+    }>("/inventory", { items, inventoryDate });
     return data;
   },
 

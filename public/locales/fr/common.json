@@ -2,6 +2,10 @@
   "app": {
     "title": "Système d'Information de Gestion des Intrants Agricoles"
   },
+  "datePicker": {
+    "selectDate": "Sélectionner une date",
+    "clearDate": "Effacer la date"
+  },
   "titleAr": "Titre (Arabe)",
   "titleFr": "Titre (Français)",
   "roleDetails": "Détails du rôle",
@@ -531,7 +535,7 @@
     "discrepancy": "Écart",
     "discrepancy_percentage": "Écart (%)",
     "status": "Statut",
-    "last_inventory": "Dernier inventaire",
+    "last_inventory": "Date d'inventaire",
     "last_recalculated": "Dernier recalcul",
     "recalculate": "Recalculer",
     "import_physical": "Importer inventaire physique",
@@ -590,7 +594,6 @@
     "add_comment": "Ajouter un commentaire",
     "enter_comment": "Entrez un commentaire",
     "view_results": "Voir les Résultats",
-    "inventory_date": "Date d'inventaire",
     "save_inventory": "Enregistrer l'inventaire",
     "saving": "Enregistrement en cours...",
     "physical_count": "Comptage Physique",
@@ -603,7 +606,8 @@
     "comparison": "Comparaison",
     "results_title": "Résultats de l'Inventaire Physique",
     "theoretical_vs_physical": "Théorique vs Physique",
-    "unit": "Unité"
+    "unit": "Unité",
+    "new_inventory": "Nouvel Inventaire"
   },
   "stockValuation": {
     "title": "Valorisation du Stock",

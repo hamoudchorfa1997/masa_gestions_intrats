@@ -38,6 +38,8 @@ function InventoryPage() {
     (queryCampaign as string) || "",
   );
   const [selectedStatus, setSelectedStatus] = useState<string>("");
+  const [selectedInventoryDate, setSelectedInventoryDate] =
+    useState<string>("");
 
   const { data: inventories, isLoading } = useInventories({
     page,
@@ -46,6 +48,7 @@ function InventoryPage() {
     entrepotId: selectedEntrepot,
     campaignId: selectedCampaign,
     status: selectedStatus,
+    inventoryAt: selectedInventoryDate,
   });
 
   const paginationData = useMemo(
@@ -96,9 +99,9 @@ function InventoryPage() {
     },
     {
       header: t("inventory.discrepancy"),
-      accessorKey: "discrepancy",
+      accessorKey: "ecart",
       cell: ({ row }: any) => {
-        const value = row.original.discrepancy ?? 0;
+        const value = row.original.ecart ?? 0;
         return (
           <span
             className={`font-medium ${
@@ -146,10 +149,10 @@ function InventoryPage() {
     },
     {
       header: t("inventory.last_inventory"),
-      accessorKey: "lastInventoryAt",
+      accessorKey: "inventoryAt",
       cell: ({ row }: any) =>
-        row.original.lastInventoryAt
-          ? format(new Date(row.original.lastInventoryAt), "dd/MM/yyyy HH:mm")
+        row.original.inventoryAt
+          ? format(new Date(row.original.inventoryAt), "dd/MM/yyyy ")
           : "-",
     },
   ];
@@ -201,6 +204,16 @@ function InventoryPage() {
                 setPage(1);
               },
               value: selectedStatus,
+            },
+            {
+              key: "inventoryAt",
+              placeholder: t("inventory.last_inventory"),
+              type: "date",
+              onValueChange: (value) => {
+                setSelectedInventoryDate(value);
+                setPage(1);
+              },
+              value: selectedInventoryDate,
             },
           ]}
           searchValue={search}

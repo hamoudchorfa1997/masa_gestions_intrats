@@ -10,6 +10,7 @@ interface InventoryParams {
   productId?: string;
   status?: string;
   campaignId?: string;
+  inventoryAt?: string;
 }
 
 interface PhysicalInventoryItem {
@@ -37,7 +38,7 @@ export const inventoryKeys = {
 export const useInventories = (params?: InventoryParams) => {
   return useQuery({
     queryKey: inventoryKeys.list(params),
-    queryFn: () => inventoryService.getAll(params),
+    queryFn: () => inventoryService.getAll(params as any),
     placeholderData: (previousData) => previousData,
   });
 };
@@ -69,51 +70,51 @@ export const useFIFOLots = (entrepotId: string, productId: string) => {
 };
 
 // Recalculate theoretical inventory
-export const useRecalculateInventory = () => {
-  const queryClient = useQueryClient();
+// export const useRecalculateInventory = () => {
+//   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: (entrepotId?: string) =>
-      inventoryService.recalculateTheoretical(entrepotId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: inventoryKeys.lists(),
-      });
-      queryClient.invalidateQueries({
-        queryKey: inventoryKeys.synthesis(),
-      });
-    },
-  });
-};
+//   return useMutation({
+//     mutationFn: (entrepotId?: string) =>
+//       inventoryService.recalculateTheoretical(entrepotId),
+//     onSuccess: () => {
+//       queryClient.invalidateQueries({
+//         queryKey: inventoryKeys.lists(),
+//       });
+//       queryClient.invalidateQueries({
+//         queryKey: inventoryKeys.synthesis(),
+//       });
+//     },
+//   });
+// };
 
 // Update physical inventory
-export const useUpdatePhysicalInventory = () => {
-  const queryClient = useQueryClient();
+// export const useUpdatePhysicalInventory = () => {
+//   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: ({
-      id,
-      actualQuantity,
-    }: {
-      id: string;
-      actualQuantity: number;
-    }) => inventoryService.updatePhysicalInventory(id, actualQuantity),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: inventoryKeys.lists(),
-      });
-      queryClient.invalidateQueries({
-        queryKey: inventoryKeys.detail(variables.id),
-      });
-      queryClient.invalidateQueries({
-        queryKey: inventoryKeys.synthesis(),
-      });
-    },
-  });
-};
+//   return useMutation({
+//     mutationFn: ({
+//       id,
+//       actualQuantity,
+//     }: {
+//       id: string;
+//       actualQuantity: number;
+//     }) => inventoryService.updatePhysicalInventory(id, actualQuantity),
+//     onSuccess: (_, variables) => {
+//       queryClient.invalidateQueries({
+//         queryKey: inventoryKeys.lists(),
+//       });
+//       queryClient.invalidateQueries({
+//         queryKey: inventoryKeys.detail(variables.id),
+//       });
+//       queryClient.invalidateQueries({
+//         queryKey: inventoryKeys.synthesis(),
+//       });
+//     },
+//   });
+// };
 
 // Batch update physical inventory
-export const useBatchUpdatePhysical = () => {
+export const useBatchCreatePhysical = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -128,7 +129,7 @@ export const useBatchUpdatePhysical = () => {
         comment?: string;
       }>;
       inventoryDate?: Date;
-    }) => inventoryService.batchUpdatePhysical(items, inventoryDate),
+    }) => inventoryService.batchCreatePhysical(items, inventoryDate),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: inventoryKeys.lists(),

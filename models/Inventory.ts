@@ -12,11 +12,9 @@ export interface IInventory extends Document {
   lastMovementAt?: Date;
   inventoryAt?: Date;
 
-  discrepancy?: number;
+  ecart?: number;
   status: keyof typeof INVENTAIRE_STATUS;
   comment?: string;
-
-  recalculatedAt: Date;
 }
 
 const InventorySchema = new Schema<IInventory>(
@@ -52,7 +50,7 @@ const InventorySchema = new Schema<IInventory>(
       min: 0,
     },
 
-    discrepancy: {
+    ecart: {
       type: Number,
       default: 0,
     },
@@ -74,12 +72,6 @@ const InventorySchema = new Schema<IInventory>(
 
     inventoryAt: {
       type: Date,
-    },
-
-    recalculatedAt: {
-      type: Date,
-      required: true,
-      default: Date.now,
     },
   },
   {

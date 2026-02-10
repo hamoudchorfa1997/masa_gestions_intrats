@@ -30,62 +30,62 @@
     --brand-white: 0 0% 100%;              /* White */
     
     /* Semantic Color Mapping */
-    --background: var(--brand-white);
-    --foreground: var(--brand-gray-dark);
-    --card: var(--brand-white);
-    --card-foreground: var(--brand-gray-dark);
-    --popover: var(--brand-white);
-    --popover-foreground: var(--brand-gray-dark);
-    --primary: var(--brand-green-dark);
-    --primary-foreground: var(--brand-white);
-    --secondary: var(--brand-green-medium);
-    --secondary-foreground: var(--brand-white);
-    --accent: var(--brand-green-light);
-    --accent-foreground: var(--brand-white);
-    --muted: var(--brand-gray-light);
-    --muted-foreground: var(--brand-gray-dark);
+    --background: 0 0% 100%;
+    --foreground: 0 0% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 3.9%;
+    --primary: 0 0% 9%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 0 0% 96.1%;
+    --secondary-foreground: 0 0% 9%;
+    --accent: 0 0% 96.1%;
+    --accent-foreground: 0 0% 9%;
+    --muted: 0 0% 96.1%;
+    --muted-foreground: 0 0% 45.1%;
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: var(--brand-white);
-    --border: var(--brand-gray-light);
-    --input: var(--brand-gray-light);
-    --ring: var(--brand-green-dark);
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89.8%;
+    --input: 0 0% 89.8%;
+    --ring: 0 0% 3.9%;
     
     /* Chart Colors using brand palette */
-    --chart-1: var(--brand-green-dark);
-    --chart-2: var(--brand-green-medium);
-    --chart-3: var(--brand-green-light);
-    --chart-4: var(--brand-gray-dark);
-    --chart-5: var(--brand-gray-light);
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
     --radius: 0.5rem;
   }
   .dark {
     /* Brand Colors for Dark Theme */
-    --background: var(--brand-gray-dark);
-    --foreground: var(--brand-white);
-    --card: var(--brand-gray-dark);
-    --card-foreground: var(--brand-white);
-    --popover: var(--brand-gray-dark);
-    --popover-foreground: var(--brand-white);
-    --primary: var(--brand-green-light);
-    --primary-foreground: var(--brand-gray-dark);
-    --secondary: var(--brand-green-medium);
-    --secondary-foreground: var(--brand-gray-dark);
-    --accent: var(--brand-green-dark);
-    --accent-foreground: var(--brand-white);
-    --muted: var(--brand-green-dark);
-    --muted-foreground: var(--brand-gray-light);
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 98%;
+    --accent: 0 0% 14.9%;
+    --accent-foreground: 0 0% 98%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: var(--brand-white);
-    --border: var(--brand-green-dark);
-    --input: var(--brand-green-dark);
-    --ring: var(--brand-green-light);
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 14.9%;
+    --input: 0 0% 14.9%;
+    --ring: 0 0% 83.1%;
     
     /* Chart Colors for dark theme */
-    --chart-1: var(--brand-green-light);
-    --chart-2: var(--brand-green-medium);
-    --chart-3: var(--brand-gray-light);
-    --chart-4: var(--brand-green-dark);
-    --chart-5: var(--brand-white);
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
   }
 
   /* Font application based on locale */

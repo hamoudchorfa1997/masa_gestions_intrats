@@ -4,13 +4,15 @@ import { withAppLayout } from "@/components/layout/withAppLayout";
 import { useTranslation } from "react-i18next";
 import type { FormConfig } from "@/components/forms/types";
 import { useRouter } from "next/router";
-import { useBatchUpdatePhysical } from "@/lib/api/hooks/useInventory";
+import { useBatchCreatePhysical } from "@/lib/api/hooks/useInventory";
 import { useEntrepots } from "@/lib/api/hooks/useEntrepots";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
 import toast from "react-hot-toast";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { PERMISSIONS } from "@/constants/permissions";
+import Restricted from "@/components/restricted/Restricted";
 
 const schema = z.object({
   entrepotId: z.string().min(1, "L'entrepôt est requis"),
@@ -31,11 +33,11 @@ function AddPhysicalInventory() {
   const { t } = useTranslation();
   const formRef = useRef<any>(null);
   const router = useRouter();
-  const createMutation = useBatchUpdatePhysical();
+  const createMutation = useBatchCreatePhysical();
   const { data: entrepots, isLoading } = useEntrepots({ page: 1, limit: 100 });
 
   const formConfig: FormConfig = {
-    numberCols: 2,
+    numberCols: 1,
     groups: [
       {
         fields: [
@@ -55,10 +57,6 @@ function AddPhysicalInventory() {
             label: t("inventory.inventory_date"),
             isRequired: true,
           },
-        ],
-      },
-      {
-        fields: [
           {
             name: "products",
             type: "product",
@@ -114,11 +112,15 @@ function AddPhysicalInventory() {
     },
   };
 
-  return <FormBuilder ref={formRef} {...formConfig} />;
+  return (
+    <Restricted permission={PERMISSIONS.INVENTAIRE.CREATE}>
+      <FormBuilder ref={formRef} {...formConfig} />
+    </Restricted>
+  );
 }
 
 export default withAppLayout({
-  headerTitle: (t) => t("inventory.add_physical_inventory"),
+  headerTitle: (t) => t("inventaire.new_inventory"),
 })(AddPhysicalInventory);
 
 export async function getStaticProps({ locale }: GetStaticPropsContext) {

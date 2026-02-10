@@ -2,6 +2,10 @@
   "app": {
     "title": "نظام معلومات إدارة المدخلات الزراعية"
   },
+  "datePicker": {
+    "selectDate": "اختر تاريخاً",
+    "clearDate": "مسح التاريخ"
+  },
   "titleAr": "العنوان (بالعربية)",
   "titleFr": "العنوان (بالفرنسية)",
   "roleDetails": "تفاصيل الدور",
@@ -476,7 +480,7 @@
     "discrepancy": "الفرق",
     "discrepancy_percentage": "الفرق (%)",
     "status": "الحالة",
-    "last_inventory": "آخر جرد",
+    "last_inventory": "تاريخ الجرد",
     "last_recalculated": "آخر إعادة حساب",
     "recalculate": "إعادة الحساب",
     "import_physical": "استيراد الجرد الفعلي",
@@ -505,7 +509,6 @@
     "no_lots_found": "لم يتم العثور على دفعات",
     "import_modal_title": "استيراد الجرد الفعلي",
     "import_date": "تاريخ الجرد",
-    "inventory_date": "تاريخ الجرد",
     "import_file": "ملف CSV/Excel",
     "import_instructions": "يجب أن يحتوي الملف على الأعمدة: معرّف المنتج، معرّف المخزن، الكمية الفعلية",
     "import_success": "تم استيراد الجرد بنجاح",
@@ -548,7 +551,8 @@
     "comparison": "المقارنة",
     "results_title": "نتائج الجرد الفعلي",
     "theoretical_vs_physical": "النظري مقابل الفعلي",
-    "unit": "الوحدة"
+    "unit": "الوحدة",
+    "new_inventory": "جرد جديد"
   },
   "stockValuation": {
     "title": "تقييم المخزون",
