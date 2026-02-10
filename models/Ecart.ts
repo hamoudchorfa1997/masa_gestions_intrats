@@ -305,7 +305,7 @@ EcartSchema.index({
 });
 
 // Pre-save middleware to update status history
-EcartSchema.pre("save", function (next: any) {
+EcartSchema.pre("save", async function () {
   if (!this.isModified("status")) {
     return;
   }

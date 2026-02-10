@@ -96,12 +96,12 @@ function Receptions() {
   // 🔹 TABLE COLUMNS
   const columns = [
     {
-      header: t("letterCredit.campaign"),
+      header: t("common.letterCredit.campaign"),
       accessorKey: "campaign",
       cell: ({ row }: any) => row.original.campaign?.name ?? "-",
     },
     {
-      header: t("letterCredit.bank"),
+      header: t("lettreCredit.bank"),
       accessorKey: "bankName",
       cell: ({ row }: any) => row.original.letterOfCredit?.bankName ?? "-",
     },

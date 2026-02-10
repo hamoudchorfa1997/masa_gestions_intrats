@@ -26,6 +26,8 @@ interface Product {
 interface ProductAttribution {
   productId: string;
   fournisseurId: string;
+  quantity: number;
+  unitPrice: number;
 }
 
 interface AttribuerConsultationModalProps {
@@ -60,9 +62,7 @@ export function AttribuerConsultationModal({
       })
       .map((offer) => ({
         fournisseur:
-          typeof offer.fournisseurId === "object"
-            ? offer.fournisseurId
-            : null,
+          typeof offer.fournisseurId === "object" ? offer.fournisseurId : null,
         price: offer.price,
         documents: offer.documents,
       }))
@@ -74,13 +74,47 @@ export function AttribuerConsultationModal({
     fournisseurId: string,
   ) => {
     setAttributions((prev) => {
+      const product = products.find((p) => {
+        const pId =
+          typeof p.productId === "object" ? p.productId._id : p.productId;
+        return pId === productId;
+      });
+
+      const offer = productOffers.find((o) => {
+        const oProductId =
+          typeof o.productId === "object" ? o.productId._id : o.productId;
+        const oFournisseurId =
+          typeof o.fournisseurId === "object" ? o.fournisseurId._id : null;
+
+        return oProductId === productId && oFournisseurId === fournisseurId;
+      });
+
+      if (!product) {
+        console.error("Produit introuvable pour attribution");
+        return prev;
+      }
+
+      if (offer?.price == null) {
+        alert("Ce fournisseur n'a pas renseigné de prix pour ce produit");
+        return prev;
+      }
+
       const existing = prev.find((a) => a.productId === productId);
+
+      const newAttribution = {
+        productId,
+        fournisseurId,
+        quantity: product.quantity,
+        unitPrice: offer.price,
+      };
+
       if (existing) {
         return prev.map((a) =>
-          a.productId === productId ? { ...a, fournisseurId } : a,
+          a.productId === productId ? newAttribution : a,
         );
       }
-      return [...prev, { productId, fournisseurId }];
+
+      return [...prev, newAttribution];
     });
   };
 
@@ -145,7 +179,9 @@ export function AttribuerConsultationModal({
               {products && products.length > 0 ? (
                 <div className="space-y-6">
                   <p className="text-sm text-gray-600 mb-4">
-                    Sélectionnez le fournisseur pour chaque produit. Seuls les fournisseurs ayant soumis une offre pour le produit sont affichés.
+                    Sélectionnez le fournisseur pour chaque produit. Seuls les
+                    fournisseurs ayant soumis une offre pour le produit sont
+                    affichés.
                   </p>
 
                   {products.map((product, index) => {
@@ -211,7 +247,8 @@ export function AttribuerConsultationModal({
                                       )}
                                       {item.price && (
                                         <p className="text-sm text-green-700 font-medium mt-1">
-                                          Prix: {item.price.toLocaleString()} MRU
+                                          Prix: {item.price.toLocaleString()}{" "}
+                                          MRU
                                         </p>
                                       )}
                                     </div>
@@ -230,7 +267,9 @@ export function AttribuerConsultationModal({
                                           : "bg-gray-200 text-gray-700 hover:bg-gray-300"
                                       }`}
                                     >
-                                      {isSelected ? "Sélectionné" : "Sélectionner"}
+                                      {isSelected
+                                        ? "Sélectionné"
+                                        : "Sélectionner"}
                                     </button>
                                   </div>
                                 </div>
@@ -300,7 +339,10 @@ export function AttribuerConsultationModal({
                       Action Irréversible
                     </h3>
                     <p className="text-yellow-700 text-sm mb-4">
-                      Vous êtes sur le point d&apos;attribuer les fournisseurs pour chaque produit. Cette action changera le statut de la consultation en &quot;FERMÉ&quot; et ne pourra pas être annulée.
+                      Vous êtes sur le point d&apos;attribuer les fournisseurs
+                      pour chaque produit. Cette action changera le statut de la
+                      consultation en &quot;FERMÉ&quot; et ne pourra pas être
+                      annulée.
                     </p>
                     <div className="mt-4 space-y-2">
                       <p className="text-yellow-700 text-sm font-medium">
@@ -308,20 +350,38 @@ export function AttribuerConsultationModal({
                       </p>
                       <ul className="list-disc list-inside text-sm text-yellow-700 space-y-1">
                         {products.map((product) => {
-                          const productObj = typeof product.productId === "object" ? product.productId : null;
+                          const productObj =
+                            typeof product.productId === "object"
+                              ? product.productId
+                              : null;
                           if (!productObj) return null;
 
-                          const attribution = attributions.find((a) => a.productId === productObj._id);
+                          const attribution = attributions.find(
+                            (a) => a.productId === productObj._id,
+                          );
                           const offer = productOffers.find((o) => {
-                            const offerProductId = typeof o.productId === "object" ? o.productId._id : o.productId;
-                            const fournisseur = typeof o.fournisseurId === "object" ? o.fournisseurId : null;
-                            return offerProductId === productObj._id && fournisseur?._id === attribution?.fournisseurId;
+                            const offerProductId =
+                              typeof o.productId === "object"
+                                ? o.productId._id
+                                : o.productId;
+                            const fournisseur =
+                              typeof o.fournisseurId === "object"
+                                ? o.fournisseurId
+                                : null;
+                            return (
+                              offerProductId === productObj._id &&
+                              fournisseur?._id === attribution?.fournisseurId
+                            );
                           });
-                          const supplierName = typeof offer?.fournisseurId === "object" ? offer.fournisseurId.name : "";
+                          const supplierName =
+                            typeof offer?.fournisseurId === "object"
+                              ? offer.fournisseurId.name
+                              : "";
 
                           return (
                             <li key={productObj._id}>
-                              <strong>{productObj.nameFr}</strong> → {supplierName}
+                              <strong>{productObj.nameFr}</strong> →{" "}
+                              {supplierName}
                             </li>
                           );
                         })}
