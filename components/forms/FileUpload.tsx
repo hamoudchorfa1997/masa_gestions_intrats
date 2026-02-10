@@ -280,8 +280,7 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                   {pendingFiles.map((file, index) => (
                     <div
                       key={`pending-${index}`}
-                      className="flex items-center justify-between bg-yellow-50 px-3 py-2 rounded-lg border border-yellow-200"
-                    >
+                      className="flex items-center justify-between bg-yellow-50 px-3 py-2 rounded-lg border border-yellow-200">
                       <span className="text-sm text-gray-700 truncate flex-1">
                         {file.name}
                         <span className="text-xs text-yellow-600 ml-2">
@@ -299,16 +298,14 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                               mimeType: file.type,
                             })
                           }
-                          className="p-1 text-gray-400 hover:text-blue-500 transition-colors"
-                        >
+                          className="p-1 text-gray-400 hover:text-blue-500 transition-colors">
                           <Eye className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => removeFile(index)}
                           disabled={uploading}
-                          className="p-1 text-gray-400 hover:text-red-500 transition-colors disabled:opacity-50"
-                        >
+                          className="p-1 text-gray-400 hover:text-red-500 transition-colors disabled:opacity-50">
                           <X className="w-4 h-4" />
                         </button>
                       </div>
@@ -317,8 +314,7 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                   {files.map((fileUrl, index) => (
                     <div
                       key={`uploaded-${index}`}
-                      className="flex items-center justify-between bg-green-50 px-3 py-2 rounded-lg border border-green-200"
-                    >
+                      className="flex items-center justify-between bg-green-50 px-3 py-2 rounded-lg border border-green-200">
                       <span className="text-sm text-gray-700 truncate flex-1">
                         {fileUrl.split("/").pop()}
                         <span className="text-xs text-green-600 ml-2">
@@ -335,8 +331,7 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                               name: fileUrl.split("/").pop() || "file",
                             })
                           }
-                          className="p-1 text-gray-400 hover:text-blue-500 transition-colors"
-                        >
+                          className="p-1 text-gray-400 hover:text-blue-500 transition-colors">
                           <Eye className="w-4 h-4" />
                         </button>
                         <button
@@ -344,8 +339,7 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                           onClick={() =>
                             removeFile(index + pendingFiles.length)
                           }
-                          className="p-1 text-gray-400 hover:text-red-500 transition-colors"
-                        >
+                          className="p-1 text-gray-400 hover:text-red-500 transition-colors">
                           <X className="w-4 h-4" />
                         </button>
                       </div>
@@ -360,15 +354,17 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                 onDragLeave={handleDrag}
                 onDragOver={handleDrag}
                 onDrop={handleDrop}
+                onClick={() =>
+                  !disabled && !uploading && inputRef.current?.click()
+                }
                 className={`flex items-center justify-center w-full h-64 transition-colors rounded-lg border-2 border-dashed
     ${
       disabled || uploading
         ? "opacity-50 cursor-not-allowed bg-gray-50 border-gray-200"
         : dragActive
-          ? "bg-gray-100 border-blue-500"
-          : "bg-gray-50 border-gray-300 hover:bg-gray-100 hover:border-gray-400"
-    }`}
-              >
+          ? "bg-gray-100 border-blue-500 cursor-pointer"
+          : "bg-gray-50 border-gray-300 hover:bg-gray-100 hover:border-gray-400 cursor-pointer"
+    }`}>
                 <div className="flex flex-col items-center justify-center pt-5 pb-6 px-4 pointer-events-none">
                   <svg
                     className="w-8 h-8 mb-4 text-gray-500"
@@ -377,8 +373,7 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                     width="24"
                     height="24"
                     fill="none"
-                    viewBox="0 0 24 24"
-                  >
+                    viewBox="0 0 24 24">
                     <path
                       stroke="currentColor"
                       strokeLinecap="round"
