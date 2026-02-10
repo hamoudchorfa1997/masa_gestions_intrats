@@ -134,6 +134,13 @@ export const NAVBAR_ITEMS: NavItem[] = [
     permission: PERMISSIONS.USER.READ,
   },
   {
+    id: "ecarts",
+    label: "navigation.ecarts",
+    icon: "/icons/inventaire.svg",
+    href: "/ecarts",
+    permission: PERMISSIONS.ECARTS.READ,
+  },
+  {
     id: "settings",
     label: "navigation.settings",
     icon: "/icons/settings.svg",
