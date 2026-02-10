@@ -48,7 +48,7 @@ function Fournisseurs() {
         <div className="flex items-center gap-2">
           <button
             onClick={() =>
-              router.push(`/approvisionnement/fournisseurs/${row.original._id}`)
+              router.push(`/settings/fournisseurs/${row.original._id}`)
             }
             className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-600 transition-colors"
             title="Voir"

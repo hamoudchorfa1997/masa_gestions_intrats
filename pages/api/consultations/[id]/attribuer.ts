@@ -19,13 +19,19 @@ export default async function handler(
 
   const { id } = req.query;
   const { attributions } = req.body as { attributions: ProductAttribution[] };
-
+  console.log("Received attributions:", attributions);
   if (!id || typeof id !== "string") {
     return res.status(400).json({ message: "Invalid consultation ID" });
   }
 
-  if (!attributions || !Array.isArray(attributions) || attributions.length === 0) {
-    return res.status(400).json({ message: "Product attributions are required" });
+  if (
+    !attributions ||
+    !Array.isArray(attributions) ||
+    attributions.length === 0
+  ) {
+    return res
+      .status(400)
+      .json({ message: "Product attributions are required" });
   }
 
   try {
@@ -57,7 +63,9 @@ export default async function handler(
     }
 
     // Validate that all fournisseurs have submitted offers
-    const uniqueFournisseurIds = [...new Set(attributions.map(a => a.fournisseurId))];
+    const uniqueFournisseurIds = [
+      ...new Set(attributions.map((a) => a.fournisseurId)),
+    ];
     for (const fournisseurId of uniqueFournisseurIds) {
       const hasOffer = consultation.productOffers?.some((offer: any) => {
         const offerFournisseurId = offer.fournisseurId?.toString();
@@ -91,22 +99,24 @@ export default async function handler(
 
     // Mark product offers as selected based on attributions
     if (consultation.productOffers) {
-      consultation.productOffers = consultation.productOffers.map((offer: any) => {
-        const offerObj = offer.toObject ? offer.toObject() : offer;
-        const offerProductId = offerObj.productId?.toString();
-        const offerFournisseurId = offerObj.fournisseurId?.toString();
-        
-        const isSelected = attributions.some(
-          (attr) =>
-            attr.productId.toString() === offerProductId &&
-            attr.fournisseurId.toString() === offerFournisseurId
-        );
+      consultation.productOffers = consultation.productOffers.map(
+        (offer: any) => {
+          const offerObj = offer.toObject ? offer.toObject() : offer;
+          const offerProductId = offerObj.productId?.toString();
+          const offerFournisseurId = offerObj.fournisseurId?.toString();
 
-        return {
-          ...offerObj,
-          isSelected,
-        };
-      });
+          const isSelected = attributions.some(
+            (attr) =>
+              attr.productId.toString() === offerProductId &&
+              attr.fournisseurId.toString() === offerFournisseurId,
+          );
+
+          return {
+            ...offerObj,
+            isSelected,
+          };
+        },
+      );
     }
 
     // Set product attributions
