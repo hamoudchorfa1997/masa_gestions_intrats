@@ -49,3 +49,9 @@ export const RAPPROCHEMENT_STATUS = {
 } as const;
 export type RapprochementStatus =
   (typeof RAPPROCHEMENT_STATUS)[keyof typeof RAPPROCHEMENT_STATUS];
+
+export const INVENTAIRE_STATUS = {
+  OK: "OK",
+  EXCESS: "EXCESS",
+  SHORTAGE: "SHORTAGE",
+} as const;

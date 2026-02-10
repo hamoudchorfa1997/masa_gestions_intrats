@@ -1,11 +1,13 @@
 import apiClient from "../client";
 import { PaginatedResponse, PaginationParams } from "@/types/api";
 import { IInventory } from "@/models/Inventory";
-
+import { INVENTAIRE_STATUS } from "@/constants/status";
 interface InventoryParams extends PaginationParams {
   entrepotId?: string;
   productId?: string;
-  status?: string;
+  status?: keyof typeof INVENTAIRE_STATUS;
+  campaignId?: string;
+  inventoryAt?: string;
 }
 
 interface PhysicalInventoryItem {
@@ -21,10 +23,10 @@ interface InventorySynthesis {
   productName: string;
   theoreticalQuantity: number;
   physicalQuantity: number;
-  discrepancy: number;
-  discrepancyPercentage: number;
-  status: "OK" | "EXCESS" | "SHORTAGE";
-  lastInventoryAt?: Date;
+  ecart: number;
+  ecartPercentage: number;
+  status: keyof typeof INVENTAIRE_STATUS;
+  inventoryAt?: Date;
 }
 
 interface GlobalSynthesis {
@@ -58,20 +60,38 @@ export const inventoryService = {
   },
 
   // Recalculate theoretical inventory based on stock lots (FIFO)
-  recalculateTheoretical: async (entrepotId?: string) => {
-    const { data } = await apiClient.post<{ message: string; updated: number }>(
-      "/inventory/recalculate",
-      { entrepotId },
-    );
-    return data;
-  },
+  //   recalculateTheoretical: async (entrepotId?: string) => {
+  //     const { data } = await apiClient.post<{ message: string; updated: number }>(
+  //       "/inventory/recalculate",
+  //       { entrepotId },
+  //     );
+  //     return data;
+  //   },
 
   // Update physical inventory manually
-  updatePhysicalInventory: async (id: string, actualQuantity: number) => {
-    const { data } = await apiClient.patch<IInventory>(
-      `/inventory/${id}/physical`,
-      { actualQuantity },
-    );
+  //   updatePhysicalInventory: async (id: string, actualQuantity: number) => {
+  //     const { data } = await apiClient.patch<IInventory>(
+  //       `/inventory/${id}/physical`,
+  //       { actualQuantity },
+  //     );
+  //     return data;
+  //   },
+
+  // Batch update physical inventory
+  batchCreatePhysical: async (
+    items: Array<{
+      productId: string;
+      entrepotId: string;
+      actualQuantity: number;
+      comment?: string;
+    }>,
+    inventoryDate?: Date,
+  ) => {
+    const { data } = await apiClient.post<{
+      message: string;
+      created: number;
+      results: IInventory[];
+    }>("/inventory", { items, inventoryDate });
     return data;
   },
 

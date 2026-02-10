@@ -2,6 +2,10 @@
   "app": {
     "title": "نظام معلومات إدارة المدخلات الزراعية"
   },
+  "datePicker": {
+    "selectDate": "اختر تاريخاً",
+    "clearDate": "مسح التاريخ"
+  },
   "titleAr": "العنوان (بالعربية)",
   "titleFr": "العنوان (بالفرنسية)",
   "roleDetails": "تفاصيل الدور",
@@ -74,6 +78,8 @@
   "showAll": "عرض الكل",
   "hideAll": "إخفاء الكل",
   "search": "بحث",
+  "showing": "عرض",
+  "of": "من",
   "items": "عنصرًا",
   "beneficiaires": {
     "nni": "الرقم الوطني",
@@ -473,7 +479,7 @@
     "discrepancy": "الفرق",
     "discrepancy_percentage": "الفرق (%)",
     "status": "الحالة",
-    "last_inventory": "آخر جرد",
+    "last_inventory": "تاريخ الجرد",
     "last_recalculated": "آخر إعادة حساب",
     "recalculate": "إعادة الحساب",
     "import_physical": "استيراد الجرد الفعلي",
@@ -520,7 +526,32 @@
     "select_warehouse_first": "يرجى اختيار مخزن أولاً",
     "instructions": "التعليمات",
     "enter_physical_counts": "أدخل الكميات الفعلية المحسوبة لكل منتج. سيتم حساب الفروقات تلقائياً مقارنة بالكميات النظرية في النظام.",
-    "validate_inventory": "التحقق من الجرد"
+    "validate_inventory": "التحقق من الجرد",
+    "physical_inventory": "الجرد الفعلي",
+    "add_physical_inventory": "إضافة جرد فعلي",
+    "new_physical_inventory": "جرد فعلي جديد",
+    "select_campaign": "اختر حملة",
+    "all_campaigns": "كل الحملات",
+    "campaign": "الحملة",
+    "comment": "تعليق",
+    "add_comment": "إضافة تعليق",
+    "enter_comment": "أدخل تعليقاً",
+    "view_results": "عرض النتائج",
+    "inventory_date": "تاريخ الجرد",
+    "save_inventory": "حفظ الجرد",
+    "saving": "جاري الحفظ...",
+    "physical_count": "العد الفعلي",
+    "enter_quantity": "أدخل الكمية",
+    "no_products_in_warehouse": "لا توجد منتجات في هذا المخزن",
+    "please_select_warehouse": "يرجى اختيار مخزن",
+    "please_select_campaign": "يرجى اختيار حملة",
+    "inventory_saved_success": "تم حفظ الجرد الفعلي بنجاح",
+    "inventory_saved_error": "خطأ في حفظ الجرد",
+    "comparison": "المقارنة",
+    "results_title": "نتائج الجرد الفعلي",
+    "theoretical_vs_physical": "النظري مقابل الفعلي",
+    "unit": "الوحدة",
+    "new_inventory": "جرد جديد"
   },
   "stockValuation": {
     "title": "تقييم المخزون",
