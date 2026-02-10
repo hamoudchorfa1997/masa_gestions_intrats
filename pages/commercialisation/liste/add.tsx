@@ -177,7 +177,8 @@ function AddBeneficiaireCommercialisation() {
             </p>
             <button
               onClick={() => router.push("/commercialisation/liste")}
-              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
               Retour à la liste
             </button>
           </div>
@@ -209,7 +210,9 @@ function AddBeneficiaireCommercialisation() {
           <h1 className="text-xl font-semibold">{t("beneficiary.add")}</h1>
           {currentCampaign && (
             <div className="text-sm text-gray-600">
-              <span className="font-medium">{t("common.campaign")}:</span>{" "}
+              <span className="font-medium">
+                {t("common.campaign.agricole")}:
+              </span>{" "}
               {currentCampaign.name}
             </div>
           )}
