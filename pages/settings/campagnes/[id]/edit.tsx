@@ -18,7 +18,7 @@ function EditCampaign() {
   const isEditMode = Boolean(id);
 
   const { data: campaign, isLoading: campaignLoading } = useCampagne(
-    id as string
+    id as string,
   );
   const { data: products, isLoading: productsLoading } = useProducts();
   const updateMutation = useUpdateCampagne();
@@ -159,10 +159,10 @@ function EditCampaign() {
             loading: t("actions.loading_update"),
             success: t("actions.record_created"),
             error: t("actions.update_error"),
-          }
+          },
         );
 
-        router.push("/approvisionnement/campagnes");
+        router.push("/settings/campagnes");
       } catch (error) {
         console.error("Failed to update campaign", error);
       }
@@ -189,9 +189,8 @@ export default withAppLayout({
 })(EditCampaign);
 
 export async function getServerSideProps({ locale }: any) {
-  const { serverSideTranslations } = await import(
-    "next-i18next/serverSideTranslations"
-  );
+  const { serverSideTranslations } =
+    await import("next-i18next/serverSideTranslations");
 
   return {
     props: {

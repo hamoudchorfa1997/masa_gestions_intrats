@@ -51,17 +51,17 @@ function Fournisseurs() {
               router.push(`/approvisionnement/fournisseurs/${row.original._id}`)
             }
             className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-600 transition-colors"
-            title="Voir">
+            title="Voir"
+          >
             <Eye className="w-4 h-4" />
           </button>
           <button
             onClick={() =>
-              router.push(
-                `/approvisionnement/fournisseurs/${row.original._id}/edit`,
-              )
+              router.push(`/settings/fournisseurs/${row.original._id}/edit`)
             }
             className="bg-green-50 hover:bg-green-100 p-2 rounded-full text-green-600 transition-colors"
-            title="Modifier">
+            title="Modifier"
+          >
             <Edit className="w-4 h-4" />
           </button>
         </div>
