@@ -193,7 +193,7 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
     },
     {
       id: "actions",
-      header: t("common.actions"),
+      header: t("Actions"),
       cell: ({ row }: any) => {
         const rowId = row.original._id;
         const isDirty = !!editedRows[rowId];
