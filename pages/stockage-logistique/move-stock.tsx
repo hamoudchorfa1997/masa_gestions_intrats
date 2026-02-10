@@ -11,6 +11,8 @@ import { useMoveStock } from "@/lib/api/hooks/useStock";
 import { FormBuilder } from "@/components/forms";
 import type { FormConfig } from "@/components/forms/types";
 import z from "zod";
+import Restricted from "@/components/restricted/Restricted";
+import { PERMISSIONS } from "@/constants/permissions";
 
 const schema = z.object({
   sourceEntrepot: z.string().min(1, "L'entrepôt source est requis"),
@@ -63,7 +65,6 @@ function MoveStockPage() {
   }));
 
   const formConfig: FormConfig = {
-    numberCols: 2,
     groups: [
       {
         fields: [
@@ -143,7 +144,14 @@ function MoveStockPage() {
     },
   };
 
-  return <FormBuilder ref={formRef} {...formConfig} />;
+  return (
+    <Restricted
+      permission={PERMISSIONS.STOCKAGE_LOGISTIQUE.MOVE_STOCK}
+      showFallback={true}
+    >
+      <FormBuilder ref={formRef} {...formConfig} />
+    </Restricted>
+  );
 }
 
 export default withAppLayout({

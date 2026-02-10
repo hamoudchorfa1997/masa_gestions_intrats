@@ -82,6 +82,7 @@ export type ProductFieldConfig = BaseFieldProps & {
   extraColumns?: ExtraColumn[];
   withLots?: boolean;
   sourceEntrepotId?: string;
+  campaignProductIds?: string[]; // Filter to only show these product IDs
   product?: {
     label?: string;
     unit?: string;

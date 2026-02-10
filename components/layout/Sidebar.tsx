@@ -7,6 +7,8 @@ import { useRouter } from "next/router";
 import Image from "next/image";
 import { useSidebar } from "@/context/SidebarContext";
 import { NAVBAR_ITEMS, NavItem } from "@/constants/menu";
+import Restricted from "../restricted/Restricted";
+import { PERMISSIONS } from "@/constants/permissions";
 
 export const Sidebar = () => {
   const { t } = useTranslation();
@@ -79,58 +81,71 @@ export const Sidebar = () => {
               if (item.children) {
                 return (
                   <div key={item.id}>
-                    <button
-                      onClick={() => handleMenuToggle(item.id)}
-                      className={cn(
-                        "flex w-full items-center justify-between gap-3 px-2 py-3 text-sm font-medium transition-colors rounded",
-                        shouldHighlightParent
-                          ? `bg-gradient-to-r from-[rgba(106,154,11,0.17)] to-[rgba(255,255,255,0.17)] text-secondary ${borderClass} border-primary`
-                          : "text-gray-500 hover:bg-gray-50 hover:text-gray-900",
-                      )}>
-                      <div className="flex items-center gap-3">
-                        <Image
-                          src={item.icon}
-                          alt={item.id}
-                          width={20}
-                          height={20}
+                    <Restricted
+                      permissions={
+                        item.children
+                          .map((child) => child.permission)
+                          .filter(Boolean) as any
+                      }
+                    >
+                      <button
+                        onClick={() => handleMenuToggle(item.id)}
+                        className={cn(
+                          "flex w-full items-center justify-between gap-3 px-2 py-3 text-sm font-medium transition-colors rounded",
+                          shouldHighlightParent
+                            ? `bg-gradient-to-r from-[rgba(106,154,11,0.17)] to-[rgba(255,255,255,0.17)] text-secondary ${borderClass} border-primary`
+                            : "text-gray-500 hover:bg-gray-50 hover:text-gray-900",
+                        )}
+                      >
+                        <div className="flex items-center gap-3">
+                          <Image
+                            src={item.icon}
+                            alt={item.id}
+                            width={20}
+                            height={20}
+                            className={cn(
+                              "h-5 w-5",
+                              shouldHighlightParent
+                                ? "text-[#1A4D45]"
+                                : "text-gray-400",
+                            )}
+                          />
+                          {t(item.label)}
+                        </div>
+                        <ChevronDown
                           className={cn(
-                            "h-5 w-5",
+                            "h-4 w-4 transition-transform duration-200",
                             shouldHighlightParent
                               ? "text-[#1A4D45]"
                               : "text-gray-400",
+                            isMenuOpen && "rotate-180",
                           )}
                         />
-                        {t(item.label)}
-                      </div>
-                      <ChevronDown
-                        className={cn(
-                          "h-4 w-4 transition-transform duration-200",
-                          shouldHighlightParent
-                            ? "text-[#1A4D45]"
-                            : "text-gray-400",
-                          isMenuOpen && "rotate-180",
-                        )}
-                      />
-                    </button>
-
+                      </button>
+                    </Restricted>
                     {/* Children links */}
                     {isMenuOpen && (
                       <div className="pl-6 space-y-1 mt-1">
                         {item.children.map((child) => {
                           const isChildActive = pathname === child.href;
                           return (
-                            <Link
+                            <Restricted
+                              permission={child.permission}
                               key={child.id}
-                              href={child.href}
-                              className={cn(
-                                "flex items-center gap-3 px-2 py-3 text-sm transition-colors rounded",
-                                isChildActive
-                                  ? "bg-gradient-to-r from-[rgba(106,154,11,0.17)] to-[rgba(255,255,255,0.17)] text-secondary font-medium"
-                                  : "text-gray-500 hover:bg-gray-50 hover:text-gray-900",
-                              )}>
-                              <span className="w-3 h-3 bg-secondary rounded-full flex-shrink-0" />
-                              {t(child.label)}
-                            </Link>
+                            >
+                              <Link
+                                href={child.href}
+                                className={cn(
+                                  "flex items-center gap-3 px-2 py-3 text-sm transition-colors rounded",
+                                  isChildActive
+                                    ? "bg-gradient-to-r from-[rgba(106,154,11,0.17)] to-[rgba(255,255,255,0.17)] text-secondary font-medium"
+                                    : "text-gray-500 hover:bg-gray-50 hover:text-gray-900",
+                                )}
+                              >
+                                <span className="w-3 h-3 bg-secondary rounded-full flex-shrink-0" />
+                                {t(child.label)}
+                              </Link>
+                            </Restricted>
                           );
                         })}
                       </div>
@@ -141,29 +156,32 @@ export const Sidebar = () => {
 
               // Regular link item
               return (
-                <Link
-                  key={item.id}
-                  href={item.href || "#"}
-                  className={cn(
-                    "flex items-center gap-3 px-2 py-3 text-sm font-medium transition-colors rounded",
-                    isItemActive
-                      ? `bg-gradient-to-r from-[rgba(106,154,11,0.17)] to-[rgba(255,255,255,0.17)] text-secondary ${borderClass} border-primary`
-                      : "text-gray-500 hover:bg-gray-50 hover:text-gray-900",
-                  )}>
-                  <Image
-                    src={item.icon}
-                    alt={item.id}
-                    width={20}
-                    height={20}
+                <Restricted permission={item.permission} key={item.id}>
+                  <Link
+                    key={item.id}
+                    href={item.href || "#"}
                     className={cn(
-                      "h-5 w-5",
-                      shouldHighlightParent
-                        ? "text-[#1A4D45]"
-                        : "text-gray-400",
+                      "flex items-center gap-3 px-2 py-3 text-sm font-medium transition-colors rounded",
+                      isItemActive
+                        ? `bg-gradient-to-r from-[rgba(106,154,11,0.17)] to-[rgba(255,255,255,0.17)] text-secondary ${borderClass} border-primary`
+                        : "text-gray-500 hover:bg-gray-50 hover:text-gray-900",
                     )}
-                  />
-                  {t(item.label)}
-                </Link>
+                  >
+                    <Image
+                      src={item.icon}
+                      alt={item.id}
+                      width={20}
+                      height={20}
+                      className={cn(
+                        "h-5 w-5",
+                        shouldHighlightParent
+                          ? "text-[#1A4D45]"
+                          : "text-gray-400",
+                      )}
+                    />
+                    {t(item.label)}
+                  </Link>
+                </Restricted>
               );
             })}
         </div>

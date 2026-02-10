@@ -3,6 +3,7 @@ import { Table } from "@/components/tables";
 import { Eye, Plus } from "lucide-react";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { useTranslation } from "next-i18next";
 import { useState } from "react";
 
 import {
@@ -27,6 +28,7 @@ import { toast } from "@/hooks/use-toast";
 
 function Consultations() {
   const router = useRouter();
+  const { t } = useTranslation("common");
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -57,13 +59,13 @@ function Consultations() {
       try {
         await deleteMutation.mutateAsync(consultationToDelete);
         toast({
-          title: "Succès",
-          description: "Consultation supprimée avec succès",
+          title: t("consultations.success"),
+          description: t("consultations.deletedSuccessfully"),
         });
       } catch (error) {
         toast({
-          title: "Erreur",
-          description: "Erreur lors de la suppression",
+          title: t("consultations.error"),
+          description: t("consultations.deleteError"),
           variant: "destructive",
         });
       }
@@ -74,7 +76,7 @@ function Consultations() {
 
   const columns = [
     {
-      header: "Campagne Agricole",
+      header: t("consultations.agriculturalCampaign"),
       accessorKey: "besoinsId",
       cell: ({ row }: any) => {
         const besoin = row.original.besoinsId;
@@ -88,7 +90,7 @@ function Consultations() {
       },
     },
     {
-      header: "Date de Lancement",
+      header: t("consultations.launchDate"),
       accessorKey: "launchDateAt",
       cell: ({ row }: any) =>
         row.original.launchDateAt
@@ -96,7 +98,7 @@ function Consultations() {
           : "-",
     },
     {
-      header: "Date d'Ouverture",
+      header: t("consultations.openingDate"),
       accessorKey: "submissionOpeningDateAt",
       cell: ({ row }: any) =>
         row.original.submissionOpeningDateAt
@@ -104,7 +106,7 @@ function Consultations() {
           : "-",
     },
     {
-      header: "Statut",
+      header: t("consultations.status"),
       accessorKey: "status",
       cell: ({ row }: any) => (
         <span
@@ -116,12 +118,16 @@ function Consultations() {
                 : "bg-yellow-100 text-yellow-800"
           }`}
         >
-          {row.original.status}
+          {row.original.status === "CLOSED"
+            ? t("consultations.closed")
+            : row.original.status === "CANCELLED"
+              ? t("consultations.cancelled")
+              : t("consultations.open")}
         </span>
       ),
     },
     {
-      header: "Actions",
+      header: t("consultations.actions"),
       accessorKey: "actions",
       cell: ({ row }: any) => (
         <div className="flex items-center gap-2">
@@ -132,7 +138,7 @@ function Consultations() {
               )
             }
             className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 transition-colors"
-            title="Voir"
+            title={t("consultations.view")}
           >
             <Eye className="w-4 h-4" />
           </button>
@@ -144,7 +150,7 @@ function Consultations() {
                 )
               }
               className="bg-green-50 hover:bg-green-100 p-2 rounded-full text-green-600 transition-colors"
-              title="Ajouter une offre"
+              title={t("consultations.addOffer")}
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -152,7 +158,7 @@ function Consultations() {
           <button
             onClick={() => handleDeleteClick(row.original._id)}
             className="bg-red-50 hover:bg-red-100 p-2 rounded-full text-red-500 transition-colors"
-            title="Supprimer"
+            title={t("consultations.delete")}
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -178,7 +184,7 @@ function Consultations() {
         <div className="mb-6">
           {/* Title - outside the card, matching layout color */}
           <h2 className="text-primary font-semibold text-lg mb-3">
-            Nouvelle demande
+            {t("consultations.newRequest")}
           </h2>
 
           <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden relative">
@@ -194,18 +200,18 @@ function Consultations() {
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
                   <p className="text-gray-600 text-sm">
-                    <span className="text-gray-500">Campagne Agricole</span>
+                    <span className="text-gray-500">{t("consultations.agriculturalCampaign")}</span>
                     <span className="mx-2">:</span>
                     <span className="font-medium text-gray-800">
                       {launchedCampaigns.data[0].campaignId &&
                       typeof launchedCampaigns.data[0].campaignId === "object"
                         ? // @ts-ignore
                           launchedCampaigns.data[0].campaignId?.name
-                        : "Campagne"}
+                        : t("consultations.campaign")}
                     </span>
                   </p>
                   <p className="text-gray-600 text-sm">
-                    <span className="text-gray-500">Date de livraison</span>
+                    <span className="text-gray-500">{t("consultations.deliveryDate")}</span>
                     <span className="mx-2">:</span>
                     <span className="font-medium text-gray-800">
                       {format(
@@ -226,7 +232,7 @@ function Consultations() {
                   }
                   className="bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-6 py-2 rounded text-sm font-medium transition-colors"
                 >
-                  Consulter
+                  {t("consultations.consult")}
                 </button>
               </div>
             </div>
@@ -252,10 +258,9 @@ function Consultations() {
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Confirmer la suppression</DialogTitle>
+            <DialogTitle>{t("consultations.confirmDelete")}</DialogTitle>
             <DialogDescription>
-              Êtes-vous sûr de vouloir supprimer cette consultation ? Cette
-              action est irréversible.
+              {t("consultations.deleteConfirmMessage")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -263,14 +268,14 @@ function Consultations() {
               variant="outline"
               onClick={() => setDeleteDialogOpen(false)}
             >
-              Annuler
+              {t("consultations.cancel")}
             </Button>
             <Button
               variant="destructive"
               onClick={handleConfirmDelete}
               className="bg-red-600 hover:bg-red-700"
             >
-              Supprimer
+              {t("consultations.delete")}
             </Button>
           </DialogFooter>
         </DialogContent>

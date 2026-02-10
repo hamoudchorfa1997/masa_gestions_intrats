@@ -3,17 +3,20 @@ import { Controller, useWatch, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Skeleton } from "../ui/skeleton";
 import { ExtraColumn } from "./types";
+import { useMemo } from "react";
 
 interface ProductFieldProps {
   control: any;
   register: any;
   extraColumns?: ExtraColumn[];
+  campaignProductIds?: string[]; // Optional: filter to only show these product IDs
 }
 
 export function ProductField({
   control,
   register,
   extraColumns = [],
+  campaignProductIds,
 }: ProductFieldProps) {
   const { t } = useTranslation();
   const { data: products, isLoading } = useProducts();
@@ -25,8 +28,19 @@ export function ProductField({
     defaultValue: [],
   });
 
+  // Filter products by campaign if campaignProductIds is provided
+  const filteredProducts = useMemo(() => {
+    if (!products?.data) return [];
+    if (!campaignProductIds || campaignProductIds.length === 0) {
+      return products.data;
+    }
+    return products.data.filter((p: any) => 
+      campaignProductIds.includes(p._id?.toString() || p._id)
+    );
+  }, [products, campaignProductIds]);
+
   if (isLoading) return <Skeleton className="h-40 w-full" />;
-  if (!products)
+  if (!products || filteredProducts.length === 0)
     return <p className="text-sm text-gray-500">{t("common.no_data")}</p>;
 
   // Calcul dynamique du nombre de colonnes (Produit + Quantité + Colonnes extra)
@@ -56,7 +70,7 @@ export function ProductField({
       </div>
 
       {/* LISTE PRODUITS */}
-      {products.data.map((p: any, index: number) => {
+      {filteredProducts.map((p: any, index: number) => {
         const isSelected = selectedProducts?.[index]?.selected;
 
         return (

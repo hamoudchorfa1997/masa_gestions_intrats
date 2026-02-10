@@ -169,7 +169,7 @@ function ViewReception() {
             {t("Lots créés")} (Traçabilité)
           </h2>
           <CreatedLots
-            lots={reception.createdLots}
+            lots={reception.createdLots as any}
             products={reception.receivedProducts.map((p: any) => p.product)}
           />
         </div>

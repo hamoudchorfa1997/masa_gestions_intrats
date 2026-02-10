@@ -51,19 +51,17 @@ function Fournisseurs() {
               router.push(`/approvisionnement/fournisseurs/${row.original._id}`)
             }
             className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-600 transition-colors"
-            title="Voir"
-          >
+            title="Voir">
             <Eye className="w-4 h-4" />
           </button>
           <button
             onClick={() =>
               router.push(
-                `/approvisionnement/fournisseurs/${row.original._id}/edit`
+                `/approvisionnement/fournisseurs/${row.original._id}/edit`,
               )
             }
             className="bg-green-50 hover:bg-green-100 p-2 rounded-full text-green-600 transition-colors"
-            title="Modifier"
-          >
+            title="Modifier">
             <Edit className="w-4 h-4" />
           </button>
         </div>
@@ -82,12 +80,19 @@ function Fournisseurs() {
         isSearchable={true}
         pageSizeOptions={[5, 10, 20]}
         pagination={
-          data?.pagination || {
-            pageSize: pageSize,
-            page: page,
-            total: 0,
-            totalPages: 0,
-          }
+          data?.pagination
+            ? {
+                page: data.pagination.page,
+                pageSize: data.pagination.limit,
+                total: data.pagination.total,
+                totalPages: data.pagination.totalPages,
+              }
+            : {
+                pageSize: pageSize,
+                page: page,
+                total: 0,
+                totalPages: 0,
+              }
         }
         onPageChange={(newPage) => setPage(newPage)}
         onPageSizeChange={(newSize) => {
@@ -95,7 +100,7 @@ function Fournisseurs() {
           setPage(1);
         }}
         onSearchChange={(searchTerm) => setSearch(searchTerm)}
-        isLoading={isLoading}
+        loading={isLoading}
       />
     </div>
   );

@@ -1,12 +1,15 @@
-const { i18n } = require("./next-i18next.config");
+import path from "path";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // output: 'export',
-  eslint: {
-    ignoreDuringBuilds: true,
+  i18n: {
+    defaultLocale: "fr",
+    locales: ["fr", "ar"],
+    localeDetection: false,
   },
-  i18n,
+  typescript: {
+    tsconfigPath: "./tsconfig.json",
+  },
   async rewrites() {
     return [
       {

@@ -3,7 +3,6 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "next-i18next";
 import { GetServerSidePropsContext, GetStaticPropsContext } from "next";
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/router";
 import { getServerSession } from "next-auth";
@@ -223,8 +222,6 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   }
 
   return {
-    props: {
-      ...(await serverSideTranslations(context.locale ?? "fr", ["common"])),
-    },
+    props: {},
   };
 }

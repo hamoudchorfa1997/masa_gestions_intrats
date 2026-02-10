@@ -2,7 +2,7 @@ import { withAppLayout } from "@/components/layout/withAppLayout";
 import { GetServerSidePropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { getServerSession } from "next-auth";
-import authOptions from "./api/auth/[...nextauth]";
+import { authOptions } from "@/lib/auth/config";
 
 function Home() {
   return <div>Home Page Content</div>;

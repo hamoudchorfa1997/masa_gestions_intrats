@@ -5,6 +5,7 @@ import {
 } from "@/lib/api/hooks/useConsultations";
 import { GetServerSidePropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { useTranslation } from "next-i18next";
 import { useRouter } from "next/router";
 import { format } from "date-fns";
 import {
@@ -26,6 +27,7 @@ import { useToast } from "@/hooks/use-toast";
 
 function ConsultationDetails() {
   const router = useRouter();
+  const { t } = useTranslation("common");
   const { id } = router.query;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedOffer, setSelectedOffer] = useState<any>(null);
@@ -50,15 +52,15 @@ function ConsultationDetails() {
         });
         setIsModalOpen(false);
         toast({
-          title: "Succès",
-          description: "Consultation attribuée avec succès!",
+          title: t("consultations.success"),
+          description: t("consultations.attributedSuccessfully"),
         });
       } catch (error: any) {
         toast({
-          title: "Erreur",
+          title: t("consultations.error"),
           description:
             error?.response?.data?.message ||
-            "Erreur lors de l'attribution de la consultation",
+            t("consultations.attributionError"),
           variant: "destructive",
         });
       }
@@ -68,7 +70,7 @@ function ConsultationDetails() {
   if (isLoading) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p>Chargement...</p>
+        <p>{t("consultations.loading")}</p>
       </div>
     );
   }
@@ -76,7 +78,7 @@ function ConsultationDetails() {
   if (!consultation) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p>Consultation non trouvée</p>
+        <p>{t("consultations.consultationNotFound")}</p>
       </div>
     );
   }
@@ -96,12 +98,12 @@ function ConsultationDetails() {
       string,
       { bg: string; text: string; label: string }
     > = {
-      OPEN: { bg: "bg-blue-100", text: "text-blue-800", label: "Ouvert" },
-      CLOSED: { bg: "bg-green-100", text: "text-green-800", label: "Fermé" },
+      OPEN: { bg: "bg-blue-100", text: "text-blue-800", label: t("consultations.open") },
+      CLOSED: { bg: "bg-green-100", text: "text-green-800", label: t("consultations.closed") },
       CANCELLED: {
         bg: "bg-red-100",
         text: "text-red-800",
-        label: "Annulé",
+        label: t("consultations.cancelled"),
       },
     };
 
@@ -113,8 +115,7 @@ function ConsultationDetails() {
 
     return (
       <span
-        className={`px-3 py-1 rounded-full text-sm font-medium ${config.bg} ${config.text}`}
-      >
+        className={`px-3 py-1 rounded-full text-sm font-medium ${config.bg} ${config.text}`}>
         {config.label}
       </span>
     );
@@ -127,10 +128,9 @@ function ConsultationDetails() {
         <Button
           variant="outline"
           onClick={() => router.push("/approvisionnement/consultations")}
-          className="flex items-center gap-2"
-        >
+          className="flex items-center gap-2">
           <ArrowLeft className="w-4 h-4" />
-          Retour
+          {t("consultations.back")}
         </Button>
         <div className="flex items-center gap-3">
           {consultation.status === "OPEN" &&
@@ -138,10 +138,9 @@ function ConsultationDetails() {
             consultation.productOffers.length > 0 && (
               <Button
                 onClick={() => setIsModalOpen(true)}
-                className="bg-green-600 hover:bg-green-700 flex items-center gap-2"
-              >
+                className="bg-green-600 hover:bg-green-700 flex items-center gap-2">
                 <Award className="w-4 h-4" />
-                Attribuer la consultation
+                {t("consultations.assignConsultation")}
               </Button>
             )}
           {getStatusBadge(consultation.status)}
@@ -152,7 +151,7 @@ function ConsultationDetails() {
       <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
         <div className="bg-gradient-to-r from-[#2E7D32] to-[#1B5E20] px-6 py-4">
           <h1 className="text-xl font-semibold text-white">
-            Détails de la Consultation
+            {t("consultations.details")}
           </h1>
         </div>
 
@@ -161,17 +160,17 @@ function ConsultationDetails() {
           <div>
             <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <FileText className="w-5 h-5 text-[#2E7D32]" />
-              Informations de la Campagne
+              {t("consultations.campaignInformation")}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
               <div>
-                <p className="text-sm text-gray-600">Campagne Agricole</p>
+                <p className="text-sm text-gray-600">{t("consultations.agriculturalCampaign")}</p>
                 <p className="font-semibold text-gray-900">
                   {campaign?.name || "N/A"}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-gray-600">Date de livraison</p>
+                <p className="text-sm text-gray-600">{t("consultations.deliveryDate")}</p>
                 <p className="font-semibold text-gray-900">
                   {besoin?.deliveryDeadlineAt
                     ? format(new Date(besoin.deliveryDeadlineAt), "dd/MM/yyyy")
@@ -180,7 +179,7 @@ function ConsultationDetails() {
               </div>
               {besoin?.justification && (
                 <div className="md:col-span-2">
-                  <p className="text-sm text-gray-600">Justification</p>
+                  <p className="text-sm text-gray-600">{t("consultations.justification")}</p>
                   <p className="font-semibold text-gray-900">
                     {besoin.justification}
                   </p>
@@ -193,14 +192,14 @@ function ConsultationDetails() {
           <div>
             <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <Calendar className="w-5 h-5 text-[#2E7D32]" />
-              Dates de la Consultation
+              {t("consultations.consultationDates")}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="bg-blue-50 p-4 rounded-lg">
                 <div className="flex items-center gap-2 mb-2">
                   <Clock className="w-4 h-4 text-blue-600" />
                   <p className="text-sm font-medium text-blue-900">
-                    Date de Lancement
+                    {t("consultations.launchDate")}
                   </p>
                 </div>
                 <p className="text-lg font-semibold text-blue-900">
@@ -214,7 +213,7 @@ function ConsultationDetails() {
                 <div className="flex items-center gap-2 mb-2">
                   <Clock className="w-4 h-4 text-green-600" />
                   <p className="text-sm font-medium text-green-900">
-                    Date d'Ouverture
+                    {t("consultations.openingDate")}
                   </p>
                 </div>
                 <p className="text-lg font-semibold text-green-900">
@@ -231,7 +230,7 @@ function ConsultationDetails() {
                 <div className="flex items-center gap-2 mb-2">
                   <Clock className="w-4 h-4 text-purple-600" />
                   <p className="text-sm font-medium text-purple-900">
-                    Heure d'Ouverture
+                    {t("consultations.openingTime")}
                   </p>
                 </div>
                 <p className="text-lg font-semibold text-purple-900">
@@ -250,7 +249,7 @@ function ConsultationDetails() {
           <div>
             <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <Users className="w-5 h-5 text-[#2E7D32]" />
-              Fournisseurs Invités
+              {t("consultations.invitedSuppliers")}
             </h2>
             {consultation.invitedFournisseurs &&
             Array.isArray(consultation.invitedFournisseurs) &&
@@ -260,8 +259,7 @@ function ConsultationDetails() {
                   (fournisseur: any, index: number) => (
                     <div
                       key={index}
-                      className="bg-gradient-to-br from-gray-50 to-gray-100 p-4 rounded-lg border border-gray-200"
-                    >
+                      className="bg-gradient-to-br from-gray-50 to-gray-100 p-4 rounded-lg border border-gray-200">
                       <p className="font-semibold text-gray-900">
                         {typeof fournisseur === "object"
                           ? fournisseur.name || "N/A"
@@ -278,7 +276,7 @@ function ConsultationDetails() {
                 )}
               </div>
             ) : (
-              <p className="text-gray-500 italic">Aucun fournisseur invité</p>
+              <p className="text-gray-500 italic">{t("consultations.noInvitedSuppliers")}</p>
             )}
           </div>
 
@@ -288,23 +286,23 @@ function ConsultationDetails() {
             besoin.products.length > 0 && (
               <div>
                 <h2 className="text-lg font-semibold text-gray-900 mb-4">
-                  Produits Demandés
+                  {t("consultations.requestedProducts")}
                 </h2>
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse">
                     <thead>
                       <tr className="bg-[#2E7D32] text-white">
                         <th className="text-left px-4 py-3 text-sm font-medium">
-                          Produit
+                          {t("consultations.product")}
                         </th>
                         <th className="text-left px-4 py-3 text-sm font-medium">
-                          Quantité
+                          {t("consultations.quantity")}
                         </th>
                         {consultation.status === "CLOSED" &&
                           consultation.productAttributions &&
                           consultation.productAttributions.length > 0 && (
                             <th className="text-left px-4 py-3 text-sm font-medium">
-                              Fournisseur Attribué
+                              {t("consultations.assignedSupplier")}
                             </th>
                           )}
                       </tr>
@@ -319,8 +317,9 @@ function ConsultationDetails() {
                               attr.productId === product.productId?._id,
                           );
                         const assignedSupplier =
-                          typeof attribution?.fournisseurId === "object"
-                            ? attribution.fournisseurId
+                          typeof attribution?.fournisseurId === "object" &&
+                          attribution.fournisseurId !== null
+                            ? (attribution.fournisseurId as { name?: string })
                             : null;
 
                         return (
@@ -328,8 +327,7 @@ function ConsultationDetails() {
                             key={index}
                             className={
                               index % 2 === 0 ? "bg-white" : "bg-gray-50"
-                            }
-                          >
+                            }>
                             <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
                               {product.productId?.nameFr ||
                                 product.productId?.name ||
@@ -343,13 +341,13 @@ function ConsultationDetails() {
                               consultation.productAttributions &&
                               consultation.productAttributions.length > 0 && (
                                 <td className="px-4 py-3 text-sm border-b border-gray-200">
-                                  {assignedSupplier ? (
+                                  {assignedSupplier && assignedSupplier.name ? (
                                     <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
                                       {assignedSupplier.name}
                                     </span>
                                   ) : (
                                     <span className="text-gray-500 italic">
-                                      Non attribué
+                                      {t("consultations.notAssigned")}
                                     </span>
                                   )}
                                 </td>
@@ -367,7 +365,7 @@ function ConsultationDetails() {
           <div>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold text-gray-900">
-                Offres Reçues
+                {t("consultations.receivedOffers")}
               </h2>
               {consultation.status === "OPEN" && (
                 <Button
@@ -376,9 +374,8 @@ function ConsultationDetails() {
                       `/approvisionnement/consultations/${consultation._id}/add-offer`,
                     )
                   }
-                  className="bg-[#2E7D32] hover:bg-[#1B5E20]"
-                >
-                  + Ajouter une offre
+                  className="bg-[#2E7D32] hover:bg-[#1B5E20]">
+                  + {t("consultations.addOffer")}
                 </Button>
               )}
             </div>
@@ -423,14 +420,12 @@ function ConsultationDetails() {
                       return (
                         <div
                           key={index}
-                          className="border border-gray-200 rounded-lg overflow-hidden"
-                        >
+                          className="border border-gray-200 rounded-lg overflow-hidden">
                           <div
-                            className={`bg-gradient-to-r ${gradientClass} px-4 py-3`}
-                          >
+                            className={`bg-gradient-to-r ${gradientClass} px-4 py-3`}>
                             <h3 className="text-white font-semibold">
                               {supplierGroup.supplier?.name ||
-                                "Fournisseur inconnu"}
+                                t("consultations.unknownSupplier")}
                             </h3>
                             {supplierGroup.supplier?.email && (
                               <p className="text-green-100 text-sm">
@@ -443,19 +438,19 @@ function ConsultationDetails() {
                               <thead>
                                 <tr className="bg-gray-50 border-b border-gray-200">
                                   <th className="text-left px-4 py-2 text-xs font-medium text-gray-600">
-                                    Produit
+                                    {t("consultations.product")}
                                   </th>
                                   <th className="text-left px-4 py-2 text-xs font-medium text-gray-600">
-                                    Prix Unitaire
+                                    {t("consultations.unitPrice")}
                                   </th>
                                   <th className="text-left px-4 py-2 text-xs font-medium text-gray-600">
-                                    Documents
+                                    {t("consultations.documents")}
                                   </th>
                                   <th className="text-left px-4 py-2 text-xs font-medium text-gray-600">
-                                    Statut
+                                    {t("consultations.status")}
                                   </th>
                                   <th className="text-center px-4 py-2 text-xs font-medium text-gray-600">
-                                    Actions
+                                    {t("consultations.actions")}
                                   </th>
                                 </tr>
                               </thead>
@@ -473,8 +468,7 @@ function ConsultationDetails() {
                                           prodIndex % 2 === 0
                                             ? "bg-white"
                                             : "bg-gray-50"
-                                        }
-                                      >
+                                        }>
                                         <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
                                           {product?.nameFr ||
                                             product?.name ||
@@ -483,29 +477,29 @@ function ConsultationDetails() {
                                         <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
                                           {productOffer.price
                                             ? `${productOffer.price.toLocaleString()} MRU`
-                                            : "Non spécifié"}
+                                            : t("consultations.notSpecified")}
                                         </td>
                                         <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
                                           {productOffer.documents &&
                                           productOffer.documents.length > 0 ? (
                                             <span className="text-blue-600">
                                               {productOffer.documents.length}{" "}
-                                              document(s)
+                                              {t("consultations.document")}
                                             </span>
                                           ) : (
                                             <span className="text-gray-400">
-                                              Aucun
+                                              {t("consultations.none")}
                                             </span>
                                           )}
                                         </td>
                                         <td className="px-4 py-3 text-sm border-b border-gray-200">
                                           {productOffer.isSelected ? (
                                             <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                                              ✓ Sélectionné
+                                              {t("consultations.selected")}
                                             </span>
                                           ) : (
                                             <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs font-medium">
-                                              En attente
+                                              {t("consultations.pending")}
                                             </span>
                                           )}
                                         </td>
@@ -514,9 +508,10 @@ function ConsultationDetails() {
                                             <Button
                                               variant="ghost"
                                               size="sm"
-                                              onClick={() => setSelectedOffer(productOffer)}
-                                              className="text-[#2E7D32] hover:text-[#1B5E20] hover:bg-green-50"
-                                            >
+                                              onClick={() =>
+                                                setSelectedOffer(productOffer)
+                                              }
+                                              className="text-[#2E7D32] hover:text-[#1B5E20] hover:bg-green-50">
                                               <Eye className="w-4 h-4" />
                                             </Button>
                                           </div>
@@ -537,8 +532,7 @@ function ConsultationDetails() {
             ) : (
               <div className="text-center py-8 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
                 <p className="text-gray-500 mb-4">
-                  Aucune offre n&apos;a encore été soumise pour cette
-                  consultation
+                  {t("consultations.noOffersYet")}
                 </p>
                 {consultation.status === "OPEN" && (
                   <Button
@@ -547,9 +541,8 @@ function ConsultationDetails() {
                         `/approvisionnement/consultations/${consultation._id}/add-offer`,
                       )
                     }
-                    className="bg-[#2E7D32] hover:bg-[#1B5E20]"
-                  >
-                    + Ajouter la première offre
+                    className="bg-[#2E7D32] hover:bg-[#1B5E20]">
+                    {t("consultations.addFirstOffer")}
                   </Button>
                 )}
               </div>
@@ -562,180 +555,178 @@ function ConsultationDetails() {
       <AttribuerConsultationModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        productOffers={consultation.productOffers || []}
-        products={besoin?.products || []}
+        productOffers={(consultation.productOffers || []) as any}
+        products={(besoin?.products || []) as any}
         onConfirm={handleConfirmAttribution}
         isLoading={attribuerMutation.isPending}
       />
 
       {/* Offer Details Modal */}
-      {selectedOffer && mounted && createPortal(
-        <div 
-          className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-[9999] p-4"
-          onClick={() => setSelectedOffer(null)}
-        >
-          <div 
-            className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header */}
-            <div className="bg-gradient-to-r from-[#2E7D32] to-[#388E3C] px-6 py-4 sticky top-0">
-              <h2 className="text-xl font-semibold text-white">
-                Détails de l'Offre
-              </h2>
-            </div>
+      {selectedOffer &&
+        mounted &&
+        createPortal(
+          <div
+            className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-[9999] p-4"
+            onClick={() => setSelectedOffer(null)}>
+            <div
+              className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}>
+              {/* Modal Header */}
+              <div className="bg-gradient-to-r from-[#2E7D32] to-[#388E3C] px-6 py-4 sticky top-0">
+                <h2 className="text-xl font-semibold text-white">
+                  {t("consultations.offerDetails")}
+                </h2>
+              </div>
 
-            {/* Modal Content */}
-            <div className="p-6 space-y-6">
-              {/* Supplier Information */}
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h3 className="text-sm font-medium text-gray-600 mb-3">
-                  Fournisseur
-                </h3>
-                <div className="space-y-2">
-                  <p className="text-lg font-semibold text-gray-900">
-                    {typeof selectedOffer.fournisseurId === "object"
-                      ? selectedOffer.fournisseurId.name
-                      : "N/A"}
+              {/* Modal Content */}
+              <div className="p-6 space-y-6">
+                {/* Supplier Information */}
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <h3 className="text-sm font-medium text-gray-600 mb-3">
+                    {t("consultations.supplier")}
+                  </h3>
+                  <div className="space-y-2">
+                    <p className="text-lg font-semibold text-gray-900">
+                      {typeof selectedOffer.fournisseurId === "object"
+                        ? selectedOffer.fournisseurId.name
+                        : "N/A"}
+                    </p>
+                    {typeof selectedOffer.fournisseurId === "object" && (
+                      <>
+                        {selectedOffer.fournisseurId.email && (
+                          <p className="text-sm text-gray-600">
+                            <span className="font-medium">{t("consultations.email")}:</span>{" "}
+                            {selectedOffer.fournisseurId.email}
+                          </p>
+                        )}
+                        {selectedOffer.fournisseurId.address && (
+                          <p className="text-sm text-gray-600">
+                            <span className="font-medium">{t("consultations.address")}:</span>{" "}
+                            {selectedOffer.fournisseurId.address}
+                          </p>
+                        )}
+                        {selectedOffer.fournisseurId.country && (
+                          <p className="text-sm text-gray-600">
+                            <span className="font-medium">{t("consultations.country")}:</span>{" "}
+                            {selectedOffer.fournisseurId.country}
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* Product Information */}
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <h3 className="text-sm font-medium text-gray-600 mb-3">
+                    {t("consultations.product")}
+                  </h3>
+                  <div className="space-y-2">
+                    <p className="text-lg font-semibold text-gray-900">
+                      {typeof selectedOffer.productId === "object"
+                        ? selectedOffer.productId.nameFr ||
+                          selectedOffer.productId.name
+                        : "N/A"}
+                    </p>
+                    {typeof selectedOffer.productId === "object" &&
+                      selectedOffer.productId.unit && (
+                        <p className="text-sm text-gray-600">
+                          <span className="font-medium">{t("consultations.unit")}:</span>{" "}
+                          {selectedOffer.productId.unit}
+                        </p>
+                      )}
+                  </div>
+                </div>
+
+                {/* Price */}
+                <div className="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-lg border border-green-200">
+                  <h3 className="text-sm font-medium text-gray-600 mb-2">
+                    {t("consultations.unitPrice")}
+                  </h3>
+                  <p className="text-2xl font-bold text-[#2E7D32]">
+                    {selectedOffer.price
+                      ? `${selectedOffer.price.toLocaleString()} MRU`
+                      : t("consultations.notSpecified")}
                   </p>
-                  {typeof selectedOffer.fournisseurId === "object" && (
-                    <>
-                      {selectedOffer.fournisseurId.email && (
-                        <p className="text-sm text-gray-600">
-                          <span className="font-medium">Email:</span>{" "}
-                          {selectedOffer.fournisseurId.email}
-                        </p>
+                </div>
+
+                {/* Status */}
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-gray-600">
+                    {t("consultations.status")}:
+                  </span>
+                  {selectedOffer.isSelected ? (
+                    <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">
+                      {t("consultations.selected")}
+                    </span>
+                  ) : (
+                    <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm font-medium">
+                      {t("consultations.pending")}
+                    </span>
+                  )}
+                </div>
+
+                {/* Documents */}
+                <div>
+                  <h3 className="text-sm font-medium text-gray-600 mb-3">
+                    {t("consultations.documents")}
+                  </h3>
+                  {selectedOffer.documents &&
+                  selectedOffer.documents.length > 0 ? (
+                    <div className="space-y-2">
+                      {selectedOffer.documents.map(
+                        (doc: string, index: number) => {
+                          // If doc starts with /, it's already a full path
+                          // Otherwise, use the API endpoint to find and serve the file
+                          const fileUrl = doc.startsWith("/")
+                            ? doc
+                            : `/api/consultations/${consultation._id}/documents/${doc}`;
+
+                          return (
+                            <a
+                              key={index}
+                              href={fileUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center justify-between p-3 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition-colors group">
+                              <div className="flex items-center gap-3">
+                                <FileText className="w-5 h-5 text-blue-600" />
+                                <span className="text-sm text-gray-900 break-all">
+                                  {doc.split("/").pop()}
+                                </span>
+                              </div>
+                              <Download className="w-4 h-4 text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+                            </a>
+                          );
+                        },
                       )}
-                      {selectedOffer.fournisseurId.address && (
-                        <p className="text-sm text-gray-600">
-                          <span className="font-medium">Adresse:</span>{" "}
-                          {selectedOffer.fournisseurId.address}
-                        </p>
-                      )}
-                      {selectedOffer.fournisseurId.country && (
-                        <p className="text-sm text-gray-600">
-                          <span className="font-medium">Pays:</span>{" "}
-                          {selectedOffer.fournisseurId.country}
-                        </p>
-                      )}
-                    </>
+                    </div>
+                  ) : (
+                    <p className="text-gray-500 italic text-sm">
+                      {t("consultations.noDocuments")}
+                    </p>
                   )}
                 </div>
               </div>
 
-              {/* Product Information */}
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h3 className="text-sm font-medium text-gray-600 mb-3">
-                  Produit
-                </h3>
-                <div className="space-y-2">
-                  <p className="text-lg font-semibold text-gray-900">
-                    {typeof selectedOffer.productId === "object"
-                      ? selectedOffer.productId.nameFr ||
-                        selectedOffer.productId.name
-                      : "N/A"}
-                  </p>
-                  {typeof selectedOffer.productId === "object" &&
-                    selectedOffer.productId.unit && (
-                      <p className="text-sm text-gray-600">
-                        <span className="font-medium">Unité:</span>{" "}
-                        {selectedOffer.productId.unit}
-                      </p>
-                    )}
-                </div>
-              </div>
-
-              {/* Price */}
-              <div className="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-lg border border-green-200">
-                <h3 className="text-sm font-medium text-gray-600 mb-2">
-                  Prix Unitaire
-                </h3>
-                <p className="text-2xl font-bold text-[#2E7D32]">
-                  {selectedOffer.price
-                    ? `${selectedOffer.price.toLocaleString()} MRU`
-                    : "Non spécifié"}
-                </p>
-              </div>
-
-              {/* Status */}
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-gray-600">
-                  Statut:
-                </span>
-                {selectedOffer.isSelected ? (
-                  <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">
-                    ✓ Sélectionné
-                  </span>
-                ) : (
-                  <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm font-medium">
-                    En attente
-                  </span>
-                )}
-              </div>
-
-              {/* Documents */}
-              <div>
-                <h3 className="text-sm font-medium text-gray-600 mb-3">
-                  Documents
-                </h3>
-                {selectedOffer.documents &&
-                selectedOffer.documents.length > 0 ? (
-                  <div className="space-y-2">
-                    {selectedOffer.documents.map(
-                      (doc: string, index: number) => {
-                        // If doc starts with /, it's already a full path
-                        // Otherwise, use the API endpoint to find and serve the file
-                        const fileUrl = doc.startsWith('/') 
-                          ? doc 
-                          : `/api/consultations/${consultation._id}/documents/${doc}`;
-                        
-                        return (
-                          <a
-                            key={index}
-                            href={fileUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center justify-between p-3 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition-colors group"
-                          >
-                            <div className="flex items-center gap-3">
-                              <FileText className="w-5 h-5 text-blue-600" />
-                              <span className="text-sm text-gray-900 break-all">
-                                {doc.split('/').pop()}
-                              </span>
-                            </div>
-                            <Download className="w-4 h-4 text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity" />
-                          </a>
-                        );
-                      },
-                    )}
-                  </div>
-                ) : (
-                  <p className="text-gray-500 italic text-sm">
-                    Aucun document disponible
-                  </p>
-                )}
+              {/* Modal Footer */}
+              <div className="border-t border-gray-200 px-6 py-4 flex justify-end sticky bottom-0 bg-white">
+                <Button
+                  onClick={() => setSelectedOffer(null)}
+                  className="bg-[#2E7D32] hover:bg-[#1B5E20]">
+                  {t("consultations.close")}
+                </Button>
               </div>
             </div>
-
-            {/* Modal Footer */}
-            <div className="border-t border-gray-200 px-6 py-4 flex justify-end sticky bottom-0 bg-white">
-              <Button
-                onClick={() => setSelectedOffer(null)}
-                className="bg-[#2E7D32] hover:bg-[#1B5E20]"
-              >
-                Fermer
-              </Button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
 
 export default withAppLayout({
-  headerTitle: () => "Détails de la Consultation",
+  headerTitle: (t) => t("consultations.details"),
 })(ConsultationDetails);
 
 export async function getServerSideProps({
