@@ -160,7 +160,8 @@ function AddLettreCredit() {
         </p>
         <button
           onClick={() => router.push("/approvisionnement/consultations")}
-          className="px-4 py-2 bg-[#2E7D32] text-white rounded hover:bg-[#1B5E20]">
+          className="px-4 py-2 bg-[#2E7D32] text-white rounded hover:bg-[#1B5E20]"
+        >
           {t("lettreCredit.goToConsultations")}
         </button>
       </div>
@@ -216,7 +217,7 @@ function AddLettreCredit() {
           <div>
             <p className="text-sm text-gray-600">{t("lettreCredit.status")}</p>
             <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-              {consultation.status}
+              {t(`consultation.status.${consultation.status}`)}
             </span>
           </div>
         </div>
@@ -246,7 +247,8 @@ function AddLettreCredit() {
                   {consultationProducts.map((product: any, index: number) => (
                     <tr
                       key={index}
-                      className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                      className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}
+                    >
                       <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
                         {product.productName}
                       </td>
