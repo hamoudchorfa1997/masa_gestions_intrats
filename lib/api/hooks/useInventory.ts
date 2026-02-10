@@ -118,10 +118,7 @@ export const useBatchCreatePhysical = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      items,
-      inventoryDate,
-    }: {
+    mutationFn: (payload: {
       items: Array<{
         productId: string;
         entrepotId: string;
@@ -129,7 +126,7 @@ export const useBatchCreatePhysical = () => {
         comment?: string;
       }>;
       inventoryDate?: Date;
-    }) => inventoryService.batchCreatePhysical(items, inventoryDate),
+    }) => inventoryService.batchCreatePhysical(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: inventoryKeys.lists(),

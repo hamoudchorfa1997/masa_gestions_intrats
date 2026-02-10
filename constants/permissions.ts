@@ -54,6 +54,9 @@ export const PERMISSIONS = {
   },
   RECOUVREMENT_RAPPROCHEMENT: {
     READ: "recouvrement_rapprochement:read",
+    CREATE: "recouvrement_rapprochement:create",
+    UPDATE: "recouvrement_rapprochement:update",
+    DELETE: "recouvrement_rapprochement:delete",
   },
   INVENTAIRE: {
     READ: "inventaire:read",

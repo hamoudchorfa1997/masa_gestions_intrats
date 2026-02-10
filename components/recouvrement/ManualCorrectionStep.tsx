@@ -38,7 +38,7 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
 
   const updateMutation = useUpdateReconciliation();
 
-  /** 🔒 Data stable pour éviter le re-render des inputs */
+  /**  Data stable pour éviter le re-render des inputs */
   const reconciliations = useMemo(() => {
     return (reconciliationsData?.data || []).map((r: any) => ({
       ...r,
@@ -193,7 +193,7 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
     },
     {
       id: "actions",
-      header: t("common.actions"),
+      header: t("Actions"),
       cell: ({ row }: any) => {
         const rowId = row.original._id;
         const isDirty = !!editedRows[rowId];
@@ -270,6 +270,7 @@ export const ManualCorrectionStep: React.FC<ManualCorrectionStepProps> = ({
             {t("recouvrement.status.UNDERPAID")}
           </option>
           <option value="OVERPAID">{t("recouvrement.status.OVERPAID")}</option>
+          
         </select>
       </div>
 
