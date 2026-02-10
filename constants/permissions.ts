@@ -64,6 +64,15 @@ export const PERMISSIONS = {
     UPDATE: "inventaire:update",
     DELETE: "inventaire:delete",
   },
+  ECARTS: {
+    READ: "ecarts:read",
+    CREATE: "ecarts:create",
+    UPDATE: "ecarts:update",
+    JUSTIFY: "ecarts:justify",
+    REJECT: "ecarts:reject",
+    VALIDATE: "ecarts:validate",
+    ADJUST_STOCK: "ecarts:adjust_stock",
+  },
   COMPAGNE: {
     READ: "compagne:read",
     CREATE: "compagne:create",

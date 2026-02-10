@@ -34,6 +34,7 @@
     "stockage-logistique": "Stockage et Logistique",
     "commercialisation": "Commercialisation",
     "inventaire": "Inventaire",
+    "ecarts": "Écarts",
     "rapports": "Reporting & Alertes",
     "administration": "Administration",
     "products": "Produits",
@@ -391,11 +392,10 @@
   "kg": "Kg",
   "littre": "Littre",
   "ton": "Ton",
-  "capacitePoduit": {
-    "Hictar": "capacitePoduit/Hictar"
+  "capaciteProduit": {
+    "Hectare": "Capacité du Produit par Hectare"
   },
-  "capacitePoduitParHictar": "CapaciteProduitParHictar",
-  "capacite Poduit Par Hictar": "capacite Poduit Par Hictar",
+  "capaciteProduitParHectare": "Capacité du Produit par Hectare",
   "product": "Produit",
   "Ajouter un produit": "Ajouter un produit",
   "Ajouter Produit": "Ajouter produit",
@@ -405,7 +405,7 @@
   "Modifier le produit": "Modifier le produit",
   "Modifier un produit": "Modifier un produit",
   "navigations": {
-    "receptions": "Receptions"
+    "receptions": "Réceptions"
   },
   "commercialisation": {
     "current_campaign_desc": "Voir la liste des bénéficiaires de la campagne actuelle ouverte",
@@ -644,8 +644,8 @@
     "valuation_date": "Date de Valorisation",
     "unit": "Unité"
   },
-  "location": "Location",
-  "Ajouter Entrepot": "Ajouter Entrepot",
+  "location": "Localisation",
+  "Ajouter Entrepot": "Ajouter Entrepôt",
   "consultations": {
     "agriculturalCampaign": "Campagne Agricole",
     "launchDate": "Date de Lancement",
@@ -727,5 +727,64 @@
     "attributionError": "Erreur lors de l'attribution de la consultation",
     "units": "unités",
     "noName": "Produit sans nom"
+  },
+  "ecarts": {
+    "ecart_details": "Détails de l'écart",
+    "type": "Type d'écart",
+    "severity": "Niveau de sévérité",
+    "reference_document": "Document de référence",
+    "description": "Description",
+    "details": "Détails",
+    "discrepancy": "Écart",
+    "expected_value": "Valeur attendue",
+    "actual_value": "Valeur réelle",
+    "discrepancy_value": "Valeur de l'écart",
+    "justifications": "Justifications",
+    "stock_adjustment": "Ajustement de stock",
+    "reason": "Raison",
+    "documents": "Documents",
+    "no_justifications": "Aucune justification",
+    "adjustment_type": "Type d'ajustement",
+    "adjusted_by": "Ajusté par",
+    "adjusted_at": "Ajusté le",
+    "no_stock_adjustment": "Aucun ajustement de stock",
+    "no_history": "Aucun historique",
+    "all_status": "Tous les statuts",
+    "all_types": "Tous les types",
+    "add_justification": "Ajouter une justification",
+    "enter_rejection_reason": "Entrez la raison du rejet",
+    "submit_justification_description": "Veuillez soumettre une justification détaillée pour l'écart",
+    "justification_reason": "Raison de la justification",
+    "enter_detailed_justification": "Entrez une justification détaillée",
+    "supporting_documents": "Documents de support",
+    "document_upload_placeholder": "Choisir un fichier ou glisser-déposer",
+    "supported_formats": "Formats supportés",
+    "additional_notes": "Notes supplémentaires",
+    "enter_additional_notes": "Entrez des notes supplémentaires",
+    "submit_justification": "Soumettre la justification",
+    "manage_damage_returns_description": "Gérer les dommages et les retours",
+    "ecart_information": "Informations sur l'écart",
+    "affected_lots": "Lots affectés",
+    "select_lot": "Sélectionner un lot",
+    "add_another_lot": "Ajouter un autre lot",
+    "enter_adjustment_notes": "Entrez les notes d'ajustement",
+    "create_adjustment": "Créer l'ajustement",
+    "messages": {
+      "validated_successfully": "Validé avec succès",
+      "validation_failed": "Échec de la validation",
+      "rejected_successfully": "Rejeté avec succès",
+      "rejection_failed": "Échec du rejet",
+      "justification_added": "Justification ajoutée",
+      "justification_failed": "Échec de l'ajout de justification",
+      "adjustment_created": "Ajustement créé",
+      "adjustment_failed": "Échec de la création de l'ajustement"
+    },
+    "validations": {
+      "select_at_least_one_lot": "Veuillez sélectionner au moins un lot"
+    },
+    "types": {
+      "physical_vs_system": "Physique vs Système",
+      "sales_vs_banking": "Ventes vs Opération bancaire"
+    }
   }
 }

@@ -110,8 +110,7 @@ function InventoryPage() {
                 : value < 0
                   ? "text-red-600"
                   : "text-gray-600"
-            }`}
-          >
+            }`}>
             {value > 0 ? "+" : ""}
             {typeof value === "number" ? value.toFixed(2) : "0.00"}
           </span>
@@ -131,8 +130,7 @@ function InventoryPage() {
                 : status === "EXCESS"
                   ? "bg-blue-100 text-blue-800"
                   : "bg-red-100 text-red-800"
-            }`}
-          >
+            }`}>
             {status === "OK"
               ? t("inventory.status_ok")
               : status === "EXCESS"

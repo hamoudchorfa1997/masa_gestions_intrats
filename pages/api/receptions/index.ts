@@ -3,10 +3,13 @@ import dbConnect from "@/lib/db";
 import { PaginatedResponse } from "@/types/api";
 import { IReception, Reception } from "@/models";
 import { LetterOfCredit } from "@/models";
+import Ecart from "@/models/Ecart";
 import path from "path";
 import Stock from "@/models/Stock";
 import StockLot from "@/models/StockLot";
 import mongoose from "mongoose";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth/config";
 
 export default async function handler(
   req: NextApiRequest,
@@ -117,6 +120,11 @@ async function handleGet(
 
 async function handlePost(req: NextApiRequest, res: NextApiResponse) {
   try {
+    const session = await getServerSession(req, res, authOptions);
+    if (!session || !session.user.id) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
     console.log("Creating reception with data:", req.body);
     const { letterOfCreditId, entrepotId } = req.body;
     // 1️⃣ Vérification présence
@@ -207,7 +215,60 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
     reception.createdLots = createdLots;
     await reception.save();
 
-    // 5️⃣ Mettre à jour la lettre de crédit
+    // 5️⃣ Vérifier les écarts entre BL (lettre de crédit) et PV (réception)
+    // Créer un ecart si les quantités ne correspondent pas
+    for (const receivedProduct of receivedProducts) {
+      const { productId, quantity: actualValue } = receivedProduct;
+
+      // Trouver la quantité attendue dans la lettre de crédit
+      const chargedItem = letterOfCredit.chargedQuantity?.find(
+        (item) => item.productId.toString() === productId.toString(),
+      );
+
+      if (chargedItem) {
+        const expectedValue = chargedItem.quantity;
+
+        // Si les quantités ne correspondent pas, créer un écart
+        if (expectedValue !== actualValue) {
+          const discrepancyValue = Math.abs(expectedValue - actualValue);
+          const discrepancyPercentage =
+            expectedValue !== 0 ? (discrepancyValue / expectedValue) * 100 : 0;
+
+          const description =
+            actualValue > expectedValue
+              ? `Réception supérieure à la commande: ${actualValue} reçu vs ${expectedValue} attendu`
+              : `Réception inférieure à la commande: ${actualValue} reçu vs ${expectedValue} attendu`;
+
+          await Ecart.create({
+            type: "BL_PV",
+            referenceDocumentType: "RECEPTION",
+            referenceDocumentId: reception._id,
+            productId: new mongoose.Types.ObjectId(productId),
+            entrepotId: entrepotId
+              ? new mongoose.Types.ObjectId(entrepotId)
+              : null,
+            expectedValue,
+            actualValue,
+            discrepancyValue,
+            discrepancyPercentage,
+            description,
+            details: `Écart détecté lors de la réception de la lettre de crédit ${letterOfCreditId}`,
+            status: "PENDING",
+            createdBy: new mongoose.Types.ObjectId(session.user.id),
+            status_history: [
+              {
+                status: "PENDING",
+                changedBy: new mongoose.Types.ObjectId(session.user.id),
+                changedAt: new Date(),
+                reason: "Écart créé automatiquement lors de la réception",
+              },
+            ],
+          });
+        }
+      }
+    }
+
+    // 6️⃣ Mettre à jour la lettre de crédit
     letterOfCredit.isReceived = true;
     await letterOfCredit.save();
 

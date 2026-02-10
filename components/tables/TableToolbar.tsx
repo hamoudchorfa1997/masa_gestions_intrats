@@ -98,13 +98,11 @@ export function TableToolbar<TData>({
             // Handle "all" option by passing empty string
             const filterValue = value === "all" ? "" : value;
             filter.onValueChange(filterValue);
-          }}
-        >
+          }}>
           <SelectTrigger
             className={`${
               filter.width || "w-40"
-            }  hover:border-[#D8DFE7] focus:border-[#D8DFE7] focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none data-[state=open]:border-[#D8DFE7] !border-[#D8DFE7] !outline-none`}
-          >
+            }  hover:border-[#D8DFE7] focus:border-[#D8DFE7] focus:ring-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none data-[state=open]:border-[#D8DFE7] !border-[#D8DFE7] !outline-none`}>
             <SelectValue placeholder={filter.placeholder} />
           </SelectTrigger>
           <SelectContent>
@@ -166,8 +164,7 @@ export function TableToolbar<TData>({
                       checked={column.getIsVisible()}
                       onCheckedChange={(value) =>
                         column.toggleVisibility(!!value)
-                      }
-                    >
+                      }>
                       {t(column.id)}
                     </DropdownMenuCheckboxItem>
                   );
