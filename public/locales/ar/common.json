@@ -171,6 +171,15 @@
     "date": "التاريخ",
     "last_verified_at": "تم التحقق آخر مرة في",
     "new": "جديد",
+    "information": "معلومات",
+    "general": "عام",
+    "created_by": "تم الإنشاء بواسطة",
+    "created_at": "تم الإنشاء في",
+    "validated_by": "تم التحقق بواسطة",
+    "validated_at": "تم التحقق في",
+    "history": "السجل",
+    "notes": "ملاحظات",
+    "quantity": "الكمية",
     "campaign": {
       "agricole": "الحملة الزراعية"
     },
@@ -191,7 +200,9 @@
     "filters": "معايير مشتركة",
     "all": "الكل",
     "of": "على",
-    "step": "خطوة"
+    "step": "خطوة",
+    "references": "المراجع",
+    "validation": "التحقق "
   },
   "actions": {
     "actions": "إجراءات",
@@ -268,7 +279,9 @@
     "Hectare": "الطاقة الإنتاجية لكل هكتار"
   },
   "capaciteProduitParHectare": "الطاقة الإنتاجية لكل هكتار",
-  "product": "المنتج",
+  "product": {
+    "product": "المنتج"
+  },
   "Ajouter un produit": "أضف منتجًا",
   "Ajouter Produit": "أضف منتجًا",
   "buttons": {
@@ -670,9 +683,33 @@
     "units": "وحدات",
     "noName": "منتج بدون اسم"
   },
+  "warehouse": {
+    "warehouse": "المخزن"
+  },
+  "status": {
+    "pending": "قيد الانتظار",
+    "justified": "مبرر",
+    "validated": "موثق",
+    "resolved": "تم حله",
+    "rejected": "مرفوض"
+  },
+  "severity": {
+    "low": "منخفضة",
+    "medium": "متوسطة",
+    "high": "عالية"
+  },
+  "adjustment": {
+    "damage": "تلف",
+    "return": "إرجاع",
+    "loss": "خسارة",
+    "adjustment": "تعديل"
+  },
   "ecarts": {
     "ecart_details": "تفاصيل الفارق",
     "type": "نوع الفارق",
+    "type.bl_pv": "بند التسليم مقابل محضر الاستقبال",
+    "type.physical_vs_system": "الفعلي مقابل النظام",
+    "type.sales_vs_banking": "المبيعات مقابل العملية البنكية",
     "severity": "مستوى الخطورة",
     "reference_document": "المستند المرجعي",
     "description": "الوصف",

@@ -48,8 +48,7 @@ const Dialog: React.FC<DialogProps> = ({ open, onOpenChange, children }) => {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center"
-      onClick={() => onOpenChange(false)}
-    >
+      onClick={() => onOpenChange(false)}>
       <div className="fixed inset-0 bg-black/50" />
       <div className="relative z-50" onClick={(e) => e.stopPropagation()}>
         {children}
@@ -64,8 +63,7 @@ const DialogContent: React.FC<DialogContentProps> = ({
 }) => {
   return (
     <div
-      className={`bg-white rounded-lg shadow-lg p-6 w-full max-w-md mx-4 ${className}`}
-    >
+      className={`bg-white rounded-lg shadow-lg p-6 w-full  mx-4 ${className}`}>
       {children}
     </div>
   );
@@ -102,7 +100,9 @@ const DialogDescription: React.FC<DialogDescriptionProps> = ({
   children,
   className = "",
 }) => {
-  return <p className={`text-sm text-gray-600 mt-2 ${className}`}>{children}</p>;
+  return (
+    <p className={`text-sm text-gray-600 mt-2 ${className}`}>{children}</p>
+  );
 };
 
 export {
