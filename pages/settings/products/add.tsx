@@ -14,7 +14,7 @@ function AddProduct() {
   const router = useRouter();
   const formRef = useRef<any>(null);
   const createMutation = useCreateProduct();
-  const {t }= useTranslation();
+  const { t } = useTranslation();
 
   const formConfig: FormConfig = {
     fields: [
@@ -36,9 +36,7 @@ function AddProduct() {
         label: t("capacite Poduit Par Hictar"),
         isRequired: true,
       },
-     
-      
-    ],    
+    ],
     onSubmit: async (data) => {
       try {
         await createMutation.mutateAsync(data);
@@ -47,7 +45,6 @@ function AddProduct() {
         console.error("Failed to create product", error);
       }
     },
-
   };
 
   return (
@@ -59,7 +56,7 @@ function AddProduct() {
 }
 
 export default withAppLayout({
-  headerTitle: (t) => t("product"),
+  headerTitle: (t) => t("Ajouter un produit"),
 })(AddProduct);
 
 export async function getStaticProps({ locale }: GetStaticPropsContext) {

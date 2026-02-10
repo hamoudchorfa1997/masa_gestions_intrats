@@ -189,7 +189,8 @@
     "reception": {
       "receivedAt": "تاريخ الاستلام",
       "receivedproducts": "المنتجات الواردة",
-      "qualitystatus": "الجودة"
+      "qualitystatus": "الجودة",
+      "entrepot": "مستودع الاستلام"
     },
     "receptions": {
       "products": "المنتجات"
@@ -202,7 +203,15 @@
     "of": "على",
     "step": "خطوة",
     "references": "المراجع",
-    "validation": "التحقق "
+    "validation": "التحقق ",
+    "common": {
+      "letterCredit": {
+        "campaign": "اسم الحملة"
+      },
+      "reception": {
+        "add": "إضافة استقبال"
+      }
+    }
   },
   "actions": {
     "actions": "إجراءات",
@@ -765,5 +774,6 @@
       "physical_vs_system": "الفعلي مقابل النظام",
       "sales_vs_banking": "المبيعات مقابل العملية البنكية"
     }
-  }
+  },
+  "capacite Poduit Par Hictar": "القدرة الإنتاجية لكل هكتار"
 }

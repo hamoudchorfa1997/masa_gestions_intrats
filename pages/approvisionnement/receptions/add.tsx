@@ -26,7 +26,7 @@ function AddReceptions() {
         type: "hidden",
       },
       {
-        label: "Entrepôt de réception",
+        label: t("common.reception.entrepot"),
         name: "entrepotId",
         type: "select",
         options: ((entrepots?.data as any) ?? []).map((e: any) => ({
@@ -36,7 +36,7 @@ function AddReceptions() {
         isRequired: true,
       },
       {
-        label: "Date de réception",
+        label: t("common.reception.receivedAt"),
         name: "receivedAt",
         type: "date",
         isRequired: true,
@@ -89,7 +89,9 @@ function AddReceptions() {
   return (
     <div className="min-h-screen p-6">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-xl font-semibold mb-6">Ajouter un reception</h1>
+        <h1 className="text-xl font-semibold mb-6">
+          {t("common.reception.add")}
+        </h1>
 
         <div className="bg-white rounded-lg shadow-sm">
           <FormBuilder {...formConfig} />
