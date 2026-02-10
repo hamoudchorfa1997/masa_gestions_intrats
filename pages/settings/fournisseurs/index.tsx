@@ -75,7 +75,7 @@ function Fournisseurs() {
         columns={columns}
         data={data?.data || []}
         addNewRowButton={true}
-        addNewRowButtonHref="/approvisionnement/fournisseurs/add"
+        addNewRowButtonHref="/settings/fournisseurs/add"
         addNewRowButtonText="Ajouter un fournisseur"
         isSearchable={true}
         pageSizeOptions={[5, 10, 20]}
