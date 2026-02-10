@@ -17,6 +17,8 @@ import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
 import { useProducts } from "@/lib/api/hooks/useProduct";
 import { useTranslation } from "react-i18next";
 import { BESOIN_STATUS } from "@/constants/status";
+import { PERMISSIONS } from "@/constants/permissions";
+import Restricted from "@/components/restricted/Restricted";
 
 function Besoins() {
   const router = useRouter();
@@ -38,16 +40,6 @@ function Besoins() {
   });
   const { data: campaigns, isLoading: isLoadingCampaigns } = useCampagnes();
 
-  const deleteMutation = useDeleteBesoin();
-  console.log("Besoins data:", besoins);
-  console.log("Campaign:", campaigns);
-  const handleDelete = async (id: string, isLocked: boolean) => {
-    if (isLocked) return;
-
-    if (confirm(t("besoins.confirm_delete"))) {
-      await deleteMutation.mutateAsync(id);
-    }
-  };
   const columns = [
     {
       header: t("campaign.campagnes"),
@@ -103,7 +95,7 @@ function Besoins() {
               disabled={isLocked}
               onClick={() =>
                 router.push(
-                  `/approvisionnement/besoins/${row.original._id}/edit`
+                  `/approvisionnement/besoins/${row.original._id}/edit`,
                 )
               }
               className={`p-2 rounded-full transition-colors ${
@@ -130,24 +122,6 @@ function Besoins() {
             >
               <Eye className="w-4 h-4" />
             </button>
-
-            {/* DELETE */}
-            <button
-              disabled={isLocked}
-              onClick={() => handleDelete(row.original._id, isLocked)}
-              className={`p-2 rounded-full transition-colors ${
-                isLocked
-                  ? "text-gray-400 cursor-not-allowed"
-                  : "text-red-600 hover:text-red-800"
-              }`}
-              title={
-                isLocked
-                  ? t("besoins.delete_disabled_caam_sent")
-                  : t("actions.delete")
-              }
-            >
-              <Trash2 size={16} />
-            </button>
           </div>
         );
       },
@@ -160,10 +134,11 @@ function Besoins() {
       total: besoins?.pagination.total || 0,
       totalPages: besoins?.pagination.totalPages || 0,
     }),
-    [besoins]
+    [besoins],
   );
 
   return (
+    // <Restricted permission={PERMISSIONS.BESOIN.READ}>
     <div>
       <Table
         columns={columns}
@@ -174,6 +149,7 @@ function Besoins() {
         searchValue={search}
         useBackendSearch={true}
         addNewRowButton={true}
+        //   addNewRowButtonPermission={PERMISSIONS.BESOIN.CREATE}
         addNewRowButtonHref="/approvisionnement/besoins/add"
         addNewRowButtonText={t("common.add")}
         pageSizeOptions={[5, 10, 20, 50]}
@@ -182,6 +158,7 @@ function Besoins() {
         onPageSizeChange={setPageSize}
       />
     </div>
+    // </Restricted>
   );
 }
 

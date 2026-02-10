@@ -56,7 +56,7 @@ function EditFournisseur() {
           id: id as string,
           data,
         });
-        router.push("/approvisionnement/fournisseurs");
+        router.push("/settings/fournisseurs");
       } catch (error) {
         console.error("Failed to update fournisseur", error);
       }

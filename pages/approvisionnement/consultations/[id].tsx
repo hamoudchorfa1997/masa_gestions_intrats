@@ -98,8 +98,16 @@ function ConsultationDetails() {
       string,
       { bg: string; text: string; label: string }
     > = {
-      OPEN: { bg: "bg-blue-100", text: "text-blue-800", label: t("consultations.open") },
-      CLOSED: { bg: "bg-green-100", text: "text-green-800", label: t("consultations.closed") },
+      OPEN: {
+        bg: "bg-blue-100",
+        text: "text-blue-800",
+        label: t("consultations.open"),
+      },
+      CLOSED: {
+        bg: "bg-green-100",
+        text: "text-green-800",
+        label: t("consultations.closed"),
+      },
       CANCELLED: {
         bg: "bg-red-100",
         text: "text-red-800",
@@ -115,7 +123,8 @@ function ConsultationDetails() {
 
     return (
       <span
-        className={`px-3 py-1 rounded-full text-sm font-medium ${config.bg} ${config.text}`}>
+        className={`px-3 py-1 rounded-full text-sm font-medium ${config.bg} ${config.text}`}
+      >
         {config.label}
       </span>
     );
@@ -128,7 +137,8 @@ function ConsultationDetails() {
         <Button
           variant="outline"
           onClick={() => router.push("/approvisionnement/consultations")}
-          className="flex items-center gap-2">
+          className="flex items-center gap-2"
+        >
           <ArrowLeft className="w-4 h-4" />
           {t("consultations.back")}
         </Button>
@@ -138,7 +148,8 @@ function ConsultationDetails() {
             consultation.productOffers.length > 0 && (
               <Button
                 onClick={() => setIsModalOpen(true)}
-                className="bg-green-600 hover:bg-green-700 flex items-center gap-2">
+                className="bg-green-600 hover:bg-green-700 flex items-center gap-2"
+              >
                 <Award className="w-4 h-4" />
                 {t("consultations.assignConsultation")}
               </Button>
@@ -164,13 +175,17 @@ function ConsultationDetails() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
               <div>
-                <p className="text-sm text-gray-600">{t("consultations.agriculturalCampaign")}</p>
+                <p className="text-sm text-gray-600">
+                  {t("consultations.agriculturalCampaign")}
+                </p>
                 <p className="font-semibold text-gray-900">
                   {campaign?.name || "N/A"}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-gray-600">{t("consultations.deliveryDate")}</p>
+                <p className="text-sm text-gray-600">
+                  {t("consultations.deliveryDate")}
+                </p>
                 <p className="font-semibold text-gray-900">
                   {besoin?.deliveryDeadlineAt
                     ? format(new Date(besoin.deliveryDeadlineAt), "dd/MM/yyyy")
@@ -179,7 +194,9 @@ function ConsultationDetails() {
               </div>
               {besoin?.justification && (
                 <div className="md:col-span-2">
-                  <p className="text-sm text-gray-600">{t("consultations.justification")}</p>
+                  <p className="text-sm text-gray-600">
+                    {t("consultations.justification")}
+                  </p>
                   <p className="font-semibold text-gray-900">
                     {besoin.justification}
                   </p>
@@ -259,7 +276,8 @@ function ConsultationDetails() {
                   (fournisseur: any, index: number) => (
                     <div
                       key={index}
-                      className="bg-gradient-to-br from-gray-50 to-gray-100 p-4 rounded-lg border border-gray-200">
+                      className="bg-gradient-to-br from-gray-50 to-gray-100 p-4 rounded-lg border border-gray-200"
+                    >
                       <p className="font-semibold text-gray-900">
                         {typeof fournisseur === "object"
                           ? fournisseur.name || "N/A"
@@ -276,7 +294,9 @@ function ConsultationDetails() {
                 )}
               </div>
             ) : (
-              <p className="text-gray-500 italic">{t("consultations.noInvitedSuppliers")}</p>
+              <p className="text-gray-500 italic">
+                {t("consultations.noInvitedSuppliers")}
+              </p>
             )}
           </div>
 
@@ -327,7 +347,8 @@ function ConsultationDetails() {
                             key={index}
                             className={
                               index % 2 === 0 ? "bg-white" : "bg-gray-50"
-                            }>
+                            }
+                          >
                             <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
                               {product.productId?.nameFr ||
                                 product.productId?.name ||
@@ -374,7 +395,8 @@ function ConsultationDetails() {
                       `/approvisionnement/consultations/${consultation._id}/add-offer`,
                     )
                   }
-                  className="bg-[#2E7D32] hover:bg-[#1B5E20]">
+                  className="bg-[#2E7D32] hover:bg-[#1B5E20]"
+                >
                   + {t("consultations.addOffer")}
                 </Button>
               )}
@@ -420,9 +442,11 @@ function ConsultationDetails() {
                       return (
                         <div
                           key={index}
-                          className="border border-gray-200 rounded-lg overflow-hidden">
+                          className="border border-gray-200 rounded-lg overflow-hidden"
+                        >
                           <div
-                            className={`bg-gradient-to-r ${gradientClass} px-4 py-3`}>
+                            className={`bg-gradient-to-r ${gradientClass} px-4 py-3`}
+                          >
                             <h3 className="text-white font-semibold">
                               {supplierGroup.supplier?.name ||
                                 t("consultations.unknownSupplier")}
@@ -468,7 +492,8 @@ function ConsultationDetails() {
                                           prodIndex % 2 === 0
                                             ? "bg-white"
                                             : "bg-gray-50"
-                                        }>
+                                        }
+                                      >
                                         <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
                                           {product?.nameFr ||
                                             product?.name ||
@@ -511,7 +536,8 @@ function ConsultationDetails() {
                                               onClick={() =>
                                                 setSelectedOffer(productOffer)
                                               }
-                                              className="text-[#2E7D32] hover:text-[#1B5E20] hover:bg-green-50">
+                                              className="text-[#2E7D32] hover:text-[#1B5E20] hover:bg-green-50"
+                                            >
                                               <Eye className="w-4 h-4" />
                                             </Button>
                                           </div>
@@ -541,7 +567,8 @@ function ConsultationDetails() {
                         `/approvisionnement/consultations/${consultation._id}/add-offer`,
                       )
                     }
-                    className="bg-[#2E7D32] hover:bg-[#1B5E20]">
+                    className="bg-[#2E7D32] hover:bg-[#1B5E20]"
+                  >
                     {t("consultations.addFirstOffer")}
                   </Button>
                 )}
@@ -567,10 +594,12 @@ function ConsultationDetails() {
         createPortal(
           <div
             className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-[9999] p-4"
-            onClick={() => setSelectedOffer(null)}>
+            onClick={() => setSelectedOffer(null)}
+          >
             <div
               className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
-              onClick={(e) => e.stopPropagation()}>
+              onClick={(e) => e.stopPropagation()}
+            >
               {/* Modal Header */}
               <div className="bg-gradient-to-r from-[#2E7D32] to-[#388E3C] px-6 py-4 sticky top-0">
                 <h2 className="text-xl font-semibold text-white">
@@ -595,19 +624,25 @@ function ConsultationDetails() {
                       <>
                         {selectedOffer.fournisseurId.email && (
                           <p className="text-sm text-gray-600">
-                            <span className="font-medium">{t("consultations.email")}:</span>{" "}
+                            <span className="font-medium">
+                              {t("consultations.email")}:
+                            </span>{" "}
                             {selectedOffer.fournisseurId.email}
                           </p>
                         )}
                         {selectedOffer.fournisseurId.address && (
                           <p className="text-sm text-gray-600">
-                            <span className="font-medium">{t("consultations.address")}:</span>{" "}
+                            <span className="font-medium">
+                              {t("consultations.address")}:
+                            </span>{" "}
                             {selectedOffer.fournisseurId.address}
                           </p>
                         )}
                         {selectedOffer.fournisseurId.country && (
                           <p className="text-sm text-gray-600">
-                            <span className="font-medium">{t("consultations.country")}:</span>{" "}
+                            <span className="font-medium">
+                              {t("consultations.country")}:
+                            </span>{" "}
                             {selectedOffer.fournisseurId.country}
                           </p>
                         )}
@@ -631,7 +666,9 @@ function ConsultationDetails() {
                     {typeof selectedOffer.productId === "object" &&
                       selectedOffer.productId.unit && (
                         <p className="text-sm text-gray-600">
-                          <span className="font-medium">{t("consultations.unit")}:</span>{" "}
+                          <span className="font-medium">
+                            {t("consultations.unit")}:
+                          </span>{" "}
                           {selectedOffer.productId.unit}
                         </p>
                       )}
@@ -688,7 +725,8 @@ function ConsultationDetails() {
                               href={fileUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex items-center justify-between p-3 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition-colors group">
+                              className="flex items-center justify-between p-3 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition-colors group"
+                            >
                               <div className="flex items-center gap-3">
                                 <FileText className="w-5 h-5 text-blue-600" />
                                 <span className="text-sm text-gray-900 break-all">
@@ -713,7 +751,8 @@ function ConsultationDetails() {
               <div className="border-t border-gray-200 px-6 py-4 flex justify-end sticky bottom-0 bg-white">
                 <Button
                   onClick={() => setSelectedOffer(null)}
-                  className="bg-[#2E7D32] hover:bg-[#1B5E20]">
+                  className="bg-[#2E7D32] hover:bg-[#1B5E20]"
+                >
                   {t("consultations.close")}
                 </Button>
               </div>

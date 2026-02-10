@@ -41,7 +41,7 @@ function AddFournisseur() {
     onSubmit: async (data) => {
       try {
         await createMutation.mutateAsync(data);
-        router.push("/approvisionnement/fournisseurs");
+        router.push("/settings/fournisseurs");
       } catch (error) {
         console.error("Failed to create fournisseur", error);
       }
