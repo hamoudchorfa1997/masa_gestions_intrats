@@ -233,45 +233,45 @@ async function createInventory(req: NextApiRequest, res: NextApiResponse) {
       results.push(inventory);
 
       //  Create Ecart record if there's a discrepancy (same logic as reception)
-      if (ecart !== 0) {
-        const discrepancyValue = Math.abs(ecart);
-        const discrepancyPercentage =
-          theoreticalQuantity !== 0
-            ? (discrepancyValue / theoreticalQuantity) * 100
-            : 0;
+      // if (ecart !== 0) {
+      //   const discrepancyValue = Math.abs(ecart);
+      //   const discrepancyPercentage =
+      //     theoreticalQuantity !== 0
+      //       ? (discrepancyValue / theoreticalQuantity) * 100
+      //       : 0;
 
-        const description =
-          ecart > 0
-            ? `Excédent d'inventaire: ${actualQuantity} trouvé vs ${theoreticalQuantity} attendu`
-            : `Manquant d'inventaire: ${actualQuantity} trouvé vs ${theoreticalQuantity} attendu`;
+      //   const description =
+      //     ecart > 0
+      //       ? `Excédent d'inventaire: ${actualQuantity} trouvé vs ${theoreticalQuantity} attendu`
+      //       : `Manquant d'inventaire: ${actualQuantity} trouvé vs ${theoreticalQuantity} attendu`;
 
-        await Ecart.create({
-          type: "PHYSICAL_SYSTEM",
-          referenceDocumentType: "STOCK_INVENTORY",
-          referenceDocumentId: inventory._id,
-          productId: new mongoose.Types.ObjectId(productId),
-          entrepotId: new mongoose.Types.ObjectId(entrepotId),
-          expectedValue: theoreticalQuantity,
-          actualValue: actualQuantity,
-          discrepancyValue,
-          discrepancyPercentage,
-          description,
-          details:
-            comment ||
-            `Écart détecté lors de l'inventaire physique du ${inventoryDate ? new Date(inventoryDate).toLocaleDateString() : new Date().toLocaleDateString()}`,
-          status: "PENDING",
-          createdBy: new mongoose.Types.ObjectId(session.user.id),
-          status_history: [
-            {
-              status: "PENDING",
-              changedBy: new mongoose.Types.ObjectId(session.user.id),
-              changedAt: new Date(),
-              reason:
-                "Écart créé automatiquement lors de l'inventaire physique",
-            },
-          ],
-        });
-      }
+      //   await Ecart.create({
+      //     type: "PHYSICAL_SYSTEM",
+      //     referenceDocumentType: "STOCK_INVENTORY",
+      //     referenceDocumentId: inventory._id,
+      //     productId: new mongoose.Types.ObjectId(productId),
+      //     entrepotId: new mongoose.Types.ObjectId(entrepotId),
+      //     expectedValue: theoreticalQuantity,
+      //     actualValue: actualQuantity,
+      //     discrepancyValue,
+      //     discrepancyPercentage,
+      //     description,
+      //     details:
+      //       comment ||
+      //       `Écart détecté lors de l'inventaire physique du ${inventoryDate ? new Date(inventoryDate).toLocaleDateString() : new Date().toLocaleDateString()}`,
+      //     status: "PENDING",
+      //     createdBy: new mongoose.Types.ObjectId(session.user.id),
+      //     statusHistory: [
+      //       {
+      //         status: "PENDING",
+      //         changedBy: new mongoose.Types.ObjectId(session.user.id),
+      //         changedAt: new Date(),
+      //         reason:
+      //           "Écart créé automatiquement lors de l'inventaire physique",
+      //       },
+      //     ],
+      //   });
+      // }
     }
 
     res.status(200).json({
