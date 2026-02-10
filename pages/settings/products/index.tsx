@@ -68,7 +68,8 @@ function Settings() {
               router.push(`/settings/products/${row.original._id}`)
             }
             className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-500 transition-colors"
-            title={t("common.edit")}>
+            title={t("common.edit")}
+          >
             <Pencil className="w-4 h-4" />
           </button>
         </div>
