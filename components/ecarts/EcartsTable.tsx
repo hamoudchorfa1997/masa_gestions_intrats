@@ -7,14 +7,7 @@ import toast from "react-hot-toast";
 import { Table } from "@/components/tables/Table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
-import { MoreVertical, Eye, CheckCircle, XCircle } from "lucide-react";
+import { Eye, CheckCircle, XCircle, FileText, Zap } from "lucide-react";
 
 import EcartDetailsModal from "./EcartDetailsModal";
 import JustificationForm from "./JustificationForm";
@@ -164,56 +157,57 @@ export default function EcartsTable() {
           const availableActions = getAvailableActions(row.original);
 
           return (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm">
-                  <MoreVertical className="w-4 h-4" />
+            <div className="flex gap-2 flex-wrap">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleViewDetails(row.original)}
+                title={t("common.view_details")}>
+                <Eye className="w-4 h-4 mr-1" />
+              </Button>
+
+              {availableActions.includes("add_justification") && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleAddJustification(row.original)}
+                  title={t("ecarts.add_justification")}>
+                  <FileText className="w-4 h-4 mr-1" />
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  onClick={() => handleViewDetails(row.original)}>
-                  <Eye className="w-4 h-4 mr-2" />
-                  {t("common.view_details")}
-                </DropdownMenuItem>
+              )}
 
-                {availableActions.includes("add_justification") && (
-                  <DropdownMenuItem
-                    onClick={() => handleAddJustification(row.original)}>
-                    {t("ecarts.add_justification")}
-                  </DropdownMenuItem>
-                )}
+              {availableActions.includes("validate") && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleValidate(row.original._id)}
+                  className="text-green-600"
+                  title={t("common.validate")}>
+                  <CheckCircle className="w-4 h-4 mr-1" />
+                </Button>
+              )}
 
-                {availableActions.includes("validate") && (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      onClick={() => handleValidate(row.original._id)}>
-                      <CheckCircle className="w-4 h-4 mr-2" />
-                      {t("common.validate")}
-                    </DropdownMenuItem>
-                  </>
-                )}
+              {availableActions.includes("reject") && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleReject(row.original._id)}
+                  className="text-red-600"
+                  title={t("common.reject")}>
+                  <XCircle className="w-4 h-4 mr-1" />
+                </Button>
+              )}
 
-                {availableActions.includes("reject") && (
-                  <DropdownMenuItem
-                    onClick={() => handleReject(row.original._id)}>
-                    <XCircle className="w-4 h-4 mr-2" />
-                    {t("common.reject")}
-                  </DropdownMenuItem>
-                )}
-
-                {availableActions.includes("stock_adjustment") && (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      onClick={() => handleStockAdjustment(row.original)}>
-                      {t("ecarts.stock_adjustment")}
-                    </DropdownMenuItem>
-                  </>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+              {availableActions.includes("stock_adjustment") && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleStockAdjustment(row.original)}
+                  title={t("ecarts.stock_adjustment")}>
+                  <Zap className="w-4 h-4 mr-1" />
+                </Button>
+              )}
+            </div>
           );
         },
       },

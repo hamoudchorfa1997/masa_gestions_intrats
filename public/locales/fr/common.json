@@ -385,11 +385,10 @@
   "kg": "Kg",
   "littre": "Littre",
   "ton": "Ton",
-  "capacitePoduit": {
-    "Hictar": "capacitePoduit/Hictar"
+  "capaciteProduit": {
+    "Hectare": "Capacité du Produit par Hectare"
   },
-  "capacitePoduitParHictar": "CapaciteProduitParHictar",
-  "capacite Poduit Par Hictar": "capacite Poduit Par Hictar",
+  "capaciteProduitParHectare": "Capacité du Produit par Hectare",
   "product": "Produit",
   "Ajouter un produit": "Ajouter un produit",
   "Ajouter Produit": "Ajouter produit",
@@ -399,7 +398,7 @@
   "Modifier le produit": "Modifier le produit",
   "Modifier un produit": "Modifier un produit",
   "navigations": {
-    "receptions": "Receptions"
+    "receptions": "Réceptions"
   },
   "commercialisation": {
     "current_campaign_desc": "Voir la liste des bénéficiaires de la campagne actuelle ouverte",
@@ -613,8 +612,8 @@
     "valuation_date": "Date de Valorisation",
     "unit": "Unité"
   },
-  "location": "Location",
-  "Ajouter Entrepot": "Ajouter Entrepot",
+  "location": "Localisation",
+  "Ajouter Entrepot": "Ajouter Entrepôt",
   "consultations": {
     "agriculturalCampaign": "Campagne Agricole",
     "launchDate": "Date de Lancement",

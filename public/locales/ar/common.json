@@ -257,11 +257,10 @@
   "kg": "كلغ",
   "littre": "لتر",
   "ton": "طن",
-  "capacitePoduit": {
-    "Hictar": "الطاقة الإنتاجية لكل هكتار"
+  "capaciteProduit": {
+    "Hectare": "الطاقة الإنتاجية لكل هكتار"
   },
-  "capacitePoduitParHictar": "الطاقة الإنتاجية لكل هكتار",
-  "capacite Poduit Par Hictar": "الطاقة الإنتاجية لكل هكتار",
+  "capaciteProduitParHectare": "الطاقة الإنتاجية لكل هكتار",
   "product": "المنتج",
   "Ajouter un produit": "أضف منتجًا",
   "Ajouter Produit": "أضف منتجًا",
