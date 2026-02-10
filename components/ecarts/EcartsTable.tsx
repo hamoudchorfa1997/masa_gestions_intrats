@@ -143,7 +143,7 @@ export default function EcartsTable() {
       },
       {
         accessorKey: "createdAt",
-        header: t("common.created_at"),
+        header: t("common.date"),
         cell: ({ row }) => (
           <span className="text-sm">
             {formatDateOnly(row.original.createdAt)}
@@ -152,7 +152,7 @@ export default function EcartsTable() {
       },
       {
         id: "actions",
-        header: t("common.actions"),
+        header: "",
         cell: ({ row }) => {
           const availableActions = getAvailableActions(row.original);
 
@@ -256,10 +256,10 @@ export default function EcartsTable() {
           <option value="">{t("ecarts.all_types")}</option>
           <option value="BL_PV">BL vs PV</option>
           <option value="PHYSICAL_SYSTEM">
-            {t("ecarts.type.physical_vs_system")}
+            {t("ecarts.types.physical_vs_system")}
           </option>
           <option value="SALES_BANKING">
-            {t("ecarts.type.sales_vs_banking")}
+            {t("ecarts.types.sales_vs_banking")}
           </option>
         </select>
       </div> */}
