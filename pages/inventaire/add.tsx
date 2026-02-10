@@ -120,7 +120,7 @@ function AddPhysicalInventory() {
 }
 
 export default withAppLayout({
-  headerTitle: (t) => t("inventaire.new_inventory"),
+  headerTitle: (t) => t("inventory.new_inventory"),
 })(AddPhysicalInventory);
 
 export async function getStaticProps({ locale }: GetStaticPropsContext) {
