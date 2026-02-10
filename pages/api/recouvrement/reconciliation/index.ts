@@ -10,12 +10,6 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse,
 ) {
-  //   const session = await getServerSession(req, res, {});
-
-  //   if (!session) {
-  //     return res.status(401).json({ message: "Non authentifié" });
-  //   }
-
   await dbConnect();
 
   if (req.method === "GET") {
