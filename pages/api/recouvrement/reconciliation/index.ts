@@ -41,7 +41,16 @@ export default async function handler(
 
         const saleIds = sales.map((s) => s._id);
 
-        query.saleId = { $in: saleIds };
+        // Include both:
+        // 1. Reconciliations with saleId in this campaign
+        // 2. Unmatched bank transactions (no saleId, status = UNMATCHED_BANK_TRANSACTION)
+        query.$or = [
+          { saleId: { $in: saleIds } },
+          { 
+            saleId: { $exists: false },
+            status: "UNMATCHED_BANK_TRANSACTION"
+          }
+        ];
       }
 
       const reconciliations = await Reconciliation.find(query)

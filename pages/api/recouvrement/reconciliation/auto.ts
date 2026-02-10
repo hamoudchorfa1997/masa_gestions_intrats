@@ -143,9 +143,7 @@ export default async function handler(
         difference: transaction.amount,
         status: RAPPROCHEMENT_STATUS.UNMATCHED_BANK_TRANSACTION,
         isValidated: false,
-        comment:
-          transaction.rawLabel ||
-          `Transaction non rapprochée : ${transaction.reference}`,
+        comment: transaction.rawLabel,
       });
     }
 
