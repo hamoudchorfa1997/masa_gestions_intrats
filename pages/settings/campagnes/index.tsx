@@ -71,7 +71,8 @@ function Campagne() {
               status === "OPEN"
                 ? "bg-green-100 text-green-800"
                 : "bg-red-100 text-red-800"
-            }`}>
+            }`}
+          >
             {status === "OPEN" ? t("campaign.open") : t("campaign.closed")}
           </span>
         );
@@ -117,13 +118,15 @@ function Campagne() {
               )
             }
             className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 transition-colors"
-            title="Voir">
+            title="Voir"
+          >
             <Edit2Icon className="w-4 h-4" />
           </button>
           <button
             onClick={() => handleDelete(row.original._id)}
             className="bg-red-50 hover:bg-red-100 p-2 rounded-full text-red-500 transition-colors"
-            title="Supprimer">
+            title="Supprimer"
+          >
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
@@ -148,7 +151,7 @@ function Campagne() {
         data={data?.data || []}
         loading={isLoading}
         addNewRowButton={true}
-        addNewRowButtonHref="/approvisionnement/campagnes/add"
+        addNewRowButtonHref="/settings/campagnes/add"
         addNewRowButtonText={t("common.add")}
         isSearchable={true}
         onSearchChange={setSearch}
