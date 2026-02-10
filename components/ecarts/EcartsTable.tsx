@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { useRouter } from "next/router";
 import { ColumnDef } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
 import { useDebounce } from "use-debounce";
@@ -10,8 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Eye, CheckCircle, XCircle, FileText, Zap } from "lucide-react";
 
 import EcartDetailsModal from "./EcartDetailsModal";
-import JustificationForm from "./JustificationForm";
-import StockAdjustmentForm from "./StockAdjustmentForm";
 
 import {
   useEcarts,
@@ -30,6 +29,7 @@ import {
 import { FilterConfig } from "@/components/tables/TableToolbar";
 
 export default function EcartsTable() {
+  const router = useRouter();
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -38,8 +38,6 @@ export default function EcartsTable() {
   const [typeFilter, setTypeFilter] = useState<string>("");
   const [selectedEcart, setSelectedEcart] = useState<IEcart | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
-  const [showJustificationForm, setShowJustificationForm] = useState(false);
-  const [showStockAdjustmentForm, setShowStockAdjustmentForm] = useState(false);
 
   const [debouncedSearch] = useDebounce(searchValue, 300);
 
@@ -62,13 +60,11 @@ export default function EcartsTable() {
   };
 
   const handleAddJustification = (ecart: IEcart) => {
-    setSelectedEcart(ecart);
-    setShowJustificationForm(true);
+    router.push(`/ecarts/justification?ecartId=${ecart._id}`);
   };
 
   const handleStockAdjustment = (ecart: IEcart) => {
-    setSelectedEcart(ecart);
-    setShowStockAdjustmentForm(true);
+    router.push(`/ecarts/adjustment?ecartId=${ecart._id}`);
   };
 
   const handleValidate = async (ecartId: string) => {
@@ -322,34 +318,6 @@ export default function EcartsTable() {
           open={showDetailsModal}
           onOpenChange={setShowDetailsModal}
           onRefresh={() => refetch()}
-        />
-      )}
-
-      {/* Justification Form Modal */}
-      {selectedEcart && showJustificationForm && (
-        <JustificationForm
-          ecartId={selectedEcart._id}
-          open={showJustificationForm}
-          onOpenChange={setShowJustificationForm}
-          onSuccess={() => {
-            refetch();
-            setShowJustificationForm(false);
-            setSelectedEcart(null);
-          }}
-        />
-      )}
-
-      {/* Stock Adjustment Form Modal */}
-      {selectedEcart && showStockAdjustmentForm && (
-        <StockAdjustmentForm
-          ecartId={selectedEcart._id}
-          open={showStockAdjustmentForm}
-          onOpenChange={setShowStockAdjustmentForm}
-          onSuccess={() => {
-            refetch();
-            setShowStockAdjustmentForm(false);
-            setSelectedEcart(null);
-          }}
         />
       )}
     </div>
