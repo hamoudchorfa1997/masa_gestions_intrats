@@ -125,7 +125,7 @@ function ConsultationDetails() {
       <span
         className={`px-3 py-1 rounded-full text-sm font-medium ${config.bg} ${config.text}`}
       >
-        {config.label}
+        {t(`consultation.status.${config.label}`)}
       </span>
     );
   };
