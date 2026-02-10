@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Consultation from "@/models/Consultation";
+import { CONSULTATION_STATUS } from "@/constants/status";
 
 interface ProductAttribution {
   productId: string;
@@ -123,7 +124,7 @@ export default async function handler(
     consultation.productAttributions = attributions;
 
     // Change status to CLOSED
-    consultation.status = "CLOSED";
+    consultation.status = CONSULTATION_STATUS.CREDIT_REQUESTED;
 
     await consultation.save();
 
