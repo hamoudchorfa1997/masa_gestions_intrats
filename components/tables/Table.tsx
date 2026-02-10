@@ -223,28 +223,28 @@ export function Table<TData>({
   return (
     <div className={`bg-white p-6 min-h-[600px] ${containerClassName || ""}`}>
       {/* Toolbar */}
+
       {(isSearchable ||
         toolbarContent ||
         addNewRowButton ||
-        filters.length > 0) &&
-        (toolbarContent || filters.length > 0) && (
-          <TableToolbar
-            table={table}
-            searchValue={searchValue}
-            onSearchChange={handleSearchChange}
-            searchPlaceholder={t("searchPlaceholder")}
-            showSearch={isSearchable}
-            showColumnVisibility={isColumnVisibilityEnabled}
-            addNewRowButton={addNewRowButton}
-            addNewRowButtonHref={addNewRowButtonHref}
-            addNewRowButtonText={addNewRowButtonText}
-            addNewRowButtonPermission={addNewRowButtonPermission}
-            onAddNewRow={onAddNewRow}
-            filters={filters}
-          >
-            {toolbarContent}
-          </TableToolbar>
-        )}
+        filters.length > 0) && (
+        <TableToolbar
+          table={table}
+          searchValue={searchValue}
+          onSearchChange={handleSearchChange}
+          searchPlaceholder={t("searchPlaceholder")}
+          showSearch={isSearchable}
+          showColumnVisibility={isColumnVisibilityEnabled}
+          addNewRowButton={addNewRowButton}
+          addNewRowButtonHref={addNewRowButtonHref}
+          addNewRowButtonText={addNewRowButtonText}
+          addNewRowButtonPermission={addNewRowButtonPermission}
+          onAddNewRow={onAddNewRow}
+          filters={filters}
+        >
+          {toolbarContent}
+        </TableToolbar>
+      )}
 
       {/* Table Structure */}
       <div className="overflow-x-auto w-full border-t border-gray-100">

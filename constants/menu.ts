@@ -102,7 +102,7 @@ export const NAVBAR_ITEMS: NavItem[] = [
         id: "statists",
         label: "navigation.statists",
         href: "/recouvrement",
-        permission: PERMISSIONS.USER.READ,
+        permission: PERMISSIONS.RECOUVREMENT_STATISTIQUE.READ,
       },
       {
         id: "rapprochement",
@@ -117,14 +117,7 @@ export const NAVBAR_ITEMS: NavItem[] = [
     label: "navigation.inventaire",
     icon: "/icons/inventaire.svg",
     permission: PERMISSIONS.INVENTAIRE.READ,
-    children: [
-      {
-        id: "stock-valuation",
-        label: "stockValuation.title",
-        href: "/inventaire/stock-valuation",
-        permission: PERMISSIONS.INVENTAIRE.READ,
-      },
-    ],
+    href: "/inventaire",
   },
   {
     id: "rapports",

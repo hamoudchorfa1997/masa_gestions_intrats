@@ -78,20 +78,20 @@ export const inventoryService = {
   //   },
 
   // Batch update physical inventory
-  batchCreatePhysical: async (
+  batchCreatePhysical: async (payload: {
     items: Array<{
       productId: string;
       entrepotId: string;
       actualQuantity: number;
       comment?: string;
-    }>,
-    inventoryDate?: Date,
-  ) => {
+    }>;
+    inventoryDate?: Date;
+  }) => {
     const { data } = await apiClient.post<{
       message: string;
       created: number;
       results: IInventory[];
-    }>("/inventory", { items, inventoryDate });
+    }>("/inventory", payload);
     return data;
   },
 

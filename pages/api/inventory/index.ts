@@ -1,10 +1,15 @@
+import "@/models";
 import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Inventory from "@/models/Inventory";
 import StockLot from "@/models/StockLot";
 import Product from "@/models/Product";
 import Entrepot from "@/models/Entrepot";
+import Ecart from "@/models/Ecart";
 import { INVENTAIRE_STATUS } from "@/constants/status";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth/config";
+import mongoose from "mongoose";
 
 export default async function handler(
   req: NextApiRequest,
@@ -170,6 +175,11 @@ async function createInventory(req: NextApiRequest, res: NextApiResponse) {
   }
 
   try {
+    const session = await getServerSession(req, res, authOptions);
+    if (!session || !session.user.id) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
     const { items, inventoryDate } = req.body;
 
     if (!items || !Array.isArray(items) || items.length === 0) {
@@ -221,6 +231,47 @@ async function createInventory(req: NextApiRequest, res: NextApiResponse) {
       await inventory.populate("productId entrepotId");
 
       results.push(inventory);
+
+      //  Create Ecart record if there's a discrepancy (same logic as reception)
+      if (ecart !== 0) {
+        const discrepancyValue = Math.abs(ecart);
+        const discrepancyPercentage =
+          theoreticalQuantity !== 0
+            ? (discrepancyValue / theoreticalQuantity) * 100
+            : 0;
+
+        const description =
+          ecart > 0
+            ? `Excédent d'inventaire: ${actualQuantity} trouvé vs ${theoreticalQuantity} attendu`
+            : `Manquant d'inventaire: ${actualQuantity} trouvé vs ${theoreticalQuantity} attendu`;
+
+        await Ecart.create({
+          type: "PHYSICAL_SYSTEM",
+          referenceDocumentType: "STOCK_INVENTORY",
+          referenceDocumentId: inventory._id,
+          productId: new mongoose.Types.ObjectId(productId),
+          entrepotId: new mongoose.Types.ObjectId(entrepotId),
+          expectedValue: theoreticalQuantity,
+          actualValue: actualQuantity,
+          discrepancyValue,
+          discrepancyPercentage,
+          description,
+          details:
+            comment ||
+            `Écart détecté lors de l'inventaire physique du ${inventoryDate ? new Date(inventoryDate).toLocaleDateString() : new Date().toLocaleDateString()}`,
+          status: "PENDING",
+          createdBy: new mongoose.Types.ObjectId(session.user.id),
+          statusHistory: [
+            {
+              status: "PENDING",
+              changedBy: new mongoose.Types.ObjectId(session.user.id),
+              changedAt: new Date(),
+              reason:
+                "Écart créé automatiquement lors de l'inventaire physique",
+            },
+          ],
+        });
+      }
     }
 
     res.status(200).json({
