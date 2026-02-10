@@ -213,7 +213,8 @@
       "agricole": "Campagne Agricole"
     },
     "letterCredit": {
-      "bank": "Bank"
+      "bank": "Bank",
+      "campaign": "Nom campain"
     },
     "reception": {
       "receivedAt": "Date de réception",
@@ -235,7 +236,8 @@
     "step": "Étape",
     "of": "Sur",
     "lettreCredit": {
-      "details": "Détails de la Lettre de Crédit"
+      "details": "Détails de la Lettre de Crédit",
+      "bank": "Bank"
     }
   },
   "approvisionnement": {
