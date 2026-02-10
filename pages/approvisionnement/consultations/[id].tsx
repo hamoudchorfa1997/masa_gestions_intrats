@@ -117,6 +117,7 @@ function ConsultationDetails() {
 
     const config = statusConfig[status] || {
       bg: "bg-gray-100",
+      
       text: "text-gray-800",
       label: status,
     };
