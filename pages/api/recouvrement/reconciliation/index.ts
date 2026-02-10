@@ -46,10 +46,10 @@ export default async function handler(
         // 2. Unmatched bank transactions (no saleId, status = UNMATCHED_BANK_TRANSACTION)
         query.$or = [
           { saleId: { $in: saleIds } },
-          { 
+          {
             saleId: { $exists: false },
-            status: "UNMATCHED_BANK_TRANSACTION"
-          }
+            status: "UNMATCHED_BANK_TRANSACTION",
+          },
         ];
       }
 
