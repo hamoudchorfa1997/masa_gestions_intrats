@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { FormBuilder } from "@/components/forms/FormBuilder";
 import { FormFieldConfig } from "@/components/forms/types";
+import Loader from "@/components/layout/Loader";
 
 function AddOfferToConsultation() {
   const router = useRouter();
@@ -71,17 +72,15 @@ function AddOfferToConsultation() {
   );
 
   if (isLoading) {
-    return (
-      <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p>{t("consultations.loading")}</p>
-      </div>
-    );
+    return <Loader />;
   }
 
   if (!consultation) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p className="text-red-600 mb-4">{t("consultations.consultationNotFound")}</p>
+        <p className="text-red-600 mb-4">
+          {t("consultations.consultationNotFound")}
+        </p>
         <Button onClick={() => router.push("/approvisionnement/consultations")}>
           {t("consultations.backToConsultations")}
         </Button>
@@ -183,7 +182,8 @@ function AddOfferToConsultation() {
         <Button
           variant="outline"
           onClick={() => router.push(`/approvisionnement/consultations/${id}`)}
-          className="flex items-center gap-2">
+          className="flex items-center gap-2"
+        >
           <ArrowLeft className="w-4 h-4" />
           {t("consultations.back")}
         </Button>
@@ -199,13 +199,17 @@ function AddOfferToConsultation() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
               <div>
-                <span className="text-gray-600">{t("consultations.campaign")}:</span>
+                <span className="text-gray-600">
+                  {t("consultations.campaign")}:
+                </span>
                 <span className="ml-2 font-medium text-gray-900">
                   {campaign?.name || "N/A"}
                 </span>
               </div>
               <div>
-                <span className="text-gray-600">{t("consultations.status")}:</span>
+                <span className="text-gray-600">
+                  {t("consultations.status")}:
+                </span>
                 <span className="ml-2 px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs font-medium">
                   {consultation.status}
                 </span>
@@ -244,7 +248,8 @@ function AddOfferToConsultation() {
                         isSelected
                           ? "border-green-500 bg-green-50"
                           : "border-gray-200 bg-white hover:border-green-300"
-                      }`}>
+                      }`}
+                    >
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <h3 className="font-semibold text-gray-800 text-base">
@@ -262,11 +267,13 @@ function AddOfferToConsultation() {
                               <span className="font-medium">
                                 {t("consultations.requestedQuantity")}:
                               </span>{" "}
-                              {product.quantity} {productObj.unit || t("consultations.units")}
+                              {product.quantity}{" "}
+                              {productObj.unit || t("consultations.units")}
                             </p>
                             {productObj.category && (
                               <p className="text-xs text-gray-500">
-                                {t("consultations.category")}: {productObj.category}
+                                {t("consultations.category")}:{" "}
+                                {productObj.category}
                               </p>
                             )}
                           </div>
@@ -286,7 +293,8 @@ function AddOfferToConsultation() {
             )}
             {selectedProducts.length > 0 && (
               <p className="text-sm text-green-600 mt-2 font-medium">
-                ✓ {selectedProducts.length} {t("consultations.productsSelected")}
+                ✓ {selectedProducts.length}{" "}
+                {t("consultations.productsSelected")}
               </p>
             )}
           </div>

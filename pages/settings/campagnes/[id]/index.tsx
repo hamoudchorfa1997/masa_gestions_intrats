@@ -1,3 +1,4 @@
+import Loader from "@/components/layout/Loader";
 import { withAppLayout } from "@/components/layout/withAppLayout";
 import { useCampagne } from "@/lib/api/hooks/useCampagnes";
 
@@ -16,7 +17,7 @@ function ViewCampaign() {
   const { data: campaign, isLoading } = useCampagne(id as string);
 
   if (isLoading) {
-    return <div className="p-8 text-center">{t("common.loading")}</div>;
+    return <Loader />;
   }
 
   if (!campaign) {
@@ -75,7 +76,7 @@ function ViewCampaign() {
           </h3>
           <span
             className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(
-              campaign.status
+              campaign.status,
             )}`}
           >
             {getStatusLabel(campaign.status)}

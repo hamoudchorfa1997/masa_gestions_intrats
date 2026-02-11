@@ -12,6 +12,7 @@ import {
 } from "@/lib/api/hooks/useEntrepots";
 import { useEditDefaultValues } from "@/hooks/useEditDefaultvalues";
 import { useTranslation } from "react-i18next";
+import Loader from "@/components/layout/Loader";
 
 function EditEntrepot() {
   const router = useRouter();
@@ -62,11 +63,7 @@ function EditEntrepot() {
   };
 
   if (isLoading) {
-    return (
-      <div className="p-8 max-w-[1200px] mx-auto">
-        <p>Chargement...</p>
-      </div>
-    );
+    return <Loader />;
   }
 
   if (!Entrepot) {

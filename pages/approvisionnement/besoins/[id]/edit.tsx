@@ -14,6 +14,7 @@ import { useProducts } from "@/lib/api/hooks/useProduct";
 import { useEditDefaultValues } from "@/hooks/useEditDefaultvalues";
 import toast from "react-hot-toast";
 import { BESOIN_STATUS } from "@/constants/status";
+import Loader from "@/components/layout/Loader";
 
 function EditBesoin() {
   const { t } = useTranslation();
@@ -26,12 +27,6 @@ function EditBesoin() {
   const { data: campagnes } = useCampagnes();
   const { data: products, isLoading: productsLoading } = useProducts();
   const updateMutation = useUpdateBesoin();
-
-  const productOptions =
-    products?.data?.map((product: any) => ({
-      label: product.name,
-      value: product._id,
-    })) || [];
 
   const defaultValues = useEditDefaultValues({
     data: besoin,
@@ -137,7 +132,7 @@ function EditBesoin() {
             loading: t("actions.loading_update"),
             success: t("actions.record_created"),
             error: t("actions.update_error"),
-          }
+          },
         );
 
         router.push("/approvisionnement/besoins");
@@ -149,7 +144,7 @@ function EditBesoin() {
   };
 
   if (besoinLoading || productsLoading) {
-    return <div className="p-8 text-center">{t("common.loading")}</div>;
+    return <Loader />;
   }
 
   if (!besoin) {
@@ -164,9 +159,8 @@ export default withAppLayout({
 })(EditBesoin);
 
 export async function getServerSideProps({ locale }: any) {
-  const { serverSideTranslations } = await import(
-    "next-i18next/serverSideTranslations"
-  );
+  const { serverSideTranslations } =
+    await import("next-i18next/serverSideTranslations");
 
   return {
     props: {

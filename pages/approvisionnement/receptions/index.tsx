@@ -40,7 +40,7 @@ function Receptions() {
     null,
   );
 
-  // 🔹 DATA
+  // DATA
   const { data, isLoading } = useReceptions({
     page,
     limit: pageSize,

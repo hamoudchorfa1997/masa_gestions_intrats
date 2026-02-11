@@ -6,6 +6,7 @@ import { useRouter } from "next/router";
 import React from "react";
 import { format } from "date-fns";
 import { Edit, ArrowLeft } from "lucide-react";
+import Loader from "@/components/layout/Loader";
 
 function ViewFournisseur() {
   const router = useRouter();
@@ -14,11 +15,7 @@ function ViewFournisseur() {
   const { data: fournisseur, isLoading } = useFournisseur(id as string);
 
   if (isLoading) {
-    return (
-      <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p>Chargement...</p>
-      </div>
-    );
+    return <Loader />;
   }
 
   if (!fournisseur) {
@@ -36,15 +33,15 @@ function ViewFournisseur() {
         <div className="flex gap-3">
           <button
             onClick={() => router.back()}
-            className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200">
+            className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
+          >
             <ArrowLeft className="w-4 h-4" />
             Retour
           </button>
           <button
-            onClick={() =>
-              router.push(`/approvisionnement/fournisseurs/${id}/edit`)
-            }
-            className="flex items-center gap-2 px-4 py-2 text-white bg-green-600 rounded-md hover:bg-green-700">
+            onClick={() => router.push(`/settings/fournisseurs/${id}/edit`)}
+            className="flex items-center gap-2 px-4 py-2 text-white bg-green-600 rounded-md hover:bg-green-700"
+          >
             <Edit className="w-4 h-4" />
             Modifier
           </button>

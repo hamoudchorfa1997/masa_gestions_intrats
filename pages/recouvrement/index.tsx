@@ -9,6 +9,7 @@ import { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import { useDebounce } from "use-debounce";
 import { StatisticsGrid } from "@/components/stats/StatisticsGrid";
+import Loader from "@/components/layout/Loader";
 
 function RecouvrementPage() {
   const { t } = useTranslation();
@@ -156,9 +157,7 @@ function RecouvrementPage() {
       {/* Grid of Cards */}
       {statisticsLoading || campaignsLoading ? (
         <div className="flex justify-center items-center h-48">
-          <div className="text-gray-500">
-            {t("recouvrement.statistics.loading")}
-          </div>
+          <Loader />
         </div>
       ) : !searchHasResults ? (
         <div className="flex justify-center items-center h-48">

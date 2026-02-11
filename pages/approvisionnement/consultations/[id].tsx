@@ -24,6 +24,7 @@ import { AttribuerConsultationModal } from "@/components/forms/AttribuerConsulta
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useToast } from "@/hooks/use-toast";
+import Loader from "@/components/layout/Loader";
 
 function ConsultationDetails() {
   const router = useRouter();
@@ -68,11 +69,7 @@ function ConsultationDetails() {
   };
 
   if (isLoading) {
-    return (
-      <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p>{t("consultations.loading")}</p>
-      </div>
-    );
+    return <Loader />;
   }
 
   if (!consultation) {
@@ -117,6 +114,7 @@ function ConsultationDetails() {
 
     const config = statusConfig[status] || {
       bg: "bg-gray-100",
+
       text: "text-gray-800",
       label: status,
     };
@@ -125,7 +123,7 @@ function ConsultationDetails() {
       <span
         className={`px-3 py-1 rounded-full text-sm font-medium ${config.bg} ${config.text}`}
       >
-        {config.label}
+        {t(`consultation.status.${config.label}`)}
       </span>
     );
   };

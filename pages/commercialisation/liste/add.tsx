@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 import { useRouter } from "next/router";
 import { useCampagnes, useCampagne } from "@/lib/api/hooks/useCampagnes";
 import { useEffect, useState, useMemo } from "react";
+import Loader from "@/components/layout/Loader";
 
 function AddBeneficiaireCommercialisation() {
   const { t } = useTranslation("common");
@@ -177,7 +178,8 @@ function AddBeneficiaireCommercialisation() {
             </p>
             <button
               onClick={() => router.push("/commercialisation/liste")}
-              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
               Retour à la liste
             </button>
           </div>
@@ -188,18 +190,7 @@ function AddBeneficiaireCommercialisation() {
 
   // Wait for campaign data to load before showing the form
   if (!currentCampaign) {
-    return (
-      <div className="min-h-screen bg-gray-50 p-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-center p-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#1A4D45]"></div>
-            <span className="ml-3 text-gray-600">
-              Chargement de la campagne...
-            </span>
-          </div>
-        </div>
-      </div>
-    );
+    return <Loader />;
   }
 
   return (
@@ -209,7 +200,9 @@ function AddBeneficiaireCommercialisation() {
           <h1 className="text-xl font-semibold">{t("beneficiary.add")}</h1>
           {currentCampaign && (
             <div className="text-sm text-gray-600">
-              <span className="font-medium">{t("common.campaign")}:</span>{" "}
+              <span className="font-medium">
+                {t("common.campaign.agricole")}:
+              </span>{" "}
               {currentCampaign.name}
             </div>
           )}

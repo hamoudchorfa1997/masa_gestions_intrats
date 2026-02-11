@@ -11,6 +11,7 @@ import {
 import toast from "react-hot-toast";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { GetServerSidePropsContext } from "next";
+import Loader from "@/components/layout/Loader";
 
 function EditLettreCredit() {
   const { t } = useTranslation();
@@ -163,19 +164,8 @@ function EditLettreCredit() {
     },
   };
 
-  //   // Reset form when defaultValues change
-  //   useEffect(() => {
-  //     if (lettreCredit && formRef.current && defaultValues) {
-  //       formRef.current.reset(defaultValues);
-  //     }
-  //   }, [lettreCredit, defaultValues]);
-
   if (isLoading) {
-    return (
-      <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p>{t("common.loading")}</p>
-      </div>
-    );
+    return <Loader />;
   }
 
   if (!lettreCredit) {

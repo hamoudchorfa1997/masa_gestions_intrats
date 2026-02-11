@@ -70,7 +70,8 @@
       "incorrectPassword": "Nom d'utilisateur ou mot de passe incorrect",
       "accountDisabled": "Votre compte a été désactivé. Veuillez contacter l'administrateur",
       "generic": "Une erreur s'est produite. Veuillez réessayer"
-    }
+    },
+    "redirecting_to_login": "Redirection vers la connexion..."
   },
   "language": {
     "french": "Français",
@@ -228,7 +229,9 @@
     "reception": {
       "receivedAt": "Date de réception",
       "receivedproducts": "produits reçus",
-      "qualitystatus": "qualité"
+      "qualitystatus": "qualité",
+      "entrepot": "Entrepôt de réception",
+      "add": "Ajouter une réception"
     },
     "navigation": {
       "receptions": "Réceptions",
@@ -247,6 +250,14 @@
     "lettreCredit": {
       "details": "Détails de la Lettre de Crédit",
       "bank": "Bank"
+    },
+    "common": {
+      "letterCredit": {
+        "campaign": "Nom de la campagne"
+      },
+      "reception": {
+        "add": "Ajouter un reception"
+      }
     }
   },
   "approvisionnement": {
@@ -823,5 +834,6 @@
       "physical_vs_system": "Physique vs Système",
       "sales_vs_banking": "Ventes vs Opération bancaire"
     }
-  }
+  },
+  "capacite Poduit Par Hictar": "capacite Poduit Par Hictar"
 }

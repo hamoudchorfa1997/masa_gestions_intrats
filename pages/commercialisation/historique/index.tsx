@@ -11,6 +11,7 @@ import {
 import { useSales } from "@/lib/api/hooks/useSales";
 import { format } from "date-fns";
 import { Users, Receipt } from "lucide-react";
+import Loader from "@/components/layout/Loader";
 
 interface BeneficiaireData {
   _id: string;
@@ -110,10 +111,10 @@ function Historique() {
       cell: ({ row }: any) => {
         const products = row.original.soldProducts || [];
         if (products.length === 0) return "-";
-        
+
         // Handle both array and single object
         const productList = Array.isArray(products) ? products : [products];
-        
+
         return (
           <div className="space-y-1">
             {productList.map((item: any, index: number) => {
@@ -143,7 +144,7 @@ function Historique() {
         const payment = row.original.payments?.[0];
         if (!payment) return "-";
         const mode = payment.paymentMode;
-        
+
         // Simplify to only CASH and OTHER
         if (mode === "CASH") {
           return <span className="text-green-700">💵 Espèces</span>;
@@ -157,19 +158,19 @@ function Historique() {
       cell: ({ row }: any) => {
         const payment = row.original.payments?.[0];
         if (!payment) return "-";
-        
+
         const mode = payment.paymentMode;
         const proofUrl = payment.paymentProof;
-        
+
         // Show proof only for OTHER payment mode
         if (mode === "CASH") {
           return <span className="text-gray-500 text-xs">-</span>;
         }
-        
+
         if (!proofUrl) {
           return <span className="text-red-600 text-xs">Aucune preuve</span>;
         }
-        
+
         return (
           <a
             href={proofUrl}
@@ -242,12 +243,10 @@ function Historique() {
               </option>
             ))}
           </select>
-          {campaignsLoading && (
-            <p className="text-sm text-gray-500 mt-2">{t("common.loading")}</p>
-          )}
         </div>
       </div>
 
+      {selectedCampaignId && !campaign && isLoading && <Loader />}
       {selectedCampaignId && campaign && (
         <div className="bg-white p-6 rounded-lg shadow">
           <div className="flex items-center justify-between mb-4">
@@ -319,13 +318,11 @@ function Historique() {
           )}
         </div>
       )}
-
       {selectedCampaignId && !campaign && !isLoading && (
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
           <p className="text-yellow-800">{t("campaign.not_found")}</p>
         </div>
       )}
-
       {!selectedCampaignId && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center">
           <p className="text-blue-800">

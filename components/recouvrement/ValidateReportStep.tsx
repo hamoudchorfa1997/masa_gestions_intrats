@@ -12,6 +12,7 @@ import {
   useValidateReconciliations,
   usePostponeReconciliations,
 } from "@/lib/api/hooks/useRecouvrements";
+import Loader from "../layout/Loader";
 
 interface ValidateReportStepProps {
   onBack: () => void;
@@ -261,7 +262,7 @@ export const ValidateReportStep: React.FC<ValidateReportStepProps> = ({
                     colSpan={8}
                     className="px-4 py-8 text-center text-gray-500"
                   >
-                    {t("common.loading")}
+                    <Loader />
                   </td>
                 </tr>
               ) : reconciliations.length === 0 ? (

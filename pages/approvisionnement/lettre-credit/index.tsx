@@ -131,7 +131,8 @@ function LettresCredit() {
             row.original.isValidatedByCdd
               ? "bg-green-100 text-green-800"
               : "bg-yellow-100 text-yellow-800"
-          }`}>
+          }`}
+        >
           {row.original.isValidatedByCdd
             ? t("common.validated")
             : t("common.pending")}
@@ -150,7 +151,8 @@ function LettresCredit() {
               )
             }
             className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600"
-            title={t("actions.view")}>
+            title={t("actions.view")}
+          >
             <Eye className="w-4 h-4" />
           </button>
 
@@ -161,14 +163,16 @@ function LettresCredit() {
               )
             }
             className="bg-blue-50 hover:bg-blue-100 p-2 rounded-full text-blue-600"
-            title={t("actions.edit")}>
+            title={t("actions.edit")}
+          >
             <Edit className="w-4 h-4" />
           </button>
 
           <button
             onClick={() => handleDeleteClick(row.original._id)}
             className="bg-red-50 hover:bg-red-100 p-2 rounded-full text-red-500"
-            title={t("actions.delete")}>
+            title={t("actions.delete")}
+          >
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
@@ -238,7 +242,15 @@ function LettresCredit() {
                           (creditRequestedConsultations?.data[0]?.status ??
                             CONSULTATION_STATUS.CREDIT_REQUESTED) as keyof typeof statusColorMap
                         ]
-                      }`}></span>
+                      }`}
+                    >
+                      {t(
+                        `consultation.status.${
+                          creditRequestedConsultations?.data[0]?.status ??
+                          CONSULTATION_STATUS.CREDIT_REQUESTED
+                        }`,
+                      )}
+                    </span>
                   </p>
                 </div>
 
@@ -247,7 +259,8 @@ function LettresCredit() {
                     router.push(
                       `/approvisionnement/lettre-credit/add?consultationId=${availableConsultations[0]._id}`,
                     )
-                  }>
+                  }
+                >
                   {t("actions.add")}
                 </Button>
               </div>
@@ -289,7 +302,8 @@ function LettresCredit() {
           <DialogFooter>
             <Button
               variant="outline"
-              onClick={() => setDeleteDialogOpen(false)}>
+              onClick={() => setDeleteDialogOpen(false)}
+            >
               {t("actions.cancel")}
             </Button>
             <Button variant="destructive" onClick={handleConfirmDelete}>

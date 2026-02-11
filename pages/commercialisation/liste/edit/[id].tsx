@@ -12,6 +12,7 @@ import {
   useCampagneBeneficiaires,
 } from "@/lib/api/hooks/useCampagnes";
 import { useEffect, useState, useMemo } from "react";
+import Loader from "@/components/layout/Loader";
 
 function EditBeneficiaire() {
   const { t } = useTranslation("common");
@@ -205,9 +206,7 @@ function EditBeneficiaire() {
 
   if (!beneficiaire) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <p className="text-gray-500">{t("common.loading")}</p>
-      </div>
+     <Loader />
     );
   }
 
