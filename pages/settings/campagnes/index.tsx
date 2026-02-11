@@ -113,9 +113,7 @@ function Campagne() {
         <div className="flex items-center gap-2">
           <button
             onClick={() =>
-              router.push(
-                `/approvisionnement/campagnes/${row.original._id}/edit`,
-              )
+              router.push(`/settings/campagnes/${row.original._id}/edit`)
             }
             className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 transition-colors"
             title="Voir"

@@ -172,7 +172,8 @@ function EditCampaign() {
   if (campaignLoading || productsLoading) {
     return (
       <div className="p-8 text-center">
-        <Skeleton />
+        <Skeleton 
+        />
       </div>
     );
   }

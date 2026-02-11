@@ -39,9 +39,7 @@ function ViewFournisseur() {
             Retour
           </button>
           <button
-            onClick={() =>
-              router.push(`/approvisionnement/fournisseurs/${id}/edit`)
-            }
+            onClick={() => router.push(`/settings/fournisseurs/${id}/edit`)}
             className="flex items-center gap-2 px-4 py-2 text-white bg-green-600 rounded-md hover:bg-green-700"
           >
             <Edit className="w-4 h-4" />
