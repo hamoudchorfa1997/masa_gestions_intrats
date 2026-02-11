@@ -11,6 +11,7 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
 import { CreatedLots } from "@/components/lots";
+import Loader from "@/components/layout/Loader";
 
 function ViewReception() {
   const router = useRouter();
@@ -23,7 +24,7 @@ function ViewReception() {
   };
 
   if (isLoading) {
-    return <div className="p-8 text-center">{t("common.loading")}</div>;
+    return <Loader />;
   }
 
   if (!reception) {
@@ -53,7 +54,8 @@ function ViewReception() {
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <button
             onClick={() => router.back()}
-            className="p-1 hover:bg-gray-100 rounded-full">
+            className="p-1 hover:bg-gray-100 rounded-full"
+          >
             <ArrowLeft className="w-6 h-6" />
           </button>
           {t("actions.details")}
@@ -142,7 +144,8 @@ function ViewReception() {
                       <span
                         className={`px-3 py-1 rounded-full text-sm font-medium ${getQualityStatusColor(
                           item.qualityStatus,
-                        )}`}>
+                        )}`}
+                      >
                         {getQualityStatusLabel(item.qualityStatus)}
                       </span>
                     </td>
@@ -152,7 +155,8 @@ function ViewReception() {
                 <tr>
                   <td
                     colSpan={4}
-                    className="px-6 py-4 text-center text-gray-500">
+                    className="px-6 py-4 text-center text-gray-500"
+                  >
                     {t("common.no_data")}
                   </td>
                 </tr>

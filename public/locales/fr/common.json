@@ -70,7 +70,8 @@
       "incorrectPassword": "Nom d'utilisateur ou mot de passe incorrect",
       "accountDisabled": "Votre compte a été désactivé. Veuillez contacter l'administrateur",
       "generic": "Une erreur s'est produite. Veuillez réessayer"
-    }
+    },
+    "redirecting_to_login": "Redirection vers la connexion..."
   },
   "language": {
     "french": "Français",

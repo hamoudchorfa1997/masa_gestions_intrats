@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { FilePreview } from "@/components/common/FilePreview";
 import { useTranslation } from "next-i18next";
+import Loader from "@/components/layout/Loader";
 
 function LettreCreditDetails() {
   const router = useRouter();
@@ -24,11 +25,7 @@ function LettreCreditDetails() {
   const { data: lettreCredit, isLoading } = useLettreCredit(id as string);
   console.log("Lettre de crédit data:", lettreCredit);
   if (isLoading) {
-    return (
-      <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p>{t("common.loading")}</p>
-      </div>
-    );
+    return <Loader />;
   }
 
   if (!lettreCredit) {

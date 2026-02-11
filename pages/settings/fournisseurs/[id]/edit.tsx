@@ -10,6 +10,7 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useRouter } from "next/router";
 import { ChevronRight } from "lucide-react";
 import type { FormConfig } from "@/components/forms/types";
+import Loader from "@/components/layout/Loader";
 
 function EditFournisseur() {
   const router = useRouter();
@@ -75,11 +76,7 @@ function EditFournisseur() {
   }, [fournisseur]);
 
   if (isLoading) {
-    return (
-      <div className="p-8 max-w-[1200px] mx-auto">
-        <p>Chargement...</p>
-      </div>
-    );
+    return <Loader />;
   }
 
   if (!fournisseur) {

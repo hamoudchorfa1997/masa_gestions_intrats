@@ -16,6 +16,7 @@ import apiClient from "@/lib/api/client";
 import { ChevronRight, AlertCircle, Warehouse } from "lucide-react";
 import { FormBuilder } from "@/components/forms";
 import type { FormConfig } from "@/components/forms/types";
+import Loader from "@/components/layout/Loader";
 
 function PayerBeneficiaire() {
   const { t } = useTranslation("common");
@@ -439,7 +440,8 @@ function PayerBeneficiaire() {
                 value={selectedEntrepotId}
                 onChange={(e) => setSelectedEntrepotId(e.target.value)}
                 disabled={!isValidated}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none disabled:bg-gray-100 disabled:cursor-not-allowed">
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
+              >
                 <option value="">Sélectionner un entrepôt...</option>
                 {entrepotsData?.data?.map((entrepot: any) => (
                   <option key={entrepot._id} value={entrepot._id}>
@@ -455,12 +457,7 @@ function PayerBeneficiaire() {
 
             {/* Product Inputs */}
             <div className="space-y-4 mb-8">
-              {isLoadingStock && selectedEntrepotId && (
-                <div className="text-sm text-gray-500 flex items-center gap-2">
-                  <div className="animate-spin h-4 w-4 border-2 border-blue-500 border-t-transparent rounded-full"></div>
-                  Chargement des stocks disponibles...
-                </div>
-              )}
+              {isLoadingStock && selectedEntrepotId && <Loader />}
               {beneficiaire?.productsAllocated?.map((p: any) => {
                 const productId = p.productId?._id || p.productId;
                 const requestedQty = quantities[productId] || 0;
@@ -479,7 +476,8 @@ function PayerBeneficiaire() {
                       hasError
                         ? "border-red-300 bg-red-50"
                         : "border-gray-300 hover:border-blue-400"
-                    }`}>
+                    }`}
+                  >
                     <div className="flex justify-between items-start mb-2">
                       <label className="block text-sm font-semibold text-gray-800">
                         {p.productId?.name}
@@ -493,7 +491,8 @@ function PayerBeneficiaire() {
                             availableStock > 0
                               ? "text-green-600"
                               : "text-red-600"
-                          }>
+                          }
+                        >
                           Stock: {availableStock}
                         </span>
                       </div>
@@ -563,7 +562,8 @@ function PayerBeneficiaire() {
                     paymentType === "CASH"
                       ? "border-green-500 bg-green-50 text-green-700"
                       : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
-                  } disabled:opacity-50`}>
+                  } disabled:opacity-50`}
+                >
                   💵 Espèces
                 </button>
                 <button
@@ -574,7 +574,8 @@ function PayerBeneficiaire() {
                     paymentType === "OTHER"
                       ? "border-blue-500 bg-blue-50 text-blue-700"
                       : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
-                  } disabled:opacity-50`}>
+                  } disabled:opacity-50`}
+                >
                   💳 Autre
                 </button>
               </div>
@@ -592,7 +593,8 @@ function PayerBeneficiaire() {
                       className="w-5 h-5"
                       fill="none"
                       stroke="currentColor"
-                      viewBox="0 0 24 24">
+                      viewBox="0 0 24 24"
+                    >
                       <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -616,10 +618,12 @@ function PayerBeneficiaire() {
                   .map((p: any) => (
                     <div
                       key={p.id}
-                      className={`flex justify-between items-start py-3 border-b ${p.isExceeded ? "border-red-300 bg-red-50" : "border-gray-100"}`}>
+                      className={`flex justify-between items-start py-3 border-b ${p.isExceeded ? "border-red-300 bg-red-50" : "border-gray-100"}`}
+                    >
                       <div className="flex-1">
                         <p
-                          className={`font-medium text-sm ${p.isExceeded ? "text-red-700" : "text-gray-900"}`}>
+                          className={`font-medium text-sm ${p.isExceeded ? "text-red-700" : "text-gray-900"}`}
+                        >
                           {p.name} × {p.requestedQty}
                         </p>
                         {p.isExceeded && (
@@ -631,7 +635,8 @@ function PayerBeneficiaire() {
                       </div>
                       <div className="text-right">
                         <p
-                          className={`font-bold ${p.isExceeded ? "text-red-700" : "text-gray-900"}`}>
+                          className={`font-bold ${p.isExceeded ? "text-red-700" : "text-gray-900"}`}
+                        >
                           {p.totalPrice.toFixed(2)} MRU
                         </p>
                       </div>
@@ -682,7 +687,8 @@ function PayerBeneficiaire() {
           )}
           <button
             onClick={() => router.back()}
-            className="px-10 py-4 text-gray-400 font-bold hover:text-gray-600 transition-colors">
+            className="px-10 py-4 text-gray-400 font-bold hover:text-gray-600 transition-colors"
+          >
             Annuler
           </button>
           <button
@@ -690,7 +696,8 @@ function PayerBeneficiaire() {
             disabled={
               isSubmitting || !isValidated || hasErrors || hasMissingPricing
             }
-            className="px-12 py-4 bg-[#0F172A] text-white rounded-xl font-bold flex items-center gap-4 hover:bg-slate-800 disabled:opacity-30 shadow-xl shadow-slate-200 transition-all active:scale-95 disabled:cursor-not-allowed">
+            className="px-12 py-4 bg-[#0F172A] text-white rounded-xl font-bold flex items-center gap-4 hover:bg-slate-800 disabled:opacity-30 shadow-xl shadow-slate-200 transition-all active:scale-95 disabled:cursor-not-allowed"
+          >
             {isSubmitting ? "Traitement..." : "Enregistrer la vente"}
             <ChevronRight className="w-5 h-5" />
           </button>

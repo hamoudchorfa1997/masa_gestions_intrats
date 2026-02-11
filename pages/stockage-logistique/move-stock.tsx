@@ -13,6 +13,7 @@ import type { FormConfig } from "@/components/forms/types";
 import z from "zod";
 import Restricted from "@/components/restricted/Restricted";
 import { PERMISSIONS } from "@/constants/permissions";
+import Loader from "@/components/layout/Loader";
 
 const schema = z.object({
   sourceEntrepot: z.string().min(1, "L'entrepôt source est requis"),
@@ -50,7 +51,7 @@ function MoveStockPage() {
   const { data: products, isLoading: productsLoading } = useProducts();
 
   if (entrepotsLoading || productsLoading) {
-    return <div className="p-8 text-center">{t("Chargement...")}</div>;
+    return <Loader />;
   }
 
   const sourceEntrepotOptions = (entrepots?.data || []).map((e: any) => ({

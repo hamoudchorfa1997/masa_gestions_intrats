@@ -1,3 +1,4 @@
+import Loader from "@/components/layout/Loader";
 import { withAppLayout } from "@/components/layout/withAppLayout";
 import Restricted from "@/components/restricted/Restricted";
 import { Table } from "@/components/tables/Table";
@@ -7,6 +8,7 @@ import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
 import { useEntrepots } from "@/lib/api/hooks/useEntrepots";
 import { useInventories } from "@/lib/api/hooks/useInventory";
 import { format } from "date-fns";
+import { is } from "date-fns/locale";
 import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useRouter } from "next/router";
@@ -110,7 +112,8 @@ function InventoryPage() {
                 : value < 0
                   ? "text-red-600"
                   : "text-gray-600"
-            }`}>
+            }`}
+          >
             {value > 0 ? "+" : ""}
             {typeof value === "number" ? value.toFixed(2) : "0.00"}
           </span>
@@ -130,7 +133,8 @@ function InventoryPage() {
                 : status === "EXCESS"
                   ? "bg-blue-100 text-blue-800"
                   : "bg-red-100 text-red-800"
-            }`}>
+            }`}
+          >
             {status === "OK"
               ? t("inventory.status_ok")
               : status === "EXCESS"

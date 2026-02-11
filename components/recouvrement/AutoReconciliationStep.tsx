@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "next-i18next";
-import { Play, AlertCircle, CheckCircle, Loader } from "lucide-react";
+import { Play, AlertCircle, CheckCircle } from "lucide-react";
 import { useAutoReconcile } from "@/lib/api/hooks/useRecouvrements";
+import Loader from "../layout/Loader";
 
 interface AutoReconciliationStepProps {
   onReconciliationComplete: (data: any) => void;
@@ -67,14 +68,7 @@ export const AutoReconciliationStep: React.FC<AutoReconciliationStepProps> = ({
         </div>
       )}
 
-      {autoReconcileMutation.isPending && (
-        <div className="text-center py-12">
-          <Loader className="w-12 h-12 text-primary mx-auto animate-spin" />
-          <p className="text-gray-600 mt-4">
-            {t("recouvrement.reconciliation.processing")}
-          </p>
-        </div>
-      )}
+      {autoReconcileMutation.isPending && <Loader />}
 
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4">

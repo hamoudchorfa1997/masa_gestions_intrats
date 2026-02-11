@@ -9,7 +9,6 @@ import {
   Package,
   ArrowRight,
   ArrowLeft,
-  Loader,
   MapPin,
   AlertCircle,
   History,
@@ -35,6 +34,7 @@ import { useProducts } from "@/lib/api/hooks/useProduct";
 import { useLotHistory } from "@/lib/api/hooks/useLotHistory";
 import Restricted from "@/components/restricted/Restricted";
 import { PERMISSIONS } from "@/constants/permissions";
+import Loader from "@/components/layout/Loader";
 
 function StockageAndLogistique() {
   const router = useRouter();
@@ -355,10 +355,7 @@ function StockageAndLogistique() {
                   <div className="p-6">
                     {lotsLoading && (
                       <div className="flex items-center justify-center py-12">
-                        <Loader className="w-6 h-6 animate-spin text-blue-600 mr-2" />
-                        <span className="text-gray-600">
-                          {t("Chargement des données...")}
-                        </span>
+                        <Loader />
                       </div>
                     )}
 
@@ -633,10 +630,7 @@ function StockageAndLogistique() {
                   <div className="p-6">
                     {historyLoading && (
                       <div className="flex items-center justify-center py-12">
-                        <Loader className="w-6 h-6 animate-spin text-blue-600 mr-2" />
-                        <span className="text-gray-600">
-                          {t("Chargement de l'historique...")}
-                        </span>
+                        <Loader />
                       </div>
                     )}
 

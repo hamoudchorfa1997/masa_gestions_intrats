@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 import { useRouter } from "next/router";
 import { useCampagnes, useCampagne } from "@/lib/api/hooks/useCampagnes";
 import { useEffect, useState, useMemo } from "react";
+import Loader from "@/components/layout/Loader";
 
 function AddBeneficiaireCommercialisation() {
   const { t } = useTranslation("common");
@@ -189,18 +190,7 @@ function AddBeneficiaireCommercialisation() {
 
   // Wait for campaign data to load before showing the form
   if (!currentCampaign) {
-    return (
-      <div className="min-h-screen bg-gray-50 p-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-center p-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#1A4D45]"></div>
-            <span className="ml-3 text-gray-600">
-              Chargement de la campagne...
-            </span>
-          </div>
-        </div>
-      </div>
-    );
+    return <Loader />;
   }
 
   return (

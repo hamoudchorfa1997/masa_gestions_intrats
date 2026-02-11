@@ -8,6 +8,7 @@ import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
 import { FilePreview } from "@/components/common/FilePreview";
 import { BESOIN_STATUS } from "@/constants/status";
+import Loader from "@/components/layout/Loader";
 
 function ViewBesoin() {
   const router = useRouter();
@@ -20,7 +21,7 @@ function ViewBesoin() {
 
   console.log("Besoin data:", besoin);
   if (isLoading) {
-    return <div className="p-8 text-center">{t("common.loading")}</div>;
+    return <Loader />;
   }
 
   if (!besoin) {
@@ -110,7 +111,7 @@ function ViewBesoin() {
           </h3>
           <span
             className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(
-              besoin.status
+              besoin.status,
             )}`}
           >
             {getStatusLabel(besoin.status)}

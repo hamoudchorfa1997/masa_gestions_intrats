@@ -26,6 +26,7 @@ import {
 import toast from "react-hot-toast";
 import { generateAutorisationAchatPDF } from "@/lib/pdf-generator";
 import apiClient from "@/lib/api/client";
+import Loader from "@/components/layout/Loader";
 
 interface BeneficiaireData {
   _id: string;
@@ -270,12 +271,7 @@ function ListeBeneficiaires() {
     );
 
     if (isLoading) {
-      return (
-        <div className="flex items-center gap-2">
-          <Loader2 className="w-3 h-3 animate-spin text-gray-400" />
-          <span className="text-gray-400 text-sm">Chargement...</span>
-        </div>
-      );
+      return <Loader />;
     }
 
     const isValidated =
@@ -421,11 +417,7 @@ function ListeBeneficiaires() {
   ];
 
   if (campaignsLoading) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <p className="text-gray-500">{t("common.loading")}</p>
-      </div>
-    );
+    return <Loader />;
   }
 
   if (campaignsError) {

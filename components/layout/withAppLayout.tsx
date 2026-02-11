@@ -3,6 +3,8 @@ import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
 import { User } from "@/types/users";
 import { useLayoutConfig } from "@/context/LayoutContext";
+import App from "next/app";
+import AppLoader from "./AppLoader";
 
 export interface AppLayoutConfig {
   headerTitle?: string | ((t: (key: string) => string) => string);
@@ -98,9 +100,7 @@ export function withAppLayout<T extends AppPageProps>(config: AppLayoutConfig) {
         if (loading || !mounted) {
           return (
             <div className="min-h-screen flex items-center justify-center">
-              <div className="text-center">
-                <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto mb-4"></div>
-              </div>
+              <AppLoader />
             </div>
           );
         }
@@ -109,9 +109,9 @@ export function withAppLayout<T extends AppPageProps>(config: AppLayoutConfig) {
           return (
             <div className="min-h-screen flex items-center justify-center">
               <div className="text-center">
-                <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto mb-4"></div>
+                <AppLoader />
                 <p className="text-gray-600">
-                  Redirection vers la connexion...
+                  {t("auth.redirecting_to_login")}
                 </p>
               </div>
             </div>
@@ -123,7 +123,7 @@ export function withAppLayout<T extends AppPageProps>(config: AppLayoutConfig) {
         return (
           <div className="min-h-screen flex items-center justify-center">
             <div className="text-center">
-              <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto mb-4"></div>
+              <AppLoader />
             </div>
           </div>
         );
