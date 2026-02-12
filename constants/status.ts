@@ -2,9 +2,8 @@ export const BESOIN_STATUS = {
   DRAFT: "DRAFT",
 
   CAAM_SENT: "CAAM_SENT",
-  CAAM_APPROVED: "CAAM_APPROVED",
 } as const;
-
+export type BesoinStatus = keyof typeof BESOIN_STATUS;
 export const CONSULTATION_STATUS = {
   OPEN: "OPEN",
   INVITED_SUPPLIERS: "INVITED_SUPPLIERS",

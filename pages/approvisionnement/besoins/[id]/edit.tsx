@@ -24,50 +24,53 @@ function EditBesoin() {
   const isEditMode = Boolean(id);
 
   const { data: besoin, isLoading: besoinLoading } = useBesoin(id as string);
-  const { data: campagnes } = useCampagnes();
   const { data: products, isLoading: productsLoading } = useProducts();
   const updateMutation = useUpdateBesoin();
 
   const defaultValues = useEditDefaultValues({
     data: besoin,
     isEditMode,
-    mapper: (b: any) => ({
-      campaignId: b.campaignId?._id ?? b.campaignId,
-      deliveryDeadlineAt: b.deliveryDeadlineAt
-        ? new Date(b.deliveryDeadlineAt)
-        : undefined,
-      status: b.status,
-      justification: b.justification,
-      products: Array.isArray(b.products)
-        ? b.products.map((p: any) => ({
-            productId: p.productId?._id ?? p.productId,
-            quantity: p.quantity,
-            selected: p.quantity > 0,
-          }))
-        : [],
-    }),
+    mapper: (b: any) => (
+      console.log("Mapping besoin to form default values:", b),
+      {
+        deliveryDeadlineAt: b.deliveryDeadlineAt
+          ? new Date(b.deliveryDeadlineAt)
+          : undefined,
+        status: b.status,
+        justification: b.justification,
+        products: Array.isArray(b.products)
+          ? b.products.map((p: any) => ({
+              productId: p.productId?._id ?? p.productId,
+              quantity: p.quantity,
+              selected: p.quantity > 0,
+            }))
+          : [],
+      }
+    ),
   });
 
   const formConfig: FormConfig = {
     defaultValues,
-    numberCols: 2,
+    numberCols: 1,
     groups: [
       {
         fields: [
           {
-            name: "campaignId",
-            type: "select",
-            label: t("approvisionnement.campaign"),
-            options: (campagnes?.data || []).map((c: any) => ({
-              label: c.name,
-              value: c._id,
-            })),
-            isRequired: true,
-          },
-          {
             name: "deliveryDeadlineAt",
             type: "date",
             label: t("approvisionnement.date_limit"),
+            isRequired: true,
+          },
+          {
+            name: "products",
+            type: "product",
+          },
+
+          {
+            name: "justification",
+            type: "file",
+            accept: "image/*,application/pdf,video/*",
+            label: t("approvisionnement.justification"),
             isRequired: true,
           },
           {
@@ -79,21 +82,6 @@ function EditBesoin() {
               label: t(`approvisionnement.${s.toLowerCase()}`),
               value: s,
             })),
-          },
-          {
-            name: "justification",
-            type: "file",
-            accept: "image/*,application/pdf,video/*",
-            label: t("approvisionnement.justification"),
-            isRequired: true,
-          },
-        ],
-      },
-      {
-        fields: [
-          {
-            name: "products",
-            type: "product",
           },
         ],
       },
@@ -116,7 +104,6 @@ function EditBesoin() {
         }
 
         const payload = {
-          campaignId: data.campaignId,
           products: selectedProducts,
           deliveryDeadlineAt: new Date(data.deliveryDeadlineAt),
           justification: data.justification,

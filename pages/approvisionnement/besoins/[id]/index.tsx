@@ -84,18 +84,6 @@ function ViewBesoin() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <div className="bg-gray-50 p-4 rounded-lg">
           <h3 className="text-sm font-medium text-gray-500 mb-1">
-            {t("approvisionnement.campaign")}
-          </h3>
-          <p className="text-lg font-medium">
-            {typeof besoin.campaignId === "object" &&
-            (besoin.campaignId as any)?.name
-              ? (besoin.campaignId as any).name
-              : "N/A"}
-          </p>
-        </div>
-
-        <div className="bg-gray-50 p-4 rounded-lg">
-          <h3 className="text-sm font-medium text-gray-500 mb-1">
             {t("approvisionnement.date_limit")}
           </h3>
           <p className="text-lg font-medium">
