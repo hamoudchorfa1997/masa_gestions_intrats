@@ -13,7 +13,6 @@ import toast from "react-hot-toast";
 import { BESOIN_STATUS } from "@/constants/status";
 
 const schema = z.object({
-  campaignId: z.string().min(1, "La campagne est requise"),
   products: z
     .array(
       z.object({
@@ -26,7 +25,7 @@ const schema = z.object({
     .string()
     .min(1, "La date limite de livraison est requise"),
   justification: z.string().min(1, "La justification est requise"),
-  status: z.enum(["DRAFT", "SENT", "APPROVED"]),
+  status: z.enum(BESOIN_STATUS).default(BESOIN_STATUS.DRAFT),
 });
 type FormData = z.infer<typeof schema>;
 
@@ -36,16 +35,16 @@ function AddBesoin() {
   const router = useRouter();
   const createMutation = useCreateBesoin();
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<FormData>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      status: BESOIN_STATUS.DRAFT,
-    },
-  });
+  // const {
+  //   register,
+  //   handleSubmit,
+  //   formState: { errors, isSubmitting },
+  // } = useForm<FormData>({
+  //   resolver: zodResolver(schema),
+  //   defaultValues: {
+  //     status: BESOIN_STATUS.DRAFT,
+  //   },
+  // });
   const formConfig: FormConfig = {
     numberCols: 1,
     groups: [
@@ -135,40 +134,34 @@ function AddBesoin() {
     //     alert("Erreur: " + (error as Error).message);
     //   }
     // },
-    onSubmit: async (data: FormData) => {
+    onSubmit: async (data: any) => {
       try {
-        //  Récupérer la ref du champ file
-        const fileUploadHandle =
-          formRef.current?.getFieldRef?.("justification");
+        console.log("Form data received:", data);
+        console.log("Justification URL:", data.justification);
 
-        //  Upload manuel au submit
-        if (fileUploadHandle?.uploadPendingFiles) {
-          await fileUploadHandle.uploadPendingFiles();
-        }
-
-        //  Re-récupérer les valeurs APRÈS upload
-        const values = formRef.current.getValues();
-
-        //  Construire les produits
-        const selectedProducts = values.products
-          .filter((p: any) => p?.selected && Number(p.quantity) > 0)
-          .map((p: any) => ({
-            productId: p.productId,
-            quantity: Number(p.quantity),
-          }));
+        // Filter and map selected products
+        const selectedProducts =
+          data.products
+            ?.filter((p: any) => p?.selected && Number(p.quantity) > 0)
+            .map((p: any) => ({
+              productId: p.productId,
+              quantity: Number(p.quantity),
+            })) || [];
 
         if (!selectedProducts.length) {
           toast.error("Veuillez sélectionner au moins un produit");
           return;
         }
 
-        //  Payload FINAL (URL S3 incluse)
+        // Build payload with uploaded S3 URL
         const payload = {
           products: selectedProducts,
-          deliveryDeadlineAt: new Date(values.deliveryDeadlineAt),
-          justification: values.justification, //  URL S3
-          status: values.status ?? BESOIN_STATUS.DRAFT,
+          deliveryDeadlineAt: new Date(data.deliveryDeadlineAt),
+          justification: data.justification, // S3 URL already uploaded by FormBuilder
+          status: data.status ?? BESOIN_STATUS.DRAFT,
         };
+
+        console.log("Payload to send:", payload);
 
         await toast.promise(createMutation.mutateAsync(payload), {
           loading: t("actions.loading_creation"),
