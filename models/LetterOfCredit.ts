@@ -1,68 +1,89 @@
 import mongoose, { Schema, Document } from "mongoose";
+import {
+  LETTER_OF_CREDIT_STATUS,
+  LetterOfCreditStatus,
+} from "../constants/status";
+
+export interface ILetterOfCreditStatusHistoryItem {
+  status: LetterOfCreditStatus;
+  changedAt: Date;
+  changedBy?: mongoose.Types.ObjectId;
+  notes?: string;
+}
 
 export interface ILetterOfCredit extends Document {
-  consultationId: mongoose.Types.ObjectId;
-  bankName?: string;
-  currency?: string; // Currency of the letter of credit (e.g., 'USD', 'EUR', 'MRU')
-  exchangeRateToMRU?: number; // Exchange rate to convert the letter of credit amount to MRU, if currency is not MRU
-  openedAt: Date;
-  confirmedAt: Date;
-  isValidatedByCdd: boolean;
-  // add new boolean field to show if the letter of credit has been received
-  isReceived?: boolean;
-  chargedQuantity: [
-    {
-      productId: mongoose.Types.ObjectId;
-      quantity: number;
-      unitPrice?: number; // Store unit price at the time of letter creation
-    },
-  ];
-  validatedAt: Date;
+  conventionId: mongoose.Types.ObjectId;
+
+  lcReference: string;
+  banqueEmetrice: string;
+
+  amount: number;
+  tolerancePercent?: number;
+
+  deadlines: {
+    loadingDeadline: Date;
+    deliveryDeadline: Date;
+    blPresentationDeadline: Date;
+  };
+
+  openedAt?: Date;
+  confirmedAt?: Date;
+
+  currentStatus: LetterOfCreditStatus;
+  statusHistory: ILetterOfCreditStatusHistoryItem[];
+  validatedAt?: Date;
+
+  chargedQuantity: {
+    productId: mongoose.Types.ObjectId;
+    quantity: number;
+  }[];
+
   documents?: string[];
 }
 
+const StatusHistorySchema = new Schema<ILetterOfCreditStatusHistoryItem>(
+  {
+    status: {
+      type: String,
+      enum: Object.values(LETTER_OF_CREDIT_STATUS),
+      required: true,
+    },
+    changedAt: { type: Date, required: true, default: Date.now },
+    changedBy: { type: Schema.Types.ObjectId, ref: "User" },
+    notes: { type: String },
+  },
+  { _id: false },
+);
+
 const LetterOfCreditSchema = new Schema<ILetterOfCredit>(
   {
-    consultationId: {
+    conventionId: {
       type: Schema.Types.ObjectId,
-      ref: "Consultation",
+      ref: "Convention",
       required: true,
     },
-    bankName: {
+    lcReference: { type: String, required: true, unique: true },
+    banqueEmetrice: { type: String, required: true },
+
+    amount: { type: Number, required: true },
+    tolerancePercent: { type: Number, required: false, default: 5 },
+
+    deadlines: {
+      loadingDeadline: { type: Date, required: true },
+      deliveryDeadline: { type: Date, required: true },
+      blPresentationDeadline: { type: Date, required: true },
+    },
+
+    currentStatus: {
       type: String,
-      required: false,
-    },
-    currency: {
-      type: String,
-      required: false,
-      default: "MRU",
-    },
-    exchangeRateToMRU: {
-      type: Number,
-      required: false,
-    },
-    openedAt: {
-      type: Date,
+      enum: Object.values(LETTER_OF_CREDIT_STATUS),
       required: true,
+      default: "SENT_TO_CDD",
     },
-    confirmedAt: {
-      type: Date,
-      required: true,
-    },
-    isValidatedByCdd: {
-      type: Boolean,
-      required: true,
-      default: false,
-    },
-    validatedAt: {
-      type: Date,
-      required: true,
-    },
-    isReceived: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
+    statusHistory: { type: [StatusHistorySchema], default: [] },
+
+    validatedAt: { type: Date, required: false },
+
     chargedQuantity: [
       {
         productId: {
@@ -70,21 +91,12 @@ const LetterOfCreditSchema = new Schema<ILetterOfCredit>(
           ref: "Product",
           required: true,
         },
-        quantity: {
-          type: Number,
-          required: true,
-        },
-        unitPrice: {
-          type: Number,
-          required: false,
-        },
+        quantity: { type: Number, required: true },
+        unitPrice: { type: Number, required: false },
       },
     ],
-    documents: {
-      type: [String],
-      required: false,
-      default: [],
-    },
+
+    documents: { type: [String], default: [] },
   },
   {
     timestamps: true,
