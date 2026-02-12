@@ -22,6 +22,7 @@ export { default as Ecart } from "./Ecart";
 export { default as Approvisionnement } from "./Approvisionnement";
 export { default as BankTransaction } from "./BankTransaction";
 export { default as Reconciliation } from "./Reconciliation";
+export { default as Convention } from "./Convention";
 
 // Export types
 export type { IInstitution } from "./Institution";
@@ -47,3 +48,4 @@ export type { IEcart } from "./Ecart";
 export type { IApprovisionnement } from "./Approvisionnement";
 export type { IBankTransaction } from "./BankTransaction";
 export type { IReconciliation } from "./Reconciliation";
+export type { IConvention } from "./Convention";
