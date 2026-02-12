@@ -35,7 +35,7 @@ function AddBesoin() {
   const formRef = useRef<any>(null);
   const router = useRouter();
   const createMutation = useCreateBesoin();
-  const { data: campagnes, isLoading } = useCampagnes();
+
   const {
     register,
     handleSubmit,
@@ -52,21 +52,23 @@ function AddBesoin() {
       {
         fields: [
           {
-            name: "campaignId",
-            type: "select",
-            label: t("approvisionnement.campaign"),
-            options: (campagnes?.data || []).map((c: any) => ({
-              label: c.name,
-              value: c._id,
-            })),
-            isRequired: true,
-          },
-          {
             name: "deliveryDeadlineAt",
             type: "date",
             label: t("approvisionnement.date_limit"),
             isRequired: true,
           },
+          {
+            name: "products",
+            type: "product",
+          },
+          {
+            name: "justification",
+            type: "file",
+            accept: "image/*,application/pdf,video/*",
+            label: t("approvisionnement.justification"),
+            isRequired: true,
+          },
+
           {
             name: "status",
             type: "select",
@@ -76,17 +78,6 @@ function AddBesoin() {
               label: t(`approvisionnement.${s.toLowerCase()}`),
               value: s,
             })),
-          },
-          {
-            name: "justification",
-            type: "file",
-            accept: "image/*,application/pdf,video/*",
-            label: t("approvisionnement.justification"),
-            isRequired: true,
-          },
-          {
-            name: "products",
-            type: "product",
           },
         ],
       },
@@ -115,11 +106,10 @@ function AddBesoin() {
         }
 
         const payload = {
-          campaignId: data.campaignId,
           products: selectedProducts,
           deliveryDeadlineAt: new Date(data.deliveryDeadlineAt),
           justification: data.justification,
-          status: data.status ?? "DRAFT",
+          status: data.status ?? BESOIN_STATUS.DRAFT,
         };
         console.log("Payload:", payload);
         toast.promise(createMutation.mutateAsync(payload), {

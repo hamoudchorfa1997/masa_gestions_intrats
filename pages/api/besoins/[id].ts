@@ -2,7 +2,6 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Besoin from "@/models/Besoin";
 import Product from "@/models/Product";
-import Campaign from "@/models/Campaign";
 
 export default async function handler(
   req: NextApiRequest,
@@ -34,10 +33,8 @@ async function handleGet(id: string, res: NextApiResponse) {
 
     // Ensure models are registered
     const _ = Product;
-    const __ = Campaign;
 
     const besoin = await Besoin.findById(id)
-      .populate("campaignId")
       .populate("products.productId")
       .lean();
 

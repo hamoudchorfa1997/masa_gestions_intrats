@@ -32,20 +32,13 @@ function Besoins() {
     setPage(1);
   }, [debouncedSearch]);
 
-  // Fetch launched campaigns (besoins with CAAM_SENT status)
   const { data: besoins, isLoading } = useBesoins({
     page,
     limit: pageSize,
     search: debouncedSearch,
   });
-  const { data: campaigns, isLoading: isLoadingCampaigns } = useCampagnes();
 
   const columns = [
-    {
-      header: t("campaign.campagnes"),
-      accessorKey: "campaign.name",
-      cell: ({ row }: any) => row.original.campaign?.name ?? "-",
-    },
     {
       header: t("besoins.products"),
       accessorKey: "products",

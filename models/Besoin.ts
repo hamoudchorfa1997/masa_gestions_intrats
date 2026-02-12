@@ -1,16 +1,15 @@
 import mongoose, { Schema, Document } from "mongoose";
-
+import { BESOIN_STATUS, BesoinStatus } from "@/constants/status";
 interface IBesoinProduct {
   productId: mongoose.Types.ObjectId;
   quantity: number;
 }
 
 export interface IBesoin extends Document {
-  campaignId: mongoose.Types.ObjectId;
   products: IBesoinProduct[];
   deliveryDeadlineAt: Date;
   justification: string;
-  status: "DRAFT" | "SENT" | "APPROVED" | "CAAM_SENT" | "CAAM_APPROVED";
+  status: BesoinStatus;
   createdBy: mongoose.Types.ObjectId;
   createdAt: Date;
 }
@@ -27,16 +26,11 @@ const BesoinProductSchema = new Schema<IBesoinProduct>(
       required: true,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const BesoinSchema = new Schema<IBesoin>(
   {
-    campaignId: {
-      type: Schema.Types.ObjectId,
-      ref: "Campaign",
-      required: true,
-    },
     products: {
       type: [BesoinProductSchema],
       required: true,
@@ -53,8 +47,8 @@ const BesoinSchema = new Schema<IBesoin>(
     status: {
       type: String,
       required: true,
-      enum: ["DRAFT", "SENT", "APPROVED", "CAAM_SENT", "CAAM_APPROVED"],
-      default: "DRAFT",
+      enum: Object.values(BESOIN_STATUS),
+      default: BESOIN_STATUS.DRAFT,
     },
     createdBy: {
       type: Schema.Types.ObjectId,
@@ -69,7 +63,7 @@ const BesoinSchema = new Schema<IBesoin>(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 export default mongoose.models.Besoin ||

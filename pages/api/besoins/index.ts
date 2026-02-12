@@ -43,7 +43,6 @@ async function handleGet(
     // Add search filter if provided
     if (search) {
       matchStage.$or = [
-        { "campaign.name": { $regex: search as string, $options: "i" } },
         {
           "products.product.name": {
             $regex: search as string,
@@ -54,16 +53,6 @@ async function handleGet(
     }
 
     const pipeline: any = [
-      {
-        $lookup: {
-          from: "campaigns",
-          localField: "campaignId",
-          foreignField: "_id",
-          as: "campaign",
-        },
-      },
-      { $unwind: "$campaign" },
-
       {
         $lookup: {
           from: "products",
@@ -108,15 +97,15 @@ async function handleGet(
 
     // Count with same filters
     const countPipeline: any = [
-      {
-        $lookup: {
-          from: "campaigns",
-          localField: "campaignId",
-          foreignField: "_id",
-          as: "campaign",
-        },
-      },
-      { $unwind: "$campaign" },
+      // {
+      //   $lookup: {
+      //     from: "campaigns",
+      //     localField: "campaignId",
+      //     foreignField: "_id",
+      //     as: "campaign",
+      //   },
+      // },
+      // { $unwind: "$campaign" },
       ...(Object.keys(matchStage).length > 0 ? [{ $match: matchStage }] : []),
       { $count: "total" },
     ];
