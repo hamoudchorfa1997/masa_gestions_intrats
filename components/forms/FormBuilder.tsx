@@ -3,6 +3,7 @@ import React, {
   useImperativeHandle,
   useState,
   useRef,
+  useEffect,
 } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -434,6 +435,15 @@ export const FormBuilder = forwardRef(
       trigger,
       formState: { errors, isSubmitting, isValid },
     } = methods;
+
+    // Reset form when defaultValues change (important for edit mode)
+    useEffect(() => {
+      if (defaultValues && Object.keys(defaultValues).length > 0) {
+        console.log("Resetting form with default values:", defaultValues);
+        reset(defaultValues);
+      }
+    }, [defaultValues, reset]);
+
     useImperativeHandle(ref, () => ({
       resetForm: () => reset(defaultValues),
       reset: (values: any) => reset(values),
@@ -452,6 +462,7 @@ export const FormBuilder = forwardRef(
         // Get current form values after file uploads
         const values = watch();
         console.log("Form values after upload:", values);
+
         return values;
       },
     }));
@@ -480,13 +491,20 @@ export const FormBuilder = forwardRef(
           .map((ref) => ref.uploadPendingFiles());
 
         if (fileUploadPromises.length > 0) {
+          console.log("Uploading pending files...");
           await Promise.all(fileUploadPromises);
+          console.log("Files uploaded successfully");
         }
 
-        // Now submit the form with uploaded file URLs
-        await onSubmit(data);
+        // Get updated form values after file uploads (includes S3 URLs)
+        const updatedData = watch();
+        console.log("Form data with S3 URLs:", updatedData);
+
+        // Submit the form with uploaded file URLs
+        await onSubmit(updatedData);
       } catch (error) {
         console.error("Form submission error:", error);
+        throw error;
       }
     };
 
@@ -499,7 +517,8 @@ export const FormBuilder = forwardRef(
       <FormProvider {...methods}>
         <form
           onSubmit={handleSubmit(onFormSubmit)}
-          className={`space-y-4 ${className}`}>
+          className={`space-y-4 ${className}`}
+        >
           {fields?.map((field) => (
             <FormField
               key={field.name}
@@ -517,7 +536,8 @@ export const FormBuilder = forwardRef(
           <div
             className={`w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-${
               numberCols || 1
-            } gap-4 ${groupsContainerClassName}`}>
+            } gap-4 ${groupsContainerClassName}`}
+          >
             {groups?.map((group, index) => (
               <InputGroup
                 key={index}
@@ -531,14 +551,16 @@ export const FormBuilder = forwardRef(
                 values={watchedValues}
                 setValue={setValue}
                 numberCols={numberCols}
-                fileUploadRefs={fileUploadRefs}>
+                fileUploadRefs={fileUploadRefs}
+              >
                 {group.render && group.render()}
               </InputGroup>
             ))}
           </div>
 
           <div
-            className={`flex justify-end gap-10 items-center col-span-${numberCols}  mt-4`}>
+            className={`flex justify-end gap-10 items-center col-span-${numberCols}  mt-4`}
+          >
             <Button variant="outline" type="button" onClick={handleReset}>
               {resetButtonText ? t(resetButtonText) : t("common.cancel")}
             </Button>
@@ -546,7 +568,8 @@ export const FormBuilder = forwardRef(
               type="submit"
               key="submit-button"
               disabled={isSubmitting}
-              className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center">
+              className="px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+            >
               {isSubmitting ? t("en_cours") : t(submitButtonText)}{" "}
               {locale === "ar" ? (
                 <ChevronLeft size={18} className="ml-2" />

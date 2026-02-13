@@ -30,14 +30,14 @@ function EditBesoin() {
   const defaultValues = useEditDefaultValues({
     data: besoin,
     isEditMode,
-    mapper: (b: any) => (
-      console.log("Mapping besoin to form default values:", b),
-      {
+    mapper: (b: any) => {
+      console.log("Mapping besoin to form default values:", b);
+      return {
         deliveryDeadlineAt: b.deliveryDeadlineAt
           ? new Date(b.deliveryDeadlineAt)
           : undefined,
         status: b.status,
-        justification: b.justification,
+        justification: b.justification || "",
         products: Array.isArray(b.products)
           ? b.products.map((p: any) => ({
               productId: p.productId?._id ?? p.productId,
@@ -45,8 +45,8 @@ function EditBesoin() {
               selected: p.quantity > 0,
             }))
           : [],
-      }
-    ),
+      };
+    },
   });
 
   const formConfig: FormConfig = {

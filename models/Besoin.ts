@@ -9,7 +9,7 @@ export interface IBesoin extends Document {
   products: IBesoinProduct[];
   deliveryDeadlineAt: Date;
   justification: string;
-  status: BesoinStatus;
+  workflowId?: mongoose.Types.ObjectId;
   createdBy: mongoose.Types.ObjectId;
   createdAt: Date;
 }
@@ -44,11 +44,9 @@ const BesoinSchema = new Schema<IBesoin>(
       type: String,
       required: true,
     },
-    status: {
-      type: String,
-      required: true,
-      enum: Object.values(BESOIN_STATUS),
-      default: BESOIN_STATUS.DRAFT,
+    workflowId: {
+      type: Schema.Types.ObjectId,
+      ref: "Workflow",
     },
     createdBy: {
       type: Schema.Types.ObjectId,

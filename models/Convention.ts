@@ -1,19 +1,10 @@
 import mongoose, { Schema, Document } from "mongoose";
 
-// Documentary checklist interface
-interface IDocumentChecklist {
-  conventionSignee: boolean;
-  marcheSignee: boolean;
-  facture: boolean;
-  justificatifFinancement: boolean;
-}
-
 // Document files interface
-interface IDocumentFiles {
-  conventionSignee?: string;
-  marcheSignee?: string;
-  facture?: string;
-  justificatifFinancement?: string;
+interface IDocumentFile {
+  type: string; // e.g., "conventionSignee", "marcheSignee", etc.
+  url: string; // URL or path to the uploaded file
+  title?: string; // Optional title or description of the document
 }
 
 export interface IConvention extends Document {
@@ -22,56 +13,40 @@ export interface IConvention extends Document {
   fournisseurId: mongoose.Types.ObjectId;
   montantTotal: number;
   incoterms?: string;
-  documentChecklist: IDocumentChecklist;
-  documentFiles: IDocumentFiles;
+  delais: IDelaisConvention;
+  documentFiles: IDocumentFile[];
   notes?: string;
   createdBy?: mongoose.Types.ObjectId;
+  workflowId?: mongoose.Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+}
+interface IDelaisConvention {
+  joursAvantChargement: number;
+  joursAvantReception: number;
 }
 
-const DocumentChecklistSchema = new Schema<IDocumentChecklist>(
+const DelaisConventionSchema = new Schema<IDelaisConvention>(
   {
-    conventionSignee: {
-      type: Boolean,
+    joursAvantChargement: {
+      type: Number,
       required: true,
-      default: false,
+      min: 0,
     },
-    marcheSignee: {
-      type: Boolean,
+    joursAvantReception: {
+      type: Number,
       required: true,
-      default: false,
-    },
-    facture: {
-      type: Boolean,
-      required: true,
-      default: false,
-    },
-    justificatifFinancement: {
-      type: Boolean,
-      required: true,
-      default: false,
+      min: 0,
     },
   },
   { _id: false },
 );
 
-const DocumentFilesSchema = new Schema<IDocumentFiles>(
+const DocumentFileSchema = new Schema<IDocumentFile>(
   {
-    conventionSignee: {
-      type: String,
-      required: false,
-    },
-    marcheSignee: {
-      type: String,
-      required: false,
-    },
-    facture: {
-      type: String,
-      required: false,
-    },
-    justificatifFinancement: {
-      type: String,
-      required: false,
-    },
+    type: { type: String, required: true },
+    url: { type: String, required: true },
+    title: { type: String },
   },
   { _id: false },
 );
@@ -101,21 +76,12 @@ const ConventionSchema = new Schema<IConvention>(
       type: String,
       required: true,
     },
-    documentChecklist: {
-      type: DocumentChecklistSchema,
+    delais: {
+      type: DelaisConventionSchema,
       required: true,
-      default: {
-        conventionSignee: false,
-        marcheSignee: false,
-        facture: false,
-        justificatifFinancement: false,
-      },
     },
-    documentFiles: {
-      type: DocumentFilesSchema,
-      required: false,
-      default: {},
-    },
+
+    documentFiles: [DocumentFileSchema],
     notes: {
       type: String,
       required: false,
@@ -124,6 +90,11 @@ const ConventionSchema = new Schema<IConvention>(
       type: Schema.Types.ObjectId,
       ref: "User",
       required: false,
+    },
+    workflowId: {
+      type: Schema.Types.ObjectId,
+      ref: "Workflow",
+      required: true,
     },
   },
   {

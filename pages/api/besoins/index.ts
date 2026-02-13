@@ -129,7 +129,9 @@ async function handleGet(
 
 async function handlePost(req: NextApiRequest, res: NextApiResponse) {
   try {
+    console.log("Creating besoin with data:", req.body);
     const besoin = await Besoin.create(req.body);
+    console.log("Besoin created successfully:", besoin);
     return res.status(201).json(besoin);
   } catch (error: any) {
     console.error("Error creating besoin:", error);

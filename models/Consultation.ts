@@ -27,7 +27,7 @@ export interface IConsultation extends Document {
   submissionOpeningDateAt: Date;
   actualOpeningTimeAt: Date;
   invitedFournisseurs: mongoose.Types.ObjectId[];
-  status: string;
+  workflowId?: mongoose.Types.ObjectId;
   offers: IConsultationOffer[]; // Deprecated, kept for backward compatibility
   productOffers: IProductOffer[];
   selectedFournisseurId?: mongoose.Types.ObjectId; // Deprecated, kept for backward compatibility
@@ -136,9 +136,10 @@ const ConsultationSchema = new Schema<IConsultation>(
       required: false,
       default: [],
     },
-    status: {
-      type: String,
-      required: true,
+    workflowId: {
+      type: Schema.Types.ObjectId,
+      ref: "Workflow",
+      required: false,
     },
     offers: {
       type: [ConsultationOfferSchema],

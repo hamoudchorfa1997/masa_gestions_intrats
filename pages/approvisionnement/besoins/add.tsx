@@ -13,7 +13,6 @@ import toast from "react-hot-toast";
 import { BESOIN_STATUS } from "@/constants/status";
 
 const schema = z.object({
-  campaignId: z.string().min(1, "La campagne est requise"),
   products: z
     .array(
       z.object({
@@ -26,7 +25,7 @@ const schema = z.object({
     .string()
     .min(1, "La date limite de livraison est requise"),
   justification: z.string().min(1, "La justification est requise"),
-  status: z.enum(["DRAFT", "SENT", "APPROVED"]),
+  status: z.enum(BESOIN_STATUS).default(BESOIN_STATUS.DRAFT),
 });
 type FormData = z.infer<typeof schema>;
 
@@ -36,16 +35,16 @@ function AddBesoin() {
   const router = useRouter();
   const createMutation = useCreateBesoin();
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<FormData>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      status: BESOIN_STATUS.DRAFT,
-    },
-  });
+  // const {
+  //   register,
+  //   handleSubmit,
+  //   formState: { errors, isSubmitting },
+  // } = useForm<FormData>({
+  //   resolver: zodResolver(schema),
+  //   defaultValues: {
+  //     status: BESOIN_STATUS.DRAFT,
+  //   },
+  // });
   const formConfig: FormConfig = {
     numberCols: 1,
     groups: [
@@ -86,41 +85,94 @@ function AddBesoin() {
     submitButtonText: t("common.save"),
     hasResetButton: false,
 
+    // onSubmit: async (data: any) => {
+    //   try {
+    //     const fileUploadHandle =
+    //       formRef.current?.getFieldRef?.("justification");
+
+    //     if (fileUploadHandle && fileUploadHandle.uploadPendingFiles) {
+    //       console.log("Début de l'upload S3...");
+    //       await fileUploadHandle.uploadPendingFiles();
+    //       console.log("Upload S3 terminé.");
+    //     }
+
+    //     const updatedData = formRef.current?.getValues?.() || data;
+
+    //     console.log("Données avec URL S3:", updatedData);
+    //     console.log("Données reçues du formulaire:", data);
+    //     const selectedProducts = data.products
+    //       .filter(
+    //         (p: any) => p && p.selected === true && Number(p.quantity) > 0,
+    //       )
+    //       .map((p: any) => ({
+    //         productId: p.productId,
+    //         quantity: Number(p.quantity),
+    //       }));
+    //     console.log("Produits sélectionnés après filtrage:", selectedProducts); // DEBUG : vérifiez la console F12
+    //     if (selectedProducts.length === 0) {
+    //       alert(
+    //         "Veuillez sélectionner au moins un produit avec une quantité supérieure à 0.",
+    //       );
+    //       return;
+    //     }
+
+    //     const payload = {
+    //       products: selectedProducts,
+    //       deliveryDeadlineAt: new Date(data.deliveryDeadlineAt),
+    //       justification: data.justification,
+    //       status: data.status ?? BESOIN_STATUS.DRAFT,
+    //     };
+    //     console.log("Payload:", payload);
+    //     toast.promise(createMutation.mutateAsync(payload), {
+    //       loading: t("actions.loading_creation"),
+    //       success: t("actions.record_created"),
+    //       error: t("actions.creation_error"),
+    //     });
+    //     await router.push("/approvisionnement/besoins");
+    //   } catch (error) {
+    //     console.error("Erreur détaillée:", error);
+    //     alert("Erreur: " + (error as Error).message);
+    //   }
+    // },
     onSubmit: async (data: any) => {
       try {
-        console.log("Données reçues du formulaire:", data);
-        const selectedProducts = data.products
-          .filter(
-            (p: any) => p && p.selected === true && Number(p.quantity) > 0,
-          )
-          .map((p: any) => ({
-            productId: p.productId,
-            quantity: Number(p.quantity),
-          }));
-        console.log("Produits sélectionnés après filtrage:", selectedProducts); // DEBUG : vérifiez la console F12
-        if (selectedProducts.length === 0) {
-          alert(
-            "Veuillez sélectionner au moins un produit avec une quantité supérieure à 0.",
-          );
+        console.log("Form data received:", data);
+        console.log("Justification URL:", data.justification);
+
+        // Filter and map selected products
+        const selectedProducts =
+          data.products
+            ?.filter((p: any) => p?.selected && Number(p.quantity) > 0)
+            .map((p: any) => ({
+              productId: p.productId,
+              quantity: Number(p.quantity),
+            })) || [];
+
+        if (!selectedProducts.length) {
+          toast.error("Veuillez sélectionner au moins un produit");
           return;
         }
 
+        // Build payload with uploaded S3 URL
         const payload = {
           products: selectedProducts,
           deliveryDeadlineAt: new Date(data.deliveryDeadlineAt),
-          justification: data.justification,
+          justification: data.justification, // S3 URL already uploaded by FormBuilder
           status: data.status ?? BESOIN_STATUS.DRAFT,
         };
-        console.log("Payload:", payload);
-        toast.promise(createMutation.mutateAsync(payload), {
+
+        console.log("Payload to send:", payload);
+
+        await toast.promise(createMutation.mutateAsync(payload), {
           loading: t("actions.loading_creation"),
           success: t("actions.record_created"),
           error: t("actions.creation_error"),
         });
-        await router.push("/approvisionnement/besoins");
-      } catch (error) {
-        console.error("Erreur détaillée:", error);
-        alert("Erreur: " + (error as Error).message);
+
+        router.push("/approvisionnement/besoins");
+      } catch (err) {
+        console.error(err);
+        toast.error("Erreur lors de l’enregistrement");
       }
     },
   };

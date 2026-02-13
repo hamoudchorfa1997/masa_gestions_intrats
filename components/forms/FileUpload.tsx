@@ -153,7 +153,9 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
               : value
                 ? [value]
                 : []
-            : [];
+            : typeof value === "string" && value.length > 0
+              ? [value]
+              : [];
 
           const singleFileName =
             !multiple && typeof value === "string"
@@ -255,13 +257,50 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
           };
 
           const removeFile = (index: number) => {
-            const newFiles = pendingFiles.filter((_, i) => i !== index);
-            setPendingFiles(newFiles);
-            // Update form value
-            if (multiple) {
-              onChange(newFiles.length > 0 ? newFiles.map((f) => f.name) : []);
+            // Determine if we're removing a pending file or an uploaded file
+            if (index < pendingFiles.length) {
+              // Remove pending file
+              const newPendingFiles = pendingFiles.filter(
+                (_, i) => i !== index,
+              );
+              setPendingFiles(newPendingFiles);
+
+              // Update form value
+              if (multiple) {
+                const currentUploadedFiles = Array.isArray(value)
+                  ? value
+                  : value
+                    ? [value]
+                    : [];
+                onChange(
+                  newPendingFiles.length > 0 || currentUploadedFiles.length > 0
+                    ? [
+                        ...currentUploadedFiles,
+                        ...newPendingFiles.map((f) => f.name),
+                      ]
+                    : [],
+                );
+              } else {
+                // In single file mode, if we remove the pending file, restore uploaded file or set null
+                onChange(files.length > 0 ? files[0] : null);
+              }
             } else {
-              onChange(null);
+              // Remove uploaded file
+              const uploadedFileIndex = index - pendingFiles.length;
+              const newUploadedFiles = files.filter(
+                (_, i) => i !== uploadedFileIndex,
+              );
+
+              // Update form value
+              if (multiple) {
+                onChange(
+                  newUploadedFiles.length > 0 || pendingFiles.length > 0
+                    ? [...newUploadedFiles, ...pendingFiles.map((f) => f.name)]
+                    : [],
+                );
+              } else {
+                onChange(null);
+              }
             }
             setPreviewFile(null);
           };
@@ -280,7 +319,8 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                   {pendingFiles.map((file, index) => (
                     <div
                       key={`pending-${index}`}
-                      className="flex items-center justify-between bg-yellow-50 px-3 py-2 rounded-lg border border-yellow-200">
+                      className="flex items-center justify-between bg-yellow-50 px-3 py-2 rounded-lg border border-yellow-200"
+                    >
                       <span className="text-sm text-gray-700 truncate flex-1">
                         {file.name}
                         <span className="text-xs text-yellow-600 ml-2">
@@ -298,14 +338,16 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                               mimeType: file.type,
                             })
                           }
-                          className="p-1 text-gray-400 hover:text-blue-500 transition-colors">
+                          className="p-1 text-gray-400 hover:text-blue-500 transition-colors"
+                        >
                           <Eye className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => removeFile(index)}
                           disabled={uploading}
-                          className="p-1 text-gray-400 hover:text-red-500 transition-colors disabled:opacity-50">
+                          className="p-1 text-gray-400 hover:text-red-500 transition-colors disabled:opacity-50"
+                        >
                           <X className="w-4 h-4" />
                         </button>
                       </div>
@@ -314,7 +356,8 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                   {files.map((fileUrl, index) => (
                     <div
                       key={`uploaded-${index}`}
-                      className="flex items-center justify-between bg-green-50 px-3 py-2 rounded-lg border border-green-200">
+                      className="flex items-center justify-between bg-green-50 px-3 py-2 rounded-lg border border-green-200"
+                    >
                       <span className="text-sm text-gray-700 truncate flex-1">
                         {fileUrl.split("/").pop()}
                         <span className="text-xs text-green-600 ml-2">
@@ -331,7 +374,8 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                               name: fileUrl.split("/").pop() || "file",
                             })
                           }
-                          className="p-1 text-gray-400 hover:text-blue-500 transition-colors">
+                          className="p-1 text-gray-400 hover:text-blue-500 transition-colors"
+                        >
                           <Eye className="w-4 h-4" />
                         </button>
                         <button
@@ -339,7 +383,8 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                           onClick={() =>
                             removeFile(index + pendingFiles.length)
                           }
-                          className="p-1 text-gray-400 hover:text-red-500 transition-colors">
+                          className="p-1 text-gray-400 hover:text-red-500 transition-colors"
+                        >
                           <X className="w-4 h-4" />
                         </button>
                       </div>
@@ -364,7 +409,8 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
         : dragActive
           ? "bg-gray-100 border-blue-500 cursor-pointer"
           : "bg-gray-50 border-gray-300 hover:bg-gray-100 hover:border-gray-400 cursor-pointer"
-    }`}>
+    }`}
+              >
                 <div className="flex flex-col items-center justify-center pt-5 pb-6 px-4 pointer-events-none">
                   <svg
                     className="w-8 h-8 mb-4 text-gray-500"
@@ -373,7 +419,8 @@ export const FileUpload = forwardRef<FileUploadRef, FileUploadProps>(
                     width="24"
                     height="24"
                     fill="none"
-                    viewBox="0 0 24 24">
+                    viewBox="0 0 24 24"
+                  >
                     <path
                       stroke="currentColor"
                       strokeLinecap="round"
