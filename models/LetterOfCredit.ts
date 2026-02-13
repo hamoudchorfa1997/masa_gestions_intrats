@@ -25,12 +25,7 @@ export interface ILetterOfCredit extends Document {
     deliveryDeadline: Date;
     blPresentationDeadline: Date;
   };
-
-  openedAt?: Date;
-  confirmedAt?: Date;
-
-  currentStatus: LetterOfCreditStatus;
-  statusHistory: ILetterOfCreditStatusHistoryItem[];
+  workflowId?: mongoose.Types.ObjectId;
   validatedAt?: Date;
 
   chargedQuantity: {
@@ -40,20 +35,6 @@ export interface ILetterOfCredit extends Document {
 
   documents?: string[];
 }
-
-const StatusHistorySchema = new Schema<ILetterOfCreditStatusHistoryItem>(
-  {
-    status: {
-      type: String,
-      enum: Object.values(LETTER_OF_CREDIT_STATUS),
-      required: true,
-    },
-    changedAt: { type: Date, required: true, default: Date.now },
-    changedBy: { type: Schema.Types.ObjectId, ref: "User" },
-    notes: { type: String },
-  },
-  { _id: false },
-);
 
 const LetterOfCreditSchema = new Schema<ILetterOfCredit>(
   {
@@ -74,13 +55,11 @@ const LetterOfCreditSchema = new Schema<ILetterOfCredit>(
       blPresentationDeadline: { type: Date, required: true },
     },
 
-    currentStatus: {
-      type: String,
-      enum: Object.values(LETTER_OF_CREDIT_STATUS),
-      required: true,
-      default: "SENT_TO_CDD",
+    workflowId: {
+      type: Schema.Types.ObjectId,
+      ref: "Workflow",
+      required: false,
     },
-    statusHistory: { type: [StatusHistorySchema], default: [] },
 
     validatedAt: { type: Date, required: false },
 
@@ -102,6 +81,7 @@ const LetterOfCreditSchema = new Schema<ILetterOfCredit>(
     timestamps: true,
   },
 );
+
 
 export default mongoose.models.LetterOfCredit ||
   mongoose.model<ILetterOfCredit>("LetterOfCredit", LetterOfCreditSchema);

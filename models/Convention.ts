@@ -1,13 +1,5 @@
 import mongoose, { Schema, Document } from "mongoose";
 
-// Documentary checklist interface
-interface IDocumentChecklist {
-  conventionSignee: boolean;
-  marcheSignee: boolean;
-  facture: boolean;
-  justificatifFinancement: boolean;
-}
-
 // Document files interface
 interface IDocumentFile {
   type: string; // e.g., "conventionSignee", "marcheSignee", etc.
@@ -22,11 +14,12 @@ export interface IConvention extends Document {
   montantTotal: number;
   incoterms?: string;
   delais: IDelaisConvention;
-
-  documentChecklist: IDocumentChecklist;
   documentFiles: IDocumentFile[];
   notes?: string;
   createdBy?: mongoose.Types.ObjectId;
+  workflowId?: mongoose.Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
 }
 interface IDelaisConvention {
   joursAvantChargement: number;
@@ -44,32 +37,6 @@ const DelaisConventionSchema = new Schema<IDelaisConvention>(
       type: Number,
       required: true,
       min: 0,
-    },
-  },
-  { _id: false },
-);
-
-const DocumentChecklistSchema = new Schema<IDocumentChecklist>(
-  {
-    conventionSignee: {
-      type: Boolean,
-      required: true,
-      default: false,
-    },
-    marcheSignee: {
-      type: Boolean,
-      required: true,
-      default: false,
-    },
-    facture: {
-      type: Boolean,
-      required: true,
-      default: false,
-    },
-    justificatifFinancement: {
-      type: Boolean,
-      required: true,
-      default: false,
     },
   },
   { _id: false },
@@ -123,6 +90,11 @@ const ConventionSchema = new Schema<IConvention>(
       type: Schema.Types.ObjectId,
       ref: "User",
       required: false,
+    },
+    workflowId: {
+      type: Schema.Types.ObjectId,
+      ref: "Workflow",
+      required: true,
     },
   },
   {
