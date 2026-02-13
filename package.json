@@ -56,6 +56,7 @@
     "react-icons": "^5.5.0",
     "react-markdown": "^10.1.0",
     "react-select": "^5.10.2",
+    "separator": "^0.1.0",
     "shadcn-ui": "^0.9.5",
     "tsx": "^4.21.0",
     "use-debounce": "^10.1.0",

@@ -35,6 +35,16 @@ export const PERMISSIONS = {
     CREATE: "lettre_credit:create",
     UPDATE: "lettre_credit:update",
     DELETE: "lettre_credit:delete",
+    // Status transition permissions
+    SEND_TO_CDD: "lettre_credit:send_to_cdd",
+    SEND_TO_MFP: "lettre_credit:send_to_mfp",
+    APPROVE_MF: "lettre_credit:approve_mf",
+    REJECT_MF: "lettre_credit:reject_mf",
+    SEND_LC_TO_BCM: "lettre_credit:send_lc_to_bcm",
+    CONFIRM_LC: "lettre_credit:confirm_lc",
+    MARK_AS_CHARGED: "lettre_credit:mark_as_charged",
+    MARK_READY_FOR_RECEPTION: "lettre_credit:mark_ready_for_reception",
+    ATTACH_DOCUMENT: "lettre_credit:attach_document",
   },
   STOCKAGE_LOGISTIQUE: {
     READ: "stockage_logistique:read",

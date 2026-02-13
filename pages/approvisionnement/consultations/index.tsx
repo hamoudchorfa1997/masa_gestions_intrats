@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
+import { BESOIN_STATUS } from "@/constants/status";
 
 function Consultations() {
   const router = useRouter();
@@ -43,7 +44,7 @@ function Consultations() {
 
   // Fetch launched campaigns (besoins with CAAM_SENT status)
   const { data: launchedCampaigns } = useBesoins({
-    status: "CAAM_SENT",
+    status: BESOIN_STATUS.SENT_TO_CAAM,
     limit: 1,
   });
 
@@ -200,7 +201,9 @@ function Consultations() {
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
                   <p className="text-gray-600 text-sm">
-                    <span className="text-gray-500">{t("consultations.agriculturalCampaign")}</span>
+                    <span className="text-gray-500">
+                      {t("consultations.agriculturalCampaign")}
+                    </span>
                     <span className="mx-2">:</span>
                     <span className="font-medium text-gray-800">
                       {launchedCampaigns.data[0].campaignId &&
@@ -211,7 +214,9 @@ function Consultations() {
                     </span>
                   </p>
                   <p className="text-gray-600 text-sm">
-                    <span className="text-gray-500">{t("consultations.deliveryDate")}</span>
+                    <span className="text-gray-500">
+                      {t("consultations.deliveryDate")}
+                    </span>
                     <span className="mx-2">:</span>
                     <span className="font-medium text-gray-800">
                       {format(

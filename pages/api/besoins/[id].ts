@@ -2,6 +2,8 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Besoin from "@/models/Besoin";
 import Product from "@/models/Product";
+import Workflow from "@/models/Workflow";
+import { getServerSession } from "next-auth";
 
 export default async function handler(
   req: NextApiRequest,
@@ -20,8 +22,7 @@ export default async function handler(
       return handleGet(id, res);
     case "PUT":
       return handlePut(id, req, res);
-    case "DELETE":
-      return handleDelete(id, res);
+
     default:
       return res.status(405).json({ message: "Method not allowed" });
   }
@@ -36,6 +37,13 @@ async function handleGet(id: string, res: NextApiResponse) {
 
     const besoin = await Besoin.findById(id)
       .populate("products.productId")
+      .populate({
+        path: "workflowId",
+        populate: {
+          path: "workflowHistory.changedBy",
+          select: "name email",
+        },
+      })
       .lean();
 
     if (!besoin) {
@@ -60,10 +68,43 @@ async function handlePut(
   res: NextApiResponse,
 ) {
   try {
-    const besoin = await Besoin.findByIdAndUpdate(id, req.body, {
+    const session = await getServerSession(req, res, {});
+
+    if (!session) {
+      return res.status(401).json({ message: "Non authentifié" });
+    }
+
+    const { status, ...besoinData } = req.body;
+
+    // Find the besoin first
+    const existingBesoin = await Besoin.findById(id);
+    if (!existingBesoin) {
+      return res.status(404).json({ message: "Besoin non trouvé" });
+    }
+
+    // Update workflow status if provided
+    if (status && existingBesoin.workflowId) {
+      const workflow = await Workflow.findById(existingBesoin.workflowId);
+      if (workflow) {
+        workflow.status = status;
+        workflow.workflowHistory.push({
+          entityType: "Besoin",
+          entityId: existingBesoin._id,
+          status: status,
+          changedAt: new Date(),
+          changedBy: session.user.id,
+        });
+        await workflow.save();
+      }
+    }
+
+    // Update besoin
+    const besoin = await Besoin.findByIdAndUpdate(id, besoinData, {
       new: true,
       runValidators: true,
-    });
+    })
+      .populate("products.productId")
+      .populate("workflowId");
 
     if (!besoin) {
       return res.status(404).json({ message: "Besoin non trouvé" });
@@ -89,22 +130,5 @@ async function handlePut(
     return res.status(400).json({
       message: error.message || "Erreur lors de la mise à jour",
     });
-  }
-}
-
-async function handleDelete(id: string, res: NextApiResponse) {
-  try {
-    const besoin = await Besoin.findByIdAndDelete(id);
-
-    if (!besoin) {
-      return res.status(404).json({ message: "Besoin non trouvé" });
-    }
-
-    return res.status(200).json({
-      message: "Besoin supprimé avec succès",
-    });
-  } catch (error) {
-    console.error("Error deleting besoin:", error);
-    return res.status(500).json({ message: "Internal server error" });
   }
 }

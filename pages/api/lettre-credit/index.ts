@@ -1,15 +1,20 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import LetterOfCredit from "@/models/LetterOfCredit";
+import Convention from "@/models/Convention";
 import Consultation from "@/models/Consultation";
+import Fournisseur from "@/models/Fournisseur";
 import Product from "@/models/Product";
-import { Besoin } from "@/models";
+import { Besoin, Campaign } from "@/models";
 import { PaginatedResponse } from "@/types/api";
 import { ILetterOfCredit } from "@/models/LetterOfCredit";
 
 // Ensure models are registered for populate
+void Convention;
 void Consultation;
+void Fournisseur;
 void Product;
+void Campaign;
 
 export default async function handler(
   req: NextApiRequest,
@@ -32,44 +37,33 @@ async function handleGet(
   res: NextApiResponse<PaginatedResponse<ILetterOfCredit>>,
 ) {
   try {
-    const {
-      page = 1,
-      limit = 10,
-      consultationId,
-      isValidatedByCdd,
-      isReceived,
-    } = req.query;
+    const { page = 1, limit = 10, conventionId } = req.query;
 
     // Build query
     const query: any = {};
-    if (consultationId) {
-      query.consultationId = consultationId;
+    if (conventionId) {
+      query.conventionId = conventionId;
     }
-    if (isValidatedByCdd !== undefined) {
-      query.isValidatedByCdd = isValidatedByCdd === "true";
-    }
-    if (isReceived !== undefined) {
-      query.isReceived = isReceived === "true";
-    }
-
-    // make sure that all models are registered for populate
-    void Consultation;
-    void Product;
-    void Besoin;
-    void LetterOfCredit;
 
     const total = await LetterOfCredit.countDocuments(query);
     const data = await LetterOfCredit.find(query)
       .populate({
-        path: "consultationId",
-        populate: {
-          path: "besoinsId",
-          populate: {
-            path: "campaignId",
+        path: "conventionId",
+        populate: [
+          { path: "fournisseurId" },
+          {
+            path: "consultationId",
+            populate: {
+              path: "besoinsId",
+              populate: {
+                path: "campaignId",
+              },
+            },
           },
-        },
+        ],
       })
       .populate("chargedQuantity.productId")
+      .populate("statusHistory.changedBy", "name email")
       .limit(Number(limit))
       .skip((Number(page) - 1) * Number(limit))
       .sort({ createdAt: -1 });
@@ -96,27 +90,66 @@ async function handleGet(
 async function handlePost(req: NextApiRequest, res: NextApiResponse) {
   try {
     const {
-      consultationId,
-      bankName,
-      openedAt,
-      confirmedAt,
-      isValidatedByCdd,
-      validatedAt,
+      conventionId,
+      lcReference,
+      banqueEmetrice,
+      amount,
+      tolerancePercent,
+      deadlines,
       chargedQuantity,
       documents,
     } = req.body;
 
+    // Validate required fields
+    if (
+      !conventionId ||
+      !lcReference ||
+      !banqueEmetrice ||
+      !amount ||
+      !deadlines
+    ) {
+      return res.status(400).json({
+        message: "Missing required fields",
+      });
+    }
+
+    // Check if LC already exists for this convention
+    const existingLC = await LetterOfCredit.findOne({ conventionId });
+    if (existingLC) {
+      return res.status(400).json({
+        message: "A letter of credit already exists for this convention",
+      });
+    }
+
     // Create lettre de crédit
     const lettreCredit = await LetterOfCredit.create({
-      consultationId,
-      bankName,
-      openedAt,
-      confirmedAt,
-      isValidatedByCdd: isValidatedByCdd || false,
-      validatedAt,
+      conventionId,
+      lcReference,
+      banqueEmetrice,
+      amount,
+      tolerancePercent: tolerancePercent || 5,
+      deadlines,
       chargedQuantity,
       documents: documents || [],
     });
+
+    // Populate before returning
+    await lettreCredit.populate([
+      {
+        path: "conventionId",
+        populate: [
+          { path: "fournisseurId" },
+          {
+            path: "consultationId",
+            populate: {
+              path: "besoinsId",
+              populate: { path: "campaignId" },
+            },
+          },
+        ],
+      },
+      { path: "chargedQuantity.productId" },
+    ]);
 
     return res.status(201).json(lettreCredit);
   } catch (error: any) {

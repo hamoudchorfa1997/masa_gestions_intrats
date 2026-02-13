@@ -16,7 +16,7 @@ import React from "react";
 import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
 import { useProducts } from "@/lib/api/hooks/useProduct";
 import { useTranslation } from "react-i18next";
-import { BESOIN_STATUS } from "@/constants/status";
+import { WORKFLOW_STATUS } from "@/constants/status";
 import { PERMISSIONS } from "@/constants/permissions";
 import Restricted from "@/components/restricted/Restricted";
 
@@ -65,21 +65,21 @@ function Besoins() {
           ? format(new Date(row.original.deliveryDeadlineAt), "dd/MM/yyyy")
           : "-",
     },
-    {
-      header: t("besoins.status"),
-      accessorKey: "status",
-      cell: ({ row }: any) => {
-        const status = row.original.status?.toLowerCase();
-        return t(`approvisionnement.${status}`);
-      },
-    },
 
+    {
+      header: t("besoins.workflowStatus"),
+      accessorKey: "workflowStatus",
+      cell: ({ row }: any) =>
+        t(`approvisionnement.${row.original.workflowStatus?.toLowerCase()}`),
+    },
     {
       header: t("actions.actions"),
       accessorKey: "_id",
       cell: ({ row }: any) => {
-        console.log("STATUS:", row.original.status);
-        const isLocked = row.original.status === BESOIN_STATUS.CAAM_SENT;
+        const workflowStatus = row.original.workflowStatus;
+        const isLocked =
+          workflowStatus === WORKFLOW_STATUS.BESOIN_SENT_TO_CAAM ||
+          workflowStatus === WORKFLOW_STATUS.SENT_TO_CDD;
 
         return (
           <div className="flex gap-2">

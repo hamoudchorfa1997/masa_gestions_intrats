@@ -4,6 +4,9 @@ import Besoin from "@/models/Besoin";
 import { PaginatedResponse } from "@/types/api";
 import { IBesoin } from "@/models";
 import { handlePaginatedApiError } from "@/lib/api-error-handler";
+import { BESOIN_STATUS, WORKFLOW_STATUS } from "@/constants/status";
+import Workflow from "@/models/Workflow";
+import { getServerSession } from "next-auth";
 
 export default async function handler(
   req: NextApiRequest,
@@ -32,33 +35,95 @@ async function handleGet(
   try {
     const { page = 1, limit = 10, search = "", status } = req.query;
 
-    // Build match stage for filtering
-    const matchStage: any = {};
-
-    // Add status filter if provided
-    if (status && typeof status === "string") {
-      matchStage.status = status;
-    }
-
-    // Add search filter if provided
-    if (search) {
-      matchStage.$or = [
-        {
-          "products.product.name": {
-            $regex: search as string,
-            $options: "i",
-          },
-        },
-      ];
-    }
-
     const pipeline: any = [
+      // Lookup products
       {
         $lookup: {
           from: "products",
           localField: "products.productId",
           foreignField: "_id",
           as: "productsData",
+        },
+      },
+      // Lookup workflow
+      {
+        $lookup: {
+          from: "workflows",
+          localField: "workflowId",
+          foreignField: "_id",
+          as: "workflowData",
+        },
+      },
+      // Add fields to map products and extract workflow status
+      {
+        $addFields: {
+          products: {
+            $map: {
+              input: "$products",
+              as: "p",
+              in: {
+                quantity: "$$p.quantity",
+                product: {
+                  $arrayElemAt: [
+                    {
+                      $filter: {
+                        input: "$productsData",
+                        as: "pd",
+                        cond: { $eq: ["$$pd._id", "$$p.productId"] },
+                      },
+                    },
+                    0,
+                  ],
+                },
+              },
+            },
+          },
+          workflowStatus: {
+            $arrayElemAt: ["$workflowData.status", 0],
+          },
+        },
+      },
+      // Search filter
+      ...(search
+        ? [
+            {
+              $match: {
+                "products.product.name": {
+                  $regex: search as string,
+                  $options: "i",
+                },
+              },
+            },
+          ]
+        : []),
+      // Status filter
+      ...(status && typeof status === "string"
+        ? [{ $match: { workflowStatus: status } }]
+        : []),
+      // Sort and pagination
+      { $sort: { createdAt: -1 } },
+      { $skip: (Number(page) - 1) * Number(limit) },
+      { $limit: Number(limit) },
+    ];
+
+    const data = await Besoin.aggregate(pipeline);
+
+    // Count pipeline with same filters
+    const countPipeline: any = [
+      {
+        $lookup: {
+          from: "products",
+          localField: "products.productId",
+          foreignField: "_id",
+          as: "productsData",
+        },
+      },
+      {
+        $lookup: {
+          from: "workflows",
+          localField: "workflowId",
+          foreignField: "_id",
+          as: "workflowData",
         },
       },
       {
@@ -84,29 +149,26 @@ async function handleGet(
               },
             },
           },
+          workflowStatus: {
+            $arrayElemAt: ["$workflowData.status", 0],
+          },
         },
       },
-
-      ...(Object.keys(matchStage).length > 0 ? [{ $match: matchStage }] : []),
-      { $sort: { createdAt: -1 } },
-      { $skip: (Number(page) - 1) * Number(limit) },
-      { $limit: Number(limit) },
-    ];
-
-    const data = await Besoin.aggregate(pipeline);
-
-    // Count with same filters
-    const countPipeline: any = [
-      // {
-      //   $lookup: {
-      //     from: "campaigns",
-      //     localField: "campaignId",
-      //     foreignField: "_id",
-      //     as: "campaign",
-      //   },
-      // },
-      // { $unwind: "$campaign" },
-      ...(Object.keys(matchStage).length > 0 ? [{ $match: matchStage }] : []),
+      ...(search
+        ? [
+            {
+              $match: {
+                "products.product.name": {
+                  $regex: search as string,
+                  $options: "i",
+                },
+              },
+            },
+          ]
+        : []),
+      ...(status && typeof status === "string"
+        ? [{ $match: { workflowStatus: status } }]
+        : []),
       { $count: "total" },
     ];
 
@@ -129,28 +191,39 @@ async function handleGet(
 
 async function handlePost(req: NextApiRequest, res: NextApiResponse) {
   try {
-    console.log("Creating besoin with data:", req.body);
-    const besoin = await Besoin.create(req.body);
-    console.log("Besoin created successfully:", besoin);
+    const session = await getServerSession(req, res, {});
+
+    if (!session) {
+      return res.status(401).json({ message: "Non authentifié" });
+    }
+
+    const { status, ...payload } = req.body;
+
+    // create workflow
+    const workflow = await Workflow.create({
+      status: status,
+      workflowHistory: [],
+    });
+
+    //  Create Besoin
+    const besoin = await Besoin.create({
+      ...payload,
+      createdBy: session.user.id,
+      workflowId: workflow._id,
+    });
+
+    // Update workflow with besoinId
+    workflow.workflowHistory.push({
+      entityType: "Besoin",
+      entityId: besoin._id,
+      status: workflow.status,
+      changedAt: new Date(),
+      changedBy: session.user.id,
+    });
+    await workflow.save();
+
     return res.status(201).json(besoin);
   } catch (error: any) {
-    console.error("Error creating besoin:", error);
-
-    if (error.code === 11000) {
-      return res.status(400).json({
-        message: "Un besoin avec ce numéro existe déjà",
-      });
-    }
-
-    if (error.name === "ValidationError") {
-      return res.status(400).json({
-        message: "Données invalides",
-        errors: error.errors,
-      });
-    }
-
-    return res.status(400).json({
-      message: error.message || "Erreur lors de la création",
-    });
+    return res.status(400).json({ message: error.message });
   }
 }

@@ -16,6 +16,7 @@ import { Trash2 } from "lucide-react";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
 import { AttribuerConsultationModal } from "@/components/forms/AttribuerConsultationModal";
+import { BESOIN_STATUS } from "@/constants/status";
 
 function Besoins() {
   const router = useRouter();
@@ -29,9 +30,9 @@ function Besoins() {
     limit: pageSize,
   });
 
-  // Fetch launched campaigns (besoins with CAAM_SENT status)
+  // Fetch launched campaigns (besoins with SENT_TO_CAAM status)
   const { data: launchedCampaigns } = useBesoins({
-    status: "CAAM_SENT",
+    status: BESOIN_STATUS.SENT_TO_CAAM,
     limit: 1,
   });
 
@@ -49,7 +50,9 @@ function Besoins() {
     setIsModalOpen(true);
   };
 
-  const handleConfirmAttribution = async (attributions: Array<{ productId: string; fournisseurId: string }>) => {
+  const handleConfirmAttribution = async (
+    attributions: Array<{ productId: string; fournisseurId: string }>,
+  ) => {
     if (selectedConsultation) {
       try {
         await attribuerMutation.mutateAsync({

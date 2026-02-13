@@ -52,7 +52,7 @@ async function handleGet(
     const data = await Consultation.find(query)
       .populate({
         path: "besoinsId",
-        populate: [{ path: "campaignId" }, { path: "products.productId" }],
+        populate: [{ path: "products.productId" }],
       })
       .populate("invitedFournisseurs")
       .populate("selectedFournisseurId")
