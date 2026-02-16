@@ -1,7 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Consultation from "@/models/Consultation";
-import { CONSULTATION_STATUS } from "@/constants/status";
+import Workflow from "@/models/Workflow";
+import { WORKFLOW_STATUS } from "@/constants/status";
 
 interface ProductAttribution {
   productId: string;
@@ -37,19 +38,22 @@ export default async function handler(
 
   try {
     // Find the consultation
-    const consultation = await Consultation.findById(id).populate({
-      path: "besoinsId",
-      populate: {
-        path: "products.productId",
-      },
-    });
+    const consultation = await Consultation.findById(id)
+      .populate({
+        path: "besoinsId",
+        populate: {
+          path: "products.productId",
+        },
+      })
+      .populate("workflowId");
 
     if (!consultation) {
       return res.status(404).json({ message: "Consultation non trouvée" });
     }
 
-    // Check if consultation is already closed
-    if (consultation.status === "CLOSED") {
+    // Check if consultation is already attributed via workflow status
+    const workflowStatus = (consultation.workflowId as any)?.status;
+    if (workflowStatus === WORKFLOW_STATUS.OFFERS_SELECTED) {
       return res.status(400).json({
         message: "Cette consultation est déjà attribuée",
       });
@@ -123,8 +127,20 @@ export default async function handler(
     // Set product attributions
     consultation.productAttributions = attributions;
 
-    // Change status to CLOSED
-    consultation.status = CONSULTATION_STATUS.CREDIT_REQUESTED;
+    // Update workflow status to OFFERS_SELECTED
+    if (consultation.workflowId) {
+      await Workflow.findByIdAndUpdate(consultation.workflowId, {
+        $set: { status: WORKFLOW_STATUS.OFFERS_SELECTED },
+        $push: {
+          workflowHistory: {
+            status: WORKFLOW_STATUS.OFFERS_SELECTED,
+            changedAt: new Date(),
+            entityId: id,
+            entityType: "Consultation",
+          },
+        },
+      });
+    }
 
     await consultation.save();
 
@@ -133,12 +149,13 @@ export default async function handler(
       .populate({
         path: "besoinsId",
         populate: {
-          path: "campaignId",
+          path: "products.productId",
         },
       })
       .populate("invitedFournisseurs")
       .populate("productAttributions.fournisseurId")
-      .populate("productAttributions.productId");
+      .populate("productAttributions.productId")
+      .populate("workflowId");
 
     return res.status(200).json({
       message: "Consultation attribuée avec succès",

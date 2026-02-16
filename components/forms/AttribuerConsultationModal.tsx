@@ -317,11 +317,11 @@ export function AttribuerConsultationModal({
             </div>
           ) : (
             <div className="p-6">
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-6">
+              <div className="bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200 rounded-xl p-6 mb-6 shadow-sm">
                 <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0">
+                  <div className="flex-shrink-0 bg-emerald-100 rounded-full p-2">
                     <svg
-                      className="w-6 h-6 text-yellow-600"
+                      className="w-6 h-6 text-emerald-600"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -330,25 +330,24 @@ export function AttribuerConsultationModal({
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         strokeWidth={2}
-                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                       />
                     </svg>
                   </div>
                   <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-yellow-800 mb-2">
-                      Action Irréversible
+                    <h3 className="text-lg font-semibold text-slate-800 mb-2">
+                      Confirmation d&apos;Attribution
                     </h3>
-                    <p className="text-yellow-700 text-sm mb-4">
+                    <p className="text-slate-600 text-sm mb-4">
                       Vous êtes sur le point d&apos;attribuer les fournisseurs
-                      pour chaque produit. Cette action changera le statut de la
-                      consultation en &quot;FERMÉ&quot; et ne pourra pas être
-                      annulée.
+                      sélectionnés pour chaque produit. Cette action finalisera
+                      le processus de sélection des offres.
                     </p>
-                    <div className="mt-4 space-y-2">
-                      <p className="text-yellow-700 text-sm font-medium">
-                        Récapitulatif des attributions:
+                    <div className="mt-4 bg-white rounded-lg p-4 border border-slate-200">
+                      <p className="text-slate-700 text-sm font-medium mb-3">
+                        Récapitulatif des attributions :
                       </p>
-                      <ul className="list-disc list-inside text-sm text-yellow-700 space-y-1">
+                      <ul className="space-y-2">
                         {products.map((product) => {
                           const productObj =
                             typeof product.productId === "object"
@@ -379,16 +378,18 @@ export function AttribuerConsultationModal({
                               : "";
 
                           return (
-                            <li key={productObj._id}>
-                              <strong>{productObj.nameFr}</strong> →{" "}
-                              {supplierName}
+                            <li key={productObj._id} className="flex items-center gap-2 text-sm">
+                              <span className="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                              <span className="text-slate-700">{productObj.nameFr}</span>
+                              <span className="text-slate-400">→</span>
+                              <span className="font-medium text-emerald-700">{supplierName}</span>
                             </li>
                           );
                         })}
                       </ul>
                     </div>
-                    <p className="text-yellow-700 text-sm font-medium mt-4">
-                      Êtes-vous sûr de vouloir continuer ?
+                    <p className="text-slate-600 text-sm mt-4">
+                      Souhaitez-vous confirmer ces attributions ?
                     </p>
                   </div>
                 </div>
@@ -397,14 +398,14 @@ export function AttribuerConsultationModal({
                 <button
                   onClick={handleCancel}
                   disabled={isLoading}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium transition-colors disabled:opacity-50"
+                  className="px-5 py-2.5 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 font-medium transition-colors disabled:opacity-50"
                 >
                   Annuler
                 </button>
                 <button
                   onClick={handleConfirm}
                   disabled={isLoading}
-                  className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
+                  className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50 flex items-center gap-2 shadow-sm"
                 >
                   {isLoading ? (
                     <>
