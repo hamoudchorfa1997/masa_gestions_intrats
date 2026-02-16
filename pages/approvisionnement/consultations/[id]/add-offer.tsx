@@ -88,7 +88,13 @@ function AddOfferToConsultation() {
     );
   }
 
-  if (consultation.status !== "OPEN") {
+  // Get workflow status
+  const workflow = consultation.workflowId && typeof consultation.workflowId === "object"
+    ? (consultation.workflowId as any)
+    : null;
+  const workflowStatus = workflow?.status || "CONSULTATION_OPENED";
+
+  if (workflowStatus !== "CONSULTATION_OPENED" && workflowStatus !== "FOURNISSEUR_INVITED" && workflowStatus !== "OFFERS_ADDED") {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
         <p className="text-orange-600 mb-4">

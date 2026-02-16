@@ -41,9 +41,9 @@ function Consultations() {
     limit: pageSize,
   });
 
-  // Fetch launched campaigns (besoins with CAAM_SENT status)
+  // Fetch launched campaigns (besoins with SENT_TO_CAAM status)
   const { data: launchedCampaigns } = useBesoins({
-    status: "CAAM_SENT",
+    status: "SENT_TO_CAAM",
     limit: 1,
   });
 
@@ -76,15 +76,25 @@ function Consultations() {
 
   const columns = [
     {
+      header: "ID",
+      accessorKey: "_id",
+      cell: ({ row }: any) => {
+        const id = row.original._id || "";
+        return (
+          <span className="font-mono text-xs text-gray-500">
+            ...{id.slice(-6)}
+          </span>
+        );
+      },
+    },
+    {
       header: t("consultations.agriculturalCampaign"),
       accessorKey: "besoinsId",
       cell: ({ row }: any) => {
         const besoin = row.original.besoinsId;
         if (besoin && typeof besoin === "object") {
-          const campaign = besoin.campaignId;
-          if (campaign && typeof campaign === "object") {
-            return campaign.name || "-";
-          }
+          // Show justification if no campaign
+          return besoin.justification?.slice(0, 30) || "-";
         }
         return "-";
       },
@@ -107,24 +117,27 @@ function Consultations() {
     },
     {
       header: t("consultations.status"),
-      accessorKey: "status",
-      cell: ({ row }: any) => (
-        <span
-          className={`px-2 py-1 rounded-full text-xs font-medium ${
-            row.original.status === "CLOSED"
-              ? "bg-green-100 text-green-800"
-              : row.original.status === "CANCELLED"
-                ? "bg-red-100 text-red-800"
-                : "bg-yellow-100 text-yellow-800"
-          }`}
-        >
-          {row.original.status === "CLOSED"
-            ? t("consultations.closed")
-            : row.original.status === "CANCELLED"
-              ? t("consultations.cancelled")
-              : t("consultations.open")}
-        </span>
-      ),
+      accessorKey: "workflowId",
+      cell: ({ row }: any) => {
+        const workflow = row.original.workflowId;
+        const status = workflow?.status || "CONSULTATION_OPENED";
+        
+        const statusColors: Record<string, string> = {
+          CONSULTATION_OPENED: "bg-blue-100 text-blue-800",
+          FOURNISSEUR_INVITED: "bg-yellow-100 text-yellow-800",
+          OFFERS_ADDED: "bg-orange-100 text-orange-800",
+          CONSULTATION_CLOSED: "bg-purple-100 text-purple-800",
+          OFFERS_SELECTED: "bg-green-100 text-green-800",
+        };
+        
+        return (
+          <span
+            className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors[status] || "bg-gray-100 text-gray-800"}`}
+          >
+            {t(`workflow.status.${status}`)}
+          </span>
+        );
+      },
     },
     {
       header: t("consultations.actions"),
@@ -142,7 +155,7 @@ function Consultations() {
           >
             <Eye className="w-4 h-4" />
           </button>
-          {row.original.status === "OPEN" && (
+          {row.original.workflowId?.status === "CONSULTATION_OPENED" && (
             <button
               onClick={() =>
                 router.push(
@@ -200,14 +213,10 @@ function Consultations() {
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
                   <p className="text-gray-600 text-sm">
-                    <span className="text-gray-500">{t("consultations.agriculturalCampaign")}</span>
+                    <span className="text-gray-500">{t("consultations.justification")}</span>
                     <span className="mx-2">:</span>
                     <span className="font-medium text-gray-800">
-                      {launchedCampaigns.data[0].campaignId &&
-                      typeof launchedCampaigns.data[0].campaignId === "object"
-                        ? // @ts-ignore
-                          launchedCampaigns.data[0].campaignId?.name
-                        : t("consultations.campaign")}
+                      {launchedCampaigns.data[0].justification?.slice(0, 50) || "N/A"}
                     </span>
                   </p>
                   <p className="text-gray-600 text-sm">

@@ -2,6 +2,7 @@ import { withAppLayout } from "@/components/layout/withAppLayout";
 import {
   useConsultation,
   useAttribuerConsultation,
+  useUpdateConsultation,
 } from "@/lib/api/hooks/useConsultations";
 import { GetServerSidePropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
@@ -18,6 +19,7 @@ import {
   Eye,
   X,
   Download,
+  Lock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AttribuerConsultationModal } from "@/components/forms/AttribuerConsultationModal";
@@ -41,6 +43,30 @@ function ConsultationDetails() {
 
   const { data: consultation, isLoading } = useConsultation(id as string);
   const attribuerMutation = useAttribuerConsultation();
+  const updateMutation = useUpdateConsultation();
+
+  const handleCloseConsultation = async () => {
+    if (id) {
+      try {
+        await updateMutation.mutateAsync({
+          id: id as string,
+          data: { action: "close" } as any,
+        });
+        toast({
+          title: t("consultations.success"),
+          description: t("consultations.closedSuccessfully"),
+        });
+      } catch (error: any) {
+        toast({
+          title: t("consultations.error"),
+          description:
+            error?.response?.data?.message ||
+            t("consultations.closeError"),
+          variant: "destructive",
+        });
+      }
+    }
+  };
 
   const handleConfirmAttribution = async (
     attributions: { productId: string; fournisseurId: string }[],
@@ -90,31 +116,46 @@ function ConsultationDetails() {
       ? (besoin.campaignId as any)
       : null;
 
+  // Get workflow status
+  const workflow = consultation.workflowId && typeof consultation.workflowId === "object"
+    ? (consultation.workflowId as any)
+    : null;
+  const workflowStatus = workflow?.status || "CONSULTATION_OPENED";
+
   const getStatusBadge = (status: string) => {
     const statusConfig: Record<
       string,
       { bg: string; text: string; label: string }
     > = {
-      OPEN: {
+      CONSULTATION_OPENED: {
         bg: "bg-blue-100",
         text: "text-blue-800",
-        label: t("consultations.open"),
+        label: "CONSULTATION_OPENED",
       },
-      CLOSED: {
+      FOURNISSEUR_INVITED: {
+        bg: "bg-yellow-100",
+        text: "text-yellow-800",
+        label: "FOURNISSEUR_INVITED",
+      },
+      OFFERS_ADDED: {
+        bg: "bg-orange-100",
+        text: "text-orange-800",
+        label: "OFFERS_ADDED",
+      },
+      CONSULTATION_CLOSED: {
+        bg: "bg-purple-100",
+        text: "text-purple-800",
+        label: "CONSULTATION_CLOSED",
+      },
+      OFFERS_SELECTED: {
         bg: "bg-green-100",
         text: "text-green-800",
-        label: t("consultations.closed"),
-      },
-      CANCELLED: {
-        bg: "bg-red-100",
-        text: "text-red-800",
-        label: t("consultations.cancelled"),
+        label: "OFFERS_SELECTED",
       },
     };
 
     const config = statusConfig[status] || {
       bg: "bg-gray-100",
-
       text: "text-gray-800",
       label: status,
     };
@@ -123,7 +164,7 @@ function ConsultationDetails() {
       <span
         className={`px-3 py-1 rounded-full text-sm font-medium ${config.bg} ${config.text}`}
       >
-        {t(`consultation.status.${config.label}`)}
+        {t(`workflow.status.${config.label}`)}
       </span>
     );
   };
@@ -141,7 +182,19 @@ function ConsultationDetails() {
           {t("consultations.back")}
         </Button>
         <div className="flex items-center gap-3">
-          {consultation.status === "OPEN" &&
+          {/* Close Consultation button - shown when offers have been added */}
+          {workflowStatus === "OFFERS_ADDED" && (
+            <Button
+              onClick={handleCloseConsultation}
+              disabled={updateMutation.isPending}
+              className="bg-purple-600 hover:bg-purple-700 flex items-center gap-2"
+            >
+              <Lock className="w-4 h-4" />
+              {t("consultations.closeConsultation")}
+            </Button>
+          )}
+          {/* Assign Consultation button - shown when consultation is closed */}
+          {workflowStatus === "CONSULTATION_CLOSED" &&
             consultation.productOffers &&
             consultation.productOffers.length > 0 && (
               <Button
@@ -152,7 +205,7 @@ function ConsultationDetails() {
                 {t("consultations.assignConsultation")}
               </Button>
             )}
-          {getStatusBadge(consultation.status)}
+          {getStatusBadge(workflowStatus)}
         </div>
       </div>
 
@@ -316,7 +369,7 @@ function ConsultationDetails() {
                         <th className="text-left px-4 py-3 text-sm font-medium">
                           {t("consultations.quantity")}
                         </th>
-                        {consultation.status === "CLOSED" &&
+                        {(workflowStatus === "CONSULTATION_CLOSED" || workflowStatus === "OFFERS_SELECTED") &&
                           consultation.productAttributions &&
                           consultation.productAttributions.length > 0 && (
                             <th className="text-left px-4 py-3 text-sm font-medium">
@@ -356,7 +409,7 @@ function ConsultationDetails() {
                               {product.quantity?.toLocaleString() || 0}{" "}
                               {product.productId?.unit || ""}
                             </td>
-                            {consultation.status === "CLOSED" &&
+                            {(workflowStatus === "CONSULTATION_CLOSED" || workflowStatus === "OFFERS_SELECTED") &&
                               consultation.productAttributions &&
                               consultation.productAttributions.length > 0 && (
                                 <td className="px-4 py-3 text-sm border-b border-gray-200">
@@ -386,7 +439,7 @@ function ConsultationDetails() {
               <h2 className="text-lg font-semibold text-gray-900">
                 {t("consultations.receivedOffers")}
               </h2>
-              {consultation.status === "OPEN" && (
+              {workflowStatus !== "CONSULTATION_CLOSED" && workflowStatus !== "OFFERS_SELECTED" && (
                 <Button
                   onClick={() =>
                     router.push(
@@ -558,7 +611,7 @@ function ConsultationDetails() {
                 <p className="text-gray-500 mb-4">
                   {t("consultations.noOffersYet")}
                 </p>
-                {consultation.status === "OPEN" && (
+                {workflowStatus !== "CONSULTATION_CLOSED" && workflowStatus !== "OFFERS_SELECTED" && (
                   <Button
                     onClick={() =>
                       router.push(
