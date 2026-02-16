@@ -188,8 +188,8 @@ function LettresCredit() {
           : "-",
     },
     {
-      header: t("lettreCredit.status"),
-      accessorKey: "currentStatus",
+      header: t("lettreCredit.statut"),
+      accessorKey: "workflowStatus",
       cell: ({ row }: any) => (
         <span
           className="px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap "
@@ -197,7 +197,7 @@ function LettresCredit() {
           //   row.original.currentStatus,
           // )}`}
         >
-          {getStatusLabel(row.original.currentStatus)}
+          {getStatusLabel(row.original.workflowStatus)}
         </span>
       ),
     },
