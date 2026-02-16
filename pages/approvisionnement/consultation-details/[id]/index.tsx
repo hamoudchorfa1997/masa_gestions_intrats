@@ -91,20 +91,9 @@ function BesoinDetails() {
     );
   }
 
-  const campaign =
-    besoin.campaignId && typeof besoin.campaignId === "object"
-      ? (besoin.campaignId as any)
-      : null;
-
   const handleFormSubmit = async (data: any) => {
     try {
-      // Update besoin status from CAAM_SENT to CAAM_APPROVED FIRST
-      await updateBesoin.mutateAsync({
-        id: id as string,
-        data: { status: "CAAM_APPROVED" },
-      });
-
-      // Then create the consultation
+      // Create the consultation (workflow handles status changes)
       await createConsultation.mutateAsync({
         besoinsId: id as string,
         launchDateAt: new Date(data.dateLancement).toISOString(),
@@ -152,15 +141,8 @@ function BesoinDetails() {
 
             {/* Content */}
             <div className="pl-16 pr-6 py-6">
-              {/* Campaign Info */}
+              {/* Besoin Info */}
               <div className="space-y-2 mb-6">
-                <p className="text-gray-600 text-sm">
-                  <span className="text-gray-500">Campagne Agricole</span>
-                  <span className="mx-2">:</span>
-                  <span className="font-semibold text-gray-800">
-                    {campaign?.name || "N/A"}
-                  </span>
-                </p>
                 <p className="text-gray-600 text-sm">
                   <span className="text-gray-500">Date de livraison</span>
                   <span className="mx-2">:</span>

@@ -4,16 +4,17 @@ import Consultation from "@/models/Consultation";
 import Besoin from "@/models/Besoin";
 // Import models used in populate to ensure they're registered
 import Fournisseur from "@/models/Fournisseur";
-import Campaign from "@/models/Campaign";
 import Product from "@/models/Product";
+import Workflow from "@/models/Workflow";
 import { PaginatedResponse } from "@/types/api";
 import { IConsultation } from "@/models/Consultation";
+import { WORKFLOW_STATUS } from "@/constants/status";
 
 // Ensure models are registered for populate
 void Fournisseur;
-void Campaign;
 void Besoin;
 void Product;
+void Workflow;
 
 export default async function handler(
   req: NextApiRequest,
@@ -36,13 +37,10 @@ async function handleGet(
   res: NextApiResponse<PaginatedResponse<IConsultation>>,
 ) {
   try {
-    const { page = 1, limit = 10, status, besoinsId } = req.query;
+    const { page = 1, limit = 10, besoinsId } = req.query;
 
     // Build query
     const query: any = {};
-    if (status) {
-      query.status = status;
-    }
     if (besoinsId) {
       query.besoinsId = besoinsId;
     }
@@ -52,10 +50,11 @@ async function handleGet(
     const data = await Consultation.find(query)
       .populate({
         path: "besoinsId",
-        populate: [{ path: "campaignId" }, { path: "products.productId" }],
+        populate: [{ path: "products.productId" }],
       })
       .populate("invitedFournisseurs")
       .populate("selectedFournisseurId")
+      .populate("workflowId")
       .limit(Number(limit))
       .skip((Number(page) - 1) * Number(limit))
       .sort({ createdAt: -1 });
@@ -89,35 +88,76 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
       invitedFournisseurs,
     } = req.body;
 
-    // Create consultation with OPEN status
+    // Determine initial status based on whether fournisseurs are invited
+    const hasInvitedFournisseurs = invitedFournisseurs && invitedFournisseurs.length > 0;
+    const initialStatus = hasInvitedFournisseurs 
+      ? WORKFLOW_STATUS.FOURNISSEUR_INVITED 
+      : WORKFLOW_STATUS.CONSULTATION_OPENED;
+
+    // Build workflow history
+    const workflowHistory: any[] = [
+      {
+        status: WORKFLOW_STATUS.CONSULTATION_OPENED,
+        changedAt: new Date(),
+        entityType: "Consultation",
+      },
+    ];
+
+    // Add FOURNISSEUR_INVITED status if fournisseurs were invited
+    if (hasInvitedFournisseurs) {
+      workflowHistory.push({
+        status: WORKFLOW_STATUS.FOURNISSEUR_INVITED,
+        changedAt: new Date(),
+        entityType: "Consultation",
+      });
+    }
+
+    // Create workflow
+    const workflow = await Workflow.create({
+      status: initialStatus,
+      workflowHistory,
+    });
+
+    // Create consultation linked to workflow
     const consultation = await Consultation.create({
       besoinsId,
       launchDateAt,
       submissionOpeningDateAt,
       actualOpeningTimeAt,
       invitedFournisseurs,
-      status: "OPEN",
+      workflowId: workflow._id,
       offers: [],
+      productOffers: [],
+      productAttributions: [],
     });
 
-    // Update besoin status to CAAM_APPROVED
-    await Besoin.findByIdAndUpdate(besoinsId, {
-      status: "CAAM_APPROVED",
+    // Update workflow history with consultation entityId
+    await Workflow.findByIdAndUpdate(workflow._id, {
+      $set: {
+        "workflowHistory.$[].entityId": consultation._id,
+      },
     });
 
     return res.status(201).json(consultation);
   } catch (error: any) {
-    console.error("Error creating consultation:", error);
+    console.error("Error creating consultation - Full error:", JSON.stringify(error, null, 2));
+    console.error("Error name:", error.name);
+    console.error("Error message:", error.message);
+    if (error.errors) {
+      console.error("Validation errors:", JSON.stringify(error.errors, null, 2));
+    }
 
     if (error.name === "ValidationError") {
       return res.status(400).json({
         message: "Données invalides",
         errors: error.errors,
+        fullError: error.message,
       });
     }
 
     return res.status(400).json({
       message: error.message || "Erreur lors de la création de la consultation",
+      fullError: String(error),
     });
   }
 }

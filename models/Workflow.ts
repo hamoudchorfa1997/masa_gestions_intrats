@@ -36,17 +36,7 @@ const WorkflowHistorySchema = new Schema(
     changedAt: { type: Date, required: true, default: Date.now },
     changedBy: { type: Schema.Types.ObjectId, ref: "User" },
     entityId: { type: Schema.Types.ObjectId, required: true },
-    entityType: {
-      type: String,
-      enum: [
-        "BESOIN",
-        "CONSULTATION",
-        "CONVENTION",
-        "LETTER_OF_CREDIT",
-        "RECEPTION",
-      ],
-      required: true,
-    },
+    entityType: { type: String, required: true },
   },
   { _id: false },
 );

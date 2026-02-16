@@ -1,8 +1,28 @@
 {
   "app": {
     "title": "نظام معلومات إدارة المدخلات الزراعية"
-  },
-  "datePicker": {
+  },  "workflow": {
+    "status": {
+      "BESOIN_DRAFT": "مسودة الاحتياج",
+      "BESOIN_SENT_TO_CAAM": "تم إرسال الاحتياج إلى CAAM",
+      "CONSULTATION_OPENED": "المناقصة مفتوحة",
+      "FOURNISSEUR_INVITED": "تم دعوة الموردين",
+      "OFFERS_ADDED": "تم إضافة العروض",
+      "CONSULTATION_CLOSED": "المناقصة مغلقة",
+      "OFFERS_SELECTED": "تم اختيار العروض",
+      "CONVENTION_DRAFT": "مسودة الاتفاقية",
+      "CONVENTION_SIGNED": "الاتفاقية موقعة",
+      "SENT_TO_CDD": "تم الإرسال إلى CDD",
+      "SENT_TO_MF": "تم الإرسال إلى MF",
+      "APPROVED_BY_MF": "وافق عليها MF",
+      "REJECTED_BY_MF": "رفضها MF",
+      "LC_DRAFT": "مسودة خطاب الاعتماد",
+      "LC_SENT_TO_BCM": "تم إرسال LC إلى BCM",
+      "LC_CONFIRMED": "تم تأكيد LC",
+      "CHARGED": "تم الشحن",
+      "READY_FOR_RECEPTION": "جاهز للاستلام"
+    }
+  },  "datePicker": {
     "selectDate": "اختر تاريخاً",
     "clearDate": "مسح التاريخ"
   },
