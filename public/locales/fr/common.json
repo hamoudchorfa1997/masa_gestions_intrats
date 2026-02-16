@@ -2,6 +2,28 @@
   "app": {
     "title": "Système d'Information de Gestion des Intrants Agricoles"
   },
+  "workflow": {
+    "status": {
+      "BESOIN_DRAFT": "Besoin en brouillon",
+      "BESOIN_SENT_TO_CAAM": "Besoin envoyé au CAAM",
+      "CONSULTATION_OPENED": "Consultation ouverte",
+      "FOURNISSEUR_INVITED": "Fournisseurs invités",
+      "OFFERS_ADDED": "Offres ajoutées",
+      "CONSULTATION_CLOSED": "Consultation clôturée",
+      "OFFERS_SELECTED": "Offres sélectionnées",
+      "CONVENTION_DRAFT": "Convention en brouillon",
+      "CONVENTION_SIGNED": "Convention signée",
+      "SENT_TO_CDD": "Envoyée au CDD",
+      "SENT_TO_MF": "Envoyée au MF",
+      "APPROVED_BY_MF": "Approuvée par MF",
+      "REJECTED_BY_MF": "Rejetée par MF",
+      "LC_DRAFT": "LC en brouillon",
+      "LC_SENT_TO_BCM": "LC envoyée à BCM",
+      "LC_CONFIRMED": "LC confirmée",
+      "CHARGED": "Chargée",
+      "READY_FOR_RECEPTION": "Prête pour réception"
+    }
+  },
   "datePicker": {
     "selectDate": "Sélectionner une date",
     "clearDate": "Effacer la date"
@@ -697,6 +719,9 @@
     "cancelled": "Annulé",
     "back": "Retour",
     "assignConsultation": "Attribuer la consultation",
+    "closeConsultation": "Clôturer la consultation",
+    "closedSuccessfully": "La consultation a été clôturée avec succès",
+    "closeError": "Erreur lors de la clôture de la consultation",
     "details": "Détails de la Consultation",
     "campaignInformation": "Informations de la Campagne",
     "justification": "Justification",
