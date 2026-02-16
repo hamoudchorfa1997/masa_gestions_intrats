@@ -4,9 +4,7 @@ import { withAppLayout } from "@/components/layout/withAppLayout";
 import { useTranslation } from "react-i18next";
 import type { FormConfig } from "@/components/forms/types";
 import { useRouter } from "next/router";
-import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
 import { useBesoin, useUpdateBesoin } from "@/lib/api/hooks/useBesoins";
-import { useProducts } from "@/lib/api/hooks/useProduct";
 import { useEditDefaultValues } from "@/hooks/useEditDefaultvalues";
 import toast from "react-hot-toast";
 import { WORKFLOW_STATUS } from "@/constants/status";
@@ -20,7 +18,6 @@ function EditBesoin() {
   const isEditMode = Boolean(id);
 
   const { data: besoin, isLoading: besoinLoading } = useBesoin(id as string);
-  const { data: products, isLoading: productsLoading } = useProducts();
   const updateMutation = useUpdateBesoin();
 
   const defaultValues = useEditDefaultValues({
@@ -132,7 +129,7 @@ function EditBesoin() {
     },
   };
 
-  if (besoinLoading || productsLoading) {
+  if (besoinLoading) {
     return <Loader />;
   }
 

@@ -199,28 +199,31 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
 
     const { status, ...payload } = req.body;
 
-    // create workflow
-    const workflow = await Workflow.create({
-      status: status,
-      workflowHistory: [],
-    });
-
-    //  Create Besoin
+    //  Create Besoin first
     const besoin = await Besoin.create({
       ...payload,
       createdBy: session.user.id,
-      workflowId: workflow._id,
     });
 
-    // Update workflow with besoinId
-    workflow.workflowHistory.push({
-      entityType: "Besoin",
-      entityId: besoin._id,
-      status: workflow.status,
-      changedAt: new Date(),
-      changedBy: session.user.id,
+    // Create workflow with proper references
+    const workflow = await Workflow.create({
+      status: status || WORKFLOW_STATUS.BESOIN_DRAFT,
+      currentEntityId: besoin._id,
+      currentEntityType: "BESOIN",
+      workflowHistory: [
+        {
+          entityType: "BESOIN",
+          entityId: besoin._id,
+          status: status || WORKFLOW_STATUS.BESOIN_DRAFT,
+          changedAt: new Date(),
+          changedBy: session.user.id,
+        },
+      ],
     });
-    await workflow.save();
+
+    // Link workflow to besoin
+    besoin.workflowId = workflow._id;
+    await besoin.save();
 
     return res.status(201).json(besoin);
   } catch (error: any) {

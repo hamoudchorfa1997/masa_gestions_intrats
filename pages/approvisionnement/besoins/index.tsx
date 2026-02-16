@@ -13,8 +13,6 @@ import { useMemo } from "react";
 import { useDebounce } from "use-debounce";
 import React from "react";
 
-import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
-import { useProducts } from "@/lib/api/hooks/useProduct";
 import { useTranslation } from "react-i18next";
 import { WORKFLOW_STATUS } from "@/constants/status";
 import { PERMISSIONS } from "@/constants/permissions";

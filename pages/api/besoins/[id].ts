@@ -88,7 +88,7 @@ async function handlePut(
       if (workflow) {
         workflow.status = status;
         workflow.workflowHistory.push({
-          entityType: "Besoin",
+          entityType: "BESOIN",
           entityId: existingBesoin._id,
           status: status,
           changedAt: new Date(),
