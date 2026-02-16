@@ -6,7 +6,6 @@ import { PaginatedResponse } from "@/types/api";
 import { IBesoin } from "@/models";
 import { handlePaginatedApiError } from "@/lib/api-error-handler";
 import { BESOIN_STATUS, WORKFLOW_STATUS } from "@/constants/status";
-import Workflow from "@/models/Workflow";
 import { getServerSession } from "next-auth";
 
 export default async function handler(
@@ -104,8 +103,8 @@ async function handleGet(
       // Sort and pagination
       { $sort: { createdAt: -1 } },
       { $skip: (Number(page) - 1) * Number(limit) },
-      { $limit: Number(limit) }
-    );
+      { $limit: Number(limit) },
+    ];
 
     const data = await Besoin.aggregate(pipeline);
 

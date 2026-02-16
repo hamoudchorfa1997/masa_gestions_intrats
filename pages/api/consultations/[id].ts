@@ -147,24 +147,23 @@ async function handleGet(id: string, res: NextApiResponse) {
         ]);
 
         // Map fournisseur and product details to productOffers
-        consultation.productOffers = consultation.productOffers.map((offer: any) => {
-          const fournisseur = fournisseurs.find(
-            (f: any) => f._id.toString() === offer.fournisseurId?.toString(),
-          );
-          const product = products.find(
-            (p: any) => p._id.toString() === offer.productId?.toString(),
-          );
-          return {
-            ...offer,
-            fournisseurId: fournisseur || offer.fournisseurId,
-            productId: product || offer.productId,
-          };
-        });
-      } catch (populateError) {
-        console.error(
-          "Error populating productOffers:",
-          populateError,
+        consultation.productOffers = consultation.productOffers.map(
+          (offer: any) => {
+            const fournisseur = fournisseurs.find(
+              (f: any) => f._id.toString() === offer.fournisseurId?.toString(),
+            );
+            const product = products.find(
+              (p: any) => p._id.toString() === offer.productId?.toString(),
+            );
+            return {
+              ...offer,
+              fournisseurId: fournisseur || offer.fournisseurId,
+              productId: product || offer.productId,
+            };
+          },
         );
+      } catch (populateError) {
+        console.error("Error populating productOffers:", populateError);
         // Continue without populate if it fails
       }
     }
@@ -180,6 +179,50 @@ async function handleGet(id: string, res: NextApiResponse) {
         }
       } catch (populateError) {
         console.error("Error populating selectedFournisseurId:", populateError);
+      }
+    }
+
+    // Populate productAttributions if they exist
+    if (
+      consultation.productAttributions &&
+      Array.isArray(consultation.productAttributions) &&
+      consultation.productAttributions.length > 0
+    ) {
+      try {
+        const fournisseurIds = consultation.productAttributions
+          .map((attr: any) => attr.fournisseurId)
+          .filter(Boolean);
+        const productIds = consultation.productAttributions
+          .map((attr: any) => attr.productId)
+          .filter(Boolean);
+
+        const [fournisseurs, products] = await Promise.all([
+          fournisseurIds.length > 0
+            ? Fournisseur.find({ _id: { $in: fournisseurIds } }).lean()
+            : [],
+          productIds.length > 0
+            ? Product.find({ _id: { $in: productIds } }).lean()
+            : [],
+        ]);
+
+        // Map fournisseur and product details to productAttributions
+        consultation.productAttributions = consultation.productAttributions.map(
+          (attr: any) => {
+            const fournisseur = fournisseurs.find(
+              (f: any) => f._id.toString() === attr.fournisseurId?.toString(),
+            );
+            const product = products.find(
+              (p: any) => p._id.toString() === attr.productId?.toString(),
+            );
+            return {
+              ...attr,
+              fournisseurId: fournisseur || attr.fournisseurId,
+              productId: product || attr.productId,
+            };
+          },
+        );
+      } catch (populateError) {
+        console.error("Error populating productAttributions:", populateError);
       }
     }
 
@@ -200,13 +243,14 @@ async function handlePut(
 ) {
   try {
     const { action, ...updateData } = req.body;
-    
+
     // Get current consultation
-    const currentConsultation = await Consultation.findById(id).populate("workflowId");
+    const currentConsultation =
+      await Consultation.findById(id).populate("workflowId");
     if (!currentConsultation) {
       return res.status(404).json({ message: "Consultation non trouvée" });
     }
-    
+
     // Handle workflow status updates based on action or data changes
     if (action === "close") {
       // Close consultation
@@ -223,12 +267,18 @@ async function handlePut(
           },
         });
       }
-    } else if (updateData.productOffers && updateData.productOffers.length > 0) {
+    } else if (
+      updateData.productOffers &&
+      updateData.productOffers.length > 0
+    ) {
       // Offers were added - update workflow status to OFFERS_ADDED
       const currentWorkflow = currentConsultation.workflowId as any;
-      if (currentWorkflow && currentWorkflow.status !== WORKFLOW_STATUS.OFFERS_ADDED && 
-          currentWorkflow.status !== WORKFLOW_STATUS.CONSULTATION_CLOSED &&
-          currentWorkflow.status !== WORKFLOW_STATUS.OFFERS_SELECTED) {
+      if (
+        currentWorkflow &&
+        currentWorkflow.status !== WORKFLOW_STATUS.OFFERS_ADDED &&
+        currentWorkflow.status !== WORKFLOW_STATUS.CONSULTATION_CLOSED &&
+        currentWorkflow.status !== WORKFLOW_STATUS.OFFERS_SELECTED
+      ) {
         await Workflow.findByIdAndUpdate(currentConsultation.workflowId, {
           $set: { status: WORKFLOW_STATUS.OFFERS_ADDED },
           $push: {
@@ -242,7 +292,7 @@ async function handlePut(
         });
       }
     }
-    
+
     // Update consultation
     const consultation = await Consultation.findByIdAndUpdate(id, updateData, {
       new: true,

@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import mongoose from "mongoose";
 import dbConnect from "@/lib/db";
 import Consultation from "@/models/Consultation";
 import Besoin from "@/models/Besoin";
@@ -37,24 +38,41 @@ async function handleGet(
   res: NextApiResponse<PaginatedResponse<IConsultation>>,
 ) {
   try {
-    const { page = 1, limit = 10, besoinsId } = req.query;
+    const { page = 1, limit = 10, besoinsId, status } = req.query;
 
     // Build query
     const query: any = {};
     if (besoinsId) {
       query.besoinsId = besoinsId;
     }
+
+    // If filtering by status, we need to find workflows with that status first
+    let workflowIds: string[] = [];
+    if (status) {
+      // Support multiple statuses separated by comma
+      const statusArray = (status as string).split(",").map(s => s.trim());
+      const workflows = await Workflow.find({ 
+        status: { $in: statusArray }
+      }).select("_id").lean();
+      workflowIds = workflows.map((w: any) => w._id.toString());
+      query.workflowId = { $in: workflowIds };
+    }
+
     console.log("Consultation query:", query);
 
     const total = await Consultation.countDocuments(query);
     const data = await Consultation.find(query)
       .populate({
         path: "besoinsId",
-        populate: [{ path: "products.productId" }],
+        populate: [
+          { path: "products.productId" }
+        ],
       })
       .populate("invitedFournisseurs")
       .populate("selectedFournisseurId")
       .populate("workflowId")
+      .populate("productAttributions.productId")
+      .populate("productAttributions.fournisseurId")
       .limit(Number(limit))
       .skip((Number(page) - 1) * Number(limit))
       .sort({ createdAt: -1 });
@@ -88,10 +106,15 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
       invitedFournisseurs,
     } = req.body;
 
+    // Pre-generate IDs
+    const consultationId = new mongoose.Types.ObjectId();
+    const workflowId = new mongoose.Types.ObjectId();
+
     // Determine initial status based on whether fournisseurs are invited
-    const hasInvitedFournisseurs = invitedFournisseurs && invitedFournisseurs.length > 0;
-    const initialStatus = hasInvitedFournisseurs 
-      ? WORKFLOW_STATUS.FOURNISSEUR_INVITED 
+    const hasInvitedFournisseurs =
+      invitedFournisseurs && invitedFournisseurs.length > 0;
+    const initialStatus = hasInvitedFournisseurs
+      ? WORKFLOW_STATUS.FOURNISSEUR_INVITED
       : WORKFLOW_STATUS.CONSULTATION_OPENED;
 
     // Build workflow history
@@ -99,7 +122,8 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
       {
         status: WORKFLOW_STATUS.CONSULTATION_OPENED,
         changedAt: new Date(),
-        entityType: "Consultation",
+        entityType: "CONSULTATION",
+        entityId: consultationId,
       },
     ];
 
@@ -108,18 +132,23 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
       workflowHistory.push({
         status: WORKFLOW_STATUS.FOURNISSEUR_INVITED,
         changedAt: new Date(),
-        entityType: "Consultation",
+        entityType: "CONSULTATION",
+        entityId: consultationId,
       });
     }
 
-    // Create workflow
+    // Create workflow with pre-generated ID
     const workflow = await Workflow.create({
+      _id: workflowId,
       status: initialStatus,
+      currentEntityId: consultationId,
+      currentEntityType: "CONSULTATION",
       workflowHistory,
     });
 
     // Create consultation linked to workflow
     const consultation = await Consultation.create({
+      _id: consultationId,
       besoinsId,
       launchDateAt,
       submissionOpeningDateAt,
@@ -131,20 +160,19 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
       productAttributions: [],
     });
 
-    // Update workflow history with consultation entityId
-    await Workflow.findByIdAndUpdate(workflow._id, {
-      $set: {
-        "workflowHistory.$[].entityId": consultation._id,
-      },
-    });
-
     return res.status(201).json(consultation);
   } catch (error: any) {
-    console.error("Error creating consultation - Full error:", JSON.stringify(error, null, 2));
+    console.error(
+      "Error creating consultation - Full error:",
+      JSON.stringify(error, null, 2),
+    );
     console.error("Error name:", error.name);
     console.error("Error message:", error.message);
     if (error.errors) {
-      console.error("Validation errors:", JSON.stringify(error.errors, null, 2));
+      console.error(
+        "Validation errors:",
+        JSON.stringify(error.errors, null, 2),
+      );
     }
 
     if (error.name === "ValidationError") {

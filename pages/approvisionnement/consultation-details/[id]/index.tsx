@@ -66,7 +66,7 @@ function BesoinDetails() {
         },
       },
     ],
-    [fournisseurOptions]
+    [fournisseurOptions],
   );
 
   if (isLoading) {
@@ -81,9 +81,7 @@ function BesoinDetails() {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
         <p className="text-red-600 mb-4">Besoin non trouvé</p>
-        <p className="text-sm text-gray-600 mb-4">
-          ID recherché: {id}
-        </p>
+        <p className="text-sm text-gray-600 mb-4">ID recherché: {id}</p>
         <Button onClick={() => router.push("/approvisionnement/consultations")}>
           Retour aux consultations
         </Button>
@@ -106,7 +104,7 @@ function BesoinDetails() {
         title: "Succès",
         description: "Consultation créée avec succès",
       });
-      
+
       // Redirect to consultations page
       router.push("/approvisionnement/consultations");
     } catch (error: any) {
@@ -203,7 +201,9 @@ function BesoinDetails() {
 
           {/* Right Side - Form */}
           <div className="lg:w-[400px] p-6 bg-gray-50/50">
-            <h3 className="text-gray-700 font-medium mb-4">Lancer la consultation</h3>
+            <h3 className="text-gray-700 font-medium mb-4">
+              Lancer la consultation
+            </h3>
             <FormBuilder
               fields={formFields}
               onSubmit={handleFormSubmit}

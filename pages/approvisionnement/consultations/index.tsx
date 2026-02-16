@@ -133,7 +133,8 @@ function Consultations() {
 
         return (
           <span
-            className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors[status] || "bg-gray-100 text-gray-800"}`}>
+            className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors[status] || "bg-gray-100 text-gray-800"}`}
+          >
             {t(`workflow.status.${status}`)}
           </span>
         );
@@ -151,7 +152,8 @@ function Consultations() {
               )
             }
             className="bg-gray-100 hover:bg-gray-200 p-2 rounded-full text-gray-600 transition-colors"
-            title={t("consultations.view")}>
+            title={t("consultations.view")}
+          >
             <Eye className="w-4 h-4" />
           </button>
           {row.original.workflowId?.status === "CONSULTATION_OPENED" && (
@@ -162,14 +164,16 @@ function Consultations() {
                 )
               }
               className="bg-green-50 hover:bg-green-100 p-2 rounded-full text-green-600 transition-colors"
-              title={t("consultations.addOffer")}>
+              title={t("consultations.addOffer")}
+            >
               <Plus className="w-4 h-4" />
             </button>
           )}
           <button
             onClick={() => handleDeleteClick(row.original._id)}
             className="bg-red-50 hover:bg-red-100 p-2 rounded-full text-red-500 transition-colors"
-            title={t("consultations.delete")}>
+            title={t("consultations.delete")}
+          >
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
@@ -241,7 +245,8 @@ function Consultations() {
                       }`,
                     )
                   }
-                  className="bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-6 py-2 rounded text-sm font-medium transition-colors">
+                  className="bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-6 py-2 rounded text-sm font-medium transition-colors"
+                >
                   {t("consultations.consult")}
                 </button>
               </div>
@@ -276,13 +281,15 @@ function Consultations() {
           <DialogFooter>
             <Button
               variant="outline"
-              onClick={() => setDeleteDialogOpen(false)}>
+              onClick={() => setDeleteDialogOpen(false)}
+            >
               {t("consultations.cancel")}
             </Button>
             <Button
               variant="destructive"
               onClick={handleConfirmDelete}
-              className="bg-red-600 hover:bg-red-700">
+              className="bg-red-600 hover:bg-red-700"
+            >
               {t("consultations.delete")}
             </Button>
           </DialogFooter>

@@ -20,6 +20,7 @@ import {
   X,
   Download,
   Lock,
+  FileSignature,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AttribuerConsultationModal } from "@/components/forms/AttribuerConsultationModal";
@@ -60,8 +61,7 @@ function ConsultationDetails() {
         toast({
           title: t("consultations.error"),
           description:
-            error?.response?.data?.message ||
-            t("consultations.closeError"),
+            error?.response?.data?.message || t("consultations.closeError"),
           variant: "destructive",
         });
       }
@@ -117,9 +117,10 @@ function ConsultationDetails() {
       : null;
 
   // Get workflow status
-  const workflow = consultation.workflowId && typeof consultation.workflowId === "object"
-    ? (consultation.workflowId as any)
-    : null;
+  const workflow =
+    consultation.workflowId && typeof consultation.workflowId === "object"
+      ? (consultation.workflowId as any)
+      : null;
   const workflowStatus = workflow?.status || "CONSULTATION_OPENED";
 
   const getStatusBadge = (status: string) => {
@@ -205,6 +206,16 @@ function ConsultationDetails() {
                 {t("consultations.assignConsultation")}
               </Button>
             )}
+          {/* Create Convention button - shown when offers are selected */}
+          {workflowStatus === "OFFERS_SELECTED" && (
+            <Button
+              onClick={() => router.push(`/approvisionnement/conventions`)}
+              className="bg-[#2E7D32] hover:bg-[#1B5E20] flex items-center gap-2"
+            >
+              <FileSignature className="w-4 h-4" />
+              {t("consultations.createConvention")}
+            </Button>
+          )}
           {getStatusBadge(workflowStatus)}
         </div>
       </div>
@@ -369,7 +380,8 @@ function ConsultationDetails() {
                         <th className="text-left px-4 py-3 text-sm font-medium">
                           {t("consultations.quantity")}
                         </th>
-                        {(workflowStatus === "CONSULTATION_CLOSED" || workflowStatus === "OFFERS_SELECTED") &&
+                        {(workflowStatus === "CONSULTATION_CLOSED" ||
+                          workflowStatus === "OFFERS_SELECTED") &&
                           consultation.productAttributions &&
                           consultation.productAttributions.length > 0 && (
                             <th className="text-left px-4 py-3 text-sm font-medium">
@@ -381,11 +393,13 @@ function ConsultationDetails() {
                     <tbody>
                       {besoin.products.map((product: any, index: number) => {
                         // Find the attribution for this product
+                        const productId = product.productId?._id || product.productId;
                         const attribution =
                           consultation.productAttributions?.find(
-                            (attr: any) =>
-                              attr.productId?._id === product.productId?._id ||
-                              attr.productId === product.productId?._id,
+                            (attr: any) => {
+                              const attrProductId = attr.productId?._id || attr.productId;
+                              return attrProductId?.toString() === productId?.toString();
+                            }
                           );
                         const assignedSupplier =
                           typeof attribution?.fournisseurId === "object" &&
@@ -409,7 +423,8 @@ function ConsultationDetails() {
                               {product.quantity?.toLocaleString() || 0}{" "}
                               {product.productId?.unit || ""}
                             </td>
-                            {(workflowStatus === "CONSULTATION_CLOSED" || workflowStatus === "OFFERS_SELECTED") &&
+                            {(workflowStatus === "CONSULTATION_CLOSED" ||
+                              workflowStatus === "OFFERS_SELECTED") &&
                               consultation.productAttributions &&
                               consultation.productAttributions.length > 0 && (
                                 <td className="px-4 py-3 text-sm border-b border-gray-200">
@@ -439,18 +454,19 @@ function ConsultationDetails() {
               <h2 className="text-lg font-semibold text-gray-900">
                 {t("consultations.receivedOffers")}
               </h2>
-              {workflowStatus !== "CONSULTATION_CLOSED" && workflowStatus !== "OFFERS_SELECTED" && (
-                <Button
-                  onClick={() =>
-                    router.push(
-                      `/approvisionnement/consultations/${consultation._id}/add-offer`,
-                    )
-                  }
-                  className="bg-[#2E7D32] hover:bg-[#1B5E20]"
-                >
-                  + {t("consultations.addOffer")}
-                </Button>
-              )}
+              {workflowStatus !== "CONSULTATION_CLOSED" &&
+                workflowStatus !== "OFFERS_SELECTED" && (
+                  <Button
+                    onClick={() =>
+                      router.push(
+                        `/approvisionnement/consultations/${consultation._id}/add-offer`,
+                      )
+                    }
+                    className="bg-[#2E7D32] hover:bg-[#1B5E20]"
+                  >
+                    + {t("consultations.addOffer")}
+                  </Button>
+                )}
             </div>
             {consultation.productOffers &&
             Array.isArray(consultation.productOffers) &&
@@ -611,18 +627,19 @@ function ConsultationDetails() {
                 <p className="text-gray-500 mb-4">
                   {t("consultations.noOffersYet")}
                 </p>
-                {workflowStatus !== "CONSULTATION_CLOSED" && workflowStatus !== "OFFERS_SELECTED" && (
-                  <Button
-                    onClick={() =>
-                      router.push(
-                        `/approvisionnement/consultations/${consultation._id}/add-offer`,
-                      )
-                    }
-                    className="bg-[#2E7D32] hover:bg-[#1B5E20]"
-                  >
-                    {t("consultations.addFirstOffer")}
-                  </Button>
-                )}
+                {workflowStatus !== "CONSULTATION_CLOSED" &&
+                  workflowStatus !== "OFFERS_SELECTED" && (
+                    <Button
+                      onClick={() =>
+                        router.push(
+                          `/approvisionnement/consultations/${consultation._id}/add-offer`,
+                        )
+                      }
+                      className="bg-[#2E7D32] hover:bg-[#1B5E20]"
+                    >
+                      {t("consultations.addFirstOffer")}
+                    </Button>
+                  )}
               </div>
             )}
           </div>
