@@ -43,9 +43,22 @@ export const NAVBAR_ITEMS: NavItem[] = [
   {
     id: "convension-marches",
     label: "navigation.convension-marches",
-    href: "/approvisionnement/consultations",
     icon: "/icons/approvisionnement.svg",
     permission: PERMISSIONS.CONSULTATION.READ,
+    children: [
+      {
+        id: "consultations",
+        label: "navigation.consultations",
+        href: "/approvisionnement/consultations",
+        permission: PERMISSIONS.CONSULTATION.READ,
+      },
+      {
+        id: "conventions",
+        label: "navigation.conventions",
+        href: "/approvisionnement/conventions",
+        permission: PERMISSIONS.CONSULTATION.READ,
+      },
+    ],
   },
   {
     id: "lettres-de-credit",

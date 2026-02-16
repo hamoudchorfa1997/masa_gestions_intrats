@@ -242,35 +242,35 @@ function ConventionDetails() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Left Side: General Info & Products */}
-        <div className="lg:col-span-2 space-y-8">
+        <div className="lg:col-span-3 space-y-6">
           <Card className="border-[#EAECF0] shadow-sm overflow-hidden">
-            <CardHeader className="bg-[#023F01] text-white">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <FileText className="w-5 h-5" />
+            <CardHeader className="bg-[#023F01] text-white py-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <FileText className="w-4 h-4" />
                 {t("convention.conventionInfo")}
               </CardTitle>
             </CardHeader>
-            <CardContent className="grid md:grid-cols-2 gap-y-6 gap-x-12 p-6">
+            <CardContent className="grid md:grid-cols-2 gap-y-3 gap-x-8 p-4">
               <div className="space-y-1">
-                <p className="text-sm text-gray-500">
+                <p className="text-xs text-gray-500">
                   {t("convention.createdBy")}
                 </p>
                 <div className="flex items-center gap-2">
-                  <User className="w-4 h-4 text-[#335D03]" />
-                  <span className="font-semibold text-gray-900">
+                  <User className="w-3 h-3 text-[#335D03]" />
+                  <span className="font-semibold text-sm text-gray-900">
                     {convention.createdBy?.name || "-"}
                   </span>
                 </div>
               </div>
               <div className="space-y-1">
-                <p className="text-sm text-gray-500">
+                <p className="text-xs text-gray-500">
                   {t("convention.createdAt")}
                 </p>
                 <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#335D03]" />
-                  <span className="font-semibold text-gray-900">
+                  <Clock className="w-3 h-3 text-[#335D03]" />
+                  <span className="font-semibold text-sm text-gray-900">
                     {convention.createdAt
                       ? format(
                           new Date(convention.createdAt),
@@ -281,11 +281,11 @@ function ConventionDetails() {
                 </div>
               </div>
               <Separator className="md:col-span-2 bg-[#EAECF0]" />
-              <div className="md:col-span-2 space-y-3">
-                <p className="text-sm font-bold text-[#023F01] uppercase tracking-widest italic">
+              <div className="md:col-span-2 space-y-2">
+                <p className="text-xs font-bold text-[#023F01] uppercase tracking-widest italic">
                   {t("convention.notes")}
                 </p>
-                <p className="text-gray-700 bg-gray-50 p-4 rounded-lg border border-dashed border-gray-200 min-h-[80px]">
+                <p className="text-sm text-gray-700 bg-gray-50 p-3 rounded-lg border border-dashed border-gray-200 min-h-[50px]">
                   {convention.notes || "No additional notes provided."}
                 </p>
               </div>
@@ -347,7 +347,7 @@ function ConventionDetails() {
         </div>
 
         {/* Right Side: Deadlines & Documents */}
-        <div className="space-y-8">
+        <div className="lg:col-span-2 space-y-6">
           <Card className="border-[#EAECF0] shadow-sm">
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2 text-[#023F01]">
@@ -384,17 +384,27 @@ function ConventionDetails() {
             </CardHeader>
             <CardContent className="space-y-4">
               {convention.documentFiles?.length > 0 ? (
-                convention.documentFiles.map((doc: any, index: number) => (
-                  <div
-                    key={index}
-                    className="group border rounded-xl p-3 hover:border-[#335D03] hover:shadow-md transition-all bg-white"
-                  >
-                    <p className="font-bold text-xs text-gray-400 uppercase mb-2 group-hover:text-[#335D03]">
-                      {doc.title || doc.type}
-                    </p>
-                    <FilePreview fileUrl={doc.url} />
-                  </div>
-                ))
+                convention.documentFiles.map((doc: any, index: number) => {
+                  const docName = doc.title || doc.type;
+                  const truncatedName =
+                    docName?.length > 20
+                      ? docName.slice(0, 20) + "..."
+                      : docName;
+                  return (
+                    <div
+                      key={index}
+                      className="group border rounded-xl p-3 hover:border-[#335D03] hover:shadow-md transition-all bg-white"
+                    >
+                      <p
+                        className="font-bold text-xs text-gray-400 uppercase mb-2 group-hover:text-[#335D03]"
+                        title={docName}
+                      >
+                        {truncatedName}
+                      </p>
+                      <FilePreview fileUrl={doc.url} />
+                    </div>
+                  );
+                })
               ) : (
                 <div className="text-center py-8 border-2 border-dashed rounded-xl border-[#EAECF0]">
                   <p className="text-sm text-gray-400 italic font-medium tracking-wide">
