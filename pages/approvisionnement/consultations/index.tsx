@@ -10,7 +10,7 @@ import {
   useConsultations,
   useDeleteConsultation,
 } from "@/lib/api/hooks/useConsultations";
-import { useBesoins } from "@/lib/api/hooks/useBesoin";
+import { useBesoins } from "@/lib/api/hooks/useBesoins";
 import { format } from "date-fns";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/router";

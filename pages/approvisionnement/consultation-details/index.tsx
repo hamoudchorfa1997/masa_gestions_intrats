@@ -10,7 +10,7 @@ import {
   useDeleteConsultation,
   useAttribuerConsultation,
 } from "@/lib/api/hooks/useConsultations";
-import { useBesoins } from "@/lib/api/hooks/useBesoin";
+import { useBesoins } from "@/lib/api/hooks/useBesoins";
 import { format } from "date-fns";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/router";
@@ -32,7 +32,7 @@ function Besoins() {
 
   // Fetch launched campaigns (besoins with SENT_TO_CAAM status)
   const { data: launchedCampaigns } = useBesoins({
-    status: BESOIN_STATUS.SENT_TO_CAAM,
+    status: BESOIN_STATUS.BESOIN_SENT_TO_CAAM,
     limit: 1,
   });
 

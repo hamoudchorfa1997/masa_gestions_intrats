@@ -5,7 +5,7 @@ import { GetStaticPropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useState } from "react";
 
-import { useBesoins, useDeleteBesoin } from "@/lib/api/hooks/useBesoin";
+import { useBesoins, useDeleteBesoin } from "@/lib/api/hooks/useBesoins";
 import { format } from "date-fns";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/router";

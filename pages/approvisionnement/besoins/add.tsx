@@ -4,7 +4,7 @@ import { withAppLayout } from "@/components/layout/withAppLayout";
 import { useTranslation } from "react-i18next";
 import type { FormConfig } from "@/components/forms/types";
 import { useRouter } from "next/router";
-import { useBesoins, useCreateBesoin } from "@/lib/api/hooks/useBesoins";
+import { useCreateBesoin } from "@/lib/api/hooks/useBesoins";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";

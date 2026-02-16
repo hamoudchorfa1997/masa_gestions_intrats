@@ -5,11 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { FormConfig } from "@/components/forms/types";
 import { useRouter } from "next/router";
 import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
-import {
-  useBesoin,
-  useBesoins,
-  useUpdateBesoin,
-} from "@/lib/api/hooks/useBesoins";
+import { useBesoin, useUpdateBesoin } from "@/lib/api/hooks/useBesoins";
 import { useProducts } from "@/lib/api/hooks/useProduct";
 import { useEditDefaultValues } from "@/hooks/useEditDefaultvalues";
 import toast from "react-hot-toast";
@@ -116,7 +112,7 @@ function EditBesoin() {
           status: data.status,
         };
 
-        toast.promise(
+        await toast.promise(
           updateMutation.mutateAsync({
             id: id as string,
             data: payload,
