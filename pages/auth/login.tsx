@@ -90,7 +90,8 @@ function Login() {
           <h1
             className="text-center text-xl font-semibold text-gray-900 my-5"
             suppressHydrationWarning>
-            {t("app.title")}
+            {/* {t("app.title")} */}
+            Système d'Information de Gestion des Intrants Agricoles
           </h1>
         </div>
 
@@ -109,14 +110,16 @@ function Login() {
               htmlFor="username"
               className="block text-sm font-medium text-gray-700 mb-2"
               suppressHydrationWarning>
-              {t("auth.username")}
+              {/* {t("auth.username")} */}
+              Nom d'utilisateur
             </label>
             <input
               id="username"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder={t("auth.usernamePlaceholder")}
+              // placeholder={t("auth.usernamePlaceholder")}
+              placeholder="Entrez votre nom d'utilisateur"
               className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white text-gray-900 placeholder-gray-500"
               required
               disabled={loading}
@@ -130,7 +133,8 @@ function Login() {
               htmlFor="password"
               className="block text-sm font-medium text-gray-700 mb-2"
               suppressHydrationWarning>
-              {t("auth.password")}
+              {/* {t("auth.password")} */}
+              Mot de passe
             </label>
             <div className="relative">
               <input
@@ -192,7 +196,8 @@ function Login() {
             variant="default"
             disabled={loading}
             suppressHydrationWarning>
-            {loading ? t("auth.loggingIn") || "Connexion..." : t("auth.login")}
+            {/* {loading ? t("auth.loggingIn") || "Connexion..." : t("auth.login")} */}
+            {loading ? "Connexion..." : "Se connecter"}
           </Button>
         </form>
       </div>
