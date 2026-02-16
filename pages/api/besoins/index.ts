@@ -1,9 +1,11 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Besoin from "@/models/Besoin";
+import Workflow from "@/models/Workflow";
 import { PaginatedResponse } from "@/types/api";
 import { IBesoin } from "@/models";
 import { handlePaginatedApiError } from "@/lib/api-error-handler";
+import { WORKFLOW_STATUS } from "@/constants/status";
 
 export default async function handler(
   req: NextApiRequest,
@@ -32,27 +34,42 @@ async function handleGet(
   try {
     const { page = 1, limit = 10, search = "", status } = req.query;
 
-    // Build match stage for filtering
-    const matchStage: any = {};
-
-    // Add status filter if provided
-    if (status && typeof status === "string") {
-      matchStage.status = status;
-    }
-
-    // Add search filter if provided
-    if (search) {
-      matchStage.$or = [
-        {
-          "products.product.name": {
-            $regex: search as string,
-            $options: "i",
-          },
+    // Build pipeline - need to join with workflows first for status filtering
+    const pipeline: any[] = [
+      // Lookup workflow to get status
+      {
+        $lookup: {
+          from: "workflows",
+          localField: "workflowId",
+          foreignField: "_id",
+          as: "workflow",
         },
-      ];
+      },
+      {
+        $unwind: {
+          path: "$workflow",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+    ];
+
+    // Add status filter if provided (filter on workflow.status)
+    if (status && typeof status === "string") {
+      // Map simple status names to workflow status
+      const statusMap: Record<string, string> = {
+        "DRAFT": "BESOIN_DRAFT",
+        "SENT_TO_CAAM": "BESOIN_SENT_TO_CAAM",
+        "BESOIN_DRAFT": "BESOIN_DRAFT",
+        "BESOIN_SENT_TO_CAAM": "BESOIN_SENT_TO_CAAM",
+      };
+      const workflowStatus = statusMap[status] || status;
+      pipeline.push({
+        $match: { "workflow.status": workflowStatus },
+      });
     }
 
-    const pipeline: any = [
+    // Lookup products
+    pipeline.push(
       {
         $lookup: {
           from: "products",
@@ -85,30 +102,66 @@ async function handleGet(
             },
           },
         },
-      },
+      }
+    );
 
-      ...(Object.keys(matchStage).length > 0 ? [{ $match: matchStage }] : []),
+    // Add search filter if provided
+    if (search) {
+      pipeline.push({
+        $match: {
+          $or: [
+            {
+              "products.product.name": {
+                $regex: search as string,
+                $options: "i",
+              },
+            },
+          ],
+        },
+      });
+    }
+
+    // Sorting and pagination
+    pipeline.push(
       { $sort: { createdAt: -1 } },
       { $skip: (Number(page) - 1) * Number(limit) },
-      { $limit: Number(limit) },
-    ];
+      { $limit: Number(limit) }
+    );
 
     const data = await Besoin.aggregate(pipeline);
 
     // Count with same filters
-    const countPipeline: any = [
-      // {
-      //   $lookup: {
-      //     from: "campaigns",
-      //     localField: "campaignId",
-      //     foreignField: "_id",
-      //     as: "campaign",
-      //   },
-      // },
-      // { $unwind: "$campaign" },
-      ...(Object.keys(matchStage).length > 0 ? [{ $match: matchStage }] : []),
-      { $count: "total" },
+    const countPipeline: any[] = [
+      {
+        $lookup: {
+          from: "workflows",
+          localField: "workflowId",
+          foreignField: "_id",
+          as: "workflow",
+        },
+      },
+      {
+        $unwind: {
+          path: "$workflow",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
     ];
+
+    if (status && typeof status === "string") {
+      const statusMap: Record<string, string> = {
+        "DRAFT": "BESOIN_DRAFT",
+        "SENT_TO_CAAM": "BESOIN_SENT_TO_CAAM",
+        "BESOIN_DRAFT": "BESOIN_DRAFT",
+        "BESOIN_SENT_TO_CAAM": "BESOIN_SENT_TO_CAAM",
+      };
+      const workflowStatus = statusMap[status] || status;
+      countPipeline.push({
+        $match: { "workflow.status": workflowStatus },
+      });
+    }
+
+    countPipeline.push({ $count: "total" });
 
     const countResult = await Besoin.aggregate(countPipeline);
     const total = countResult.length > 0 ? countResult[0].total : 0;
@@ -130,7 +183,41 @@ async function handleGet(
 async function handlePost(req: NextApiRequest, res: NextApiResponse) {
   try {
     console.log("Creating besoin with data:", req.body);
-    const besoin = await Besoin.create(req.body);
+    
+    const { status, ...besoinData } = req.body;
+    
+    // Map old status to workflow status
+    const statusMap: Record<string, string> = {
+      "DRAFT": WORKFLOW_STATUS.BESOIN_DRAFT,
+      "SENT_TO_CAAM": WORKFLOW_STATUS.BESOIN_SENT_TO_CAAM,
+    };
+    const workflowStatus = statusMap[status] || WORKFLOW_STATUS.BESOIN_DRAFT;
+    
+    // Create workflow first
+    const workflow = await Workflow.create({
+      status: workflowStatus,
+      workflowHistory: [
+        {
+          status: workflowStatus,
+          changedAt: new Date(),
+          entityType: "Besoin",
+        },
+      ],
+    });
+    
+    // Create besoin with workflowId
+    const besoin = await Besoin.create({
+      ...besoinData,
+      workflowId: workflow._id,
+    });
+    
+    // Update workflow with besoin entityId
+    await Workflow.findByIdAndUpdate(workflow._id, {
+      $set: {
+        "workflowHistory.0.entityId": besoin._id,
+      },
+    });
+    
     console.log("Besoin created successfully:", besoin);
     return res.status(201).json(besoin);
   } catch (error: any) {

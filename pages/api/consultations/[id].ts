@@ -2,6 +2,8 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import Consultation from "@/models/Consultation";
 import Besoin from "@/models/Besoin";
+import Workflow from "@/models/Workflow";
+import { WORKFLOW_STATUS } from "@/constants/status";
 // Import Campaign and Product models to ensure they're registered before population
 import "@/models/Campaign";
 import Product from "@/models/Product";
@@ -35,10 +37,9 @@ async function handleGet(id: string, res: NextApiResponse) {
   try {
     // First, get the consultation without populate
     const consultation: any = await Consultation.findById(id)
-      .populate("besoinsId.products")
       .populate("invitedFournisseurs")
       .populate("selectedFournisseurId")
-
+      .populate("workflowId")
       .lean();
 
     if (!consultation) {
@@ -54,7 +55,6 @@ async function handleGet(id: string, res: NextApiResponse) {
     if (consultation.besoinsId) {
       try {
         const besoin = await Besoin.findById(consultation.besoinsId)
-          .populate("campaignId")
           .populate("products.productId")
           .lean();
 
@@ -199,21 +199,63 @@ async function handlePut(
   res: NextApiResponse,
 ) {
   try {
-    const consultation = await Consultation.findByIdAndUpdate(id, req.body, {
+    const { action, ...updateData } = req.body;
+    
+    // Get current consultation
+    const currentConsultation = await Consultation.findById(id).populate("workflowId");
+    if (!currentConsultation) {
+      return res.status(404).json({ message: "Consultation non trouvée" });
+    }
+    
+    // Handle workflow status updates based on action or data changes
+    if (action === "close") {
+      // Close consultation
+      if (currentConsultation.workflowId) {
+        await Workflow.findByIdAndUpdate(currentConsultation.workflowId, {
+          $set: { status: WORKFLOW_STATUS.CONSULTATION_CLOSED },
+          $push: {
+            workflowHistory: {
+              status: WORKFLOW_STATUS.CONSULTATION_CLOSED,
+              changedAt: new Date(),
+              entityId: id,
+              entityType: "Consultation",
+            },
+          },
+        });
+      }
+    } else if (updateData.productOffers && updateData.productOffers.length > 0) {
+      // Offers were added - update workflow status to OFFERS_ADDED
+      const currentWorkflow = currentConsultation.workflowId as any;
+      if (currentWorkflow && currentWorkflow.status !== WORKFLOW_STATUS.OFFERS_ADDED && 
+          currentWorkflow.status !== WORKFLOW_STATUS.CONSULTATION_CLOSED &&
+          currentWorkflow.status !== WORKFLOW_STATUS.OFFERS_SELECTED) {
+        await Workflow.findByIdAndUpdate(currentConsultation.workflowId, {
+          $set: { status: WORKFLOW_STATUS.OFFERS_ADDED },
+          $push: {
+            workflowHistory: {
+              status: WORKFLOW_STATUS.OFFERS_ADDED,
+              changedAt: new Date(),
+              entityId: id,
+              entityType: "Consultation",
+            },
+          },
+        });
+      }
+    }
+    
+    // Update consultation
+    const consultation = await Consultation.findByIdAndUpdate(id, updateData, {
       new: true,
       runValidators: true,
     })
       .populate({
         path: "besoinsId",
         populate: {
-          path: "campaignId",
+          path: "products.productId",
         },
       })
-      .populate("invitedFournisseurs");
-
-    if (!consultation) {
-      return res.status(404).json({ message: "Consultation non trouvée" });
-    }
+      .populate("invitedFournisseurs")
+      .populate("workflowId");
 
     return res.status(200).json(consultation);
   } catch (error: any) {
