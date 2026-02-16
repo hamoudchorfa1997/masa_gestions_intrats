@@ -40,4 +40,12 @@ export const lettreCreditService = {
     );
     return data;
   },
+
+  changeStatus: async (id: string, newStatus: string, notes?: string) => {
+    const { data } = await apiClient.post<ILetterOfCredit>(
+      `/lettre-credit/${id}/change-status`,
+      { newStatus, notes },
+    );
+    return data;
+  },
 };

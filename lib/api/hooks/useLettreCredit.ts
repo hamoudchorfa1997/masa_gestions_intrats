@@ -93,3 +93,28 @@ export const useDeleteLettreCredit = () => {
     },
   });
 };
+
+// Change status
+export const useChangeLettreCreditStatus = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      newStatus,
+      notes,
+    }: {
+      id: string;
+      newStatus: string;
+      notes?: string;
+    }) => lettreCreditService.changeStatus(id, newStatus, notes),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: lettreCreditKeys.lists(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: lettreCreditKeys.detail(variables.id),
+      });
+    },
+  });
+};

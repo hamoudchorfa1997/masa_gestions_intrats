@@ -22,7 +22,7 @@ export { default as Approvisionnement } from "./Approvisionnement";
 export { default as BankTransaction } from "./BankTransaction";
 export { default as Reconciliation } from "./Reconciliation";
 export { default as Convention } from "./Convention";
-
+export { default as Workflow } from "./Workflow";
 // Export types
 export type { IInstitution } from "./Institution";
 export type { IRole } from "./Role";
@@ -47,3 +47,4 @@ export type { IApprovisionnement } from "./Approvisionnement";
 export type { IBankTransaction } from "./BankTransaction";
 export type { IReconciliation } from "./Reconciliation";
 export type { IConvention } from "./Convention";
+export type { IWorkflow } from "./Workflow";

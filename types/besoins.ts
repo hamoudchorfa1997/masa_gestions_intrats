@@ -1,16 +1,15 @@
-import { Campaign } from "./campaign";
 import { Product } from "./product";
-import { BESOIN_STATUS } from "@/constants/status";
+import { BesoinStatus } from "@/constants/status";
 export type Besoin = {
-  _id: string;
-  campaignId: Campaign;
+  id: string;
   products: {
-    productId: Product;
+    product: Product;
     quantity: number;
-  };
+  }[];
   deliveryDeadlineAt: string;
   justification: string;
-  status: (typeof BESOIN_STATUS)[keyof typeof BESOIN_STATUS];
+  workflowId?: string;
+  status: BesoinStatus;
   createdBy: string;
   createdAt: string;
 };

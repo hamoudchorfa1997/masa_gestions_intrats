@@ -4,16 +4,10 @@ import { withAppLayout } from "@/components/layout/withAppLayout";
 import { useTranslation } from "react-i18next";
 import type { FormConfig } from "@/components/forms/types";
 import { useRouter } from "next/router";
-import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
-import {
-  useBesoin,
-  useBesoins,
-  useUpdateBesoin,
-} from "@/lib/api/hooks/useBesoins";
-import { useProducts } from "@/lib/api/hooks/useProduct";
+import { useBesoin, useUpdateBesoin } from "@/lib/api/hooks/useBesoins";
 import { useEditDefaultValues } from "@/hooks/useEditDefaultvalues";
 import toast from "react-hot-toast";
-import { BESOIN_STATUS } from "@/constants/status";
+import { WORKFLOW_STATUS } from "@/constants/status";
 import Loader from "@/components/layout/Loader";
 
 function EditBesoin() {
@@ -24,7 +18,6 @@ function EditBesoin() {
   const isEditMode = Boolean(id);
 
   const { data: besoin, isLoading: besoinLoading } = useBesoin(id as string);
-  const { data: products, isLoading: productsLoading } = useProducts();
   const updateMutation = useUpdateBesoin();
 
   const defaultValues = useEditDefaultValues({
@@ -36,7 +29,7 @@ function EditBesoin() {
         deliveryDeadlineAt: b.deliveryDeadlineAt
           ? new Date(b.deliveryDeadlineAt)
           : undefined,
-        status: b.status,
+        status: b.workflowId?.status || b.status,
         justification: b.justification || "",
         products: Array.isArray(b.products)
           ? b.products.map((p: any) => ({
@@ -78,10 +71,16 @@ function EditBesoin() {
             type: "select",
             label: t("approvisionnement.status"),
             isRequired: true,
-            options: Object.values(BESOIN_STATUS).map((s) => ({
-              label: t(`approvisionnement.${s.toLowerCase()}`),
-              value: s,
-            })),
+            options: [
+              {
+                label: t(`approvisionnement.besoin_draft`),
+                value: WORKFLOW_STATUS.BESOIN_DRAFT,
+              },
+              {
+                label: t(`approvisionnement.besoin_sent_to_caam`),
+                value: WORKFLOW_STATUS.BESOIN_SENT_TO_CAAM,
+              },
+            ],
           },
         ],
       },
@@ -110,7 +109,7 @@ function EditBesoin() {
           status: data.status,
         };
 
-        toast.promise(
+        await toast.promise(
           updateMutation.mutateAsync({
             id: id as string,
             data: payload,
@@ -130,7 +129,7 @@ function EditBesoin() {
     },
   };
 
-  if (besoinLoading || productsLoading) {
+  if (besoinLoading) {
     return <Loader />;
   }
 
