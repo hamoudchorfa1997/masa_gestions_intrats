@@ -23,56 +23,50 @@ function EditLettreCredit() {
   const { data: lettreCredit, isLoading } = useLettreCredit(id as string);
   const updateMutation = useUpdateLettreCredit();
 
-  // Get consultation from lettreCredit
-  const consultation = useMemo(() => {
-    if (!lettreCredit?.consultationId) return null;
-    if (typeof lettreCredit.consultationId === "object") {
-      return lettreCredit.consultationId as any;
+  // Get convention from lettreCredit
+  const convention = useMemo(() => {
+    if (!lettreCredit?.conventionId) return null;
+    if (typeof lettreCredit.conventionId === "object") {
+      return lettreCredit.conventionId as any;
     }
     return null;
   }, [lettreCredit]);
 
-  // Get products from consultation's besoin
-  const consultationProducts = useMemo(() => {
-    if (!consultation?.besoinsId || typeof consultation.besoinsId !== "object")
-      return [];
-
-    const besoin = consultation.besoinsId as any;
-    if (!besoin.products || !Array.isArray(besoin.products)) return [];
-
-    return besoin.products.map((p: any) => ({
-      productId: p.productId?._id || p.productId,
-      productName: p.productId?.nameFr || p.productId?.name || "N/A",
-      quantity: p.quantity || 0,
-      unit: p.productId?.unit || "",
-    }));
-  }, [consultation]);
-
-  // Get selected fournisseur
-  const selectedFournisseur = useMemo(() => {
-    if (!consultation?.selectedFournisseurId) return null;
-    if (typeof consultation.selectedFournisseurId === "object") {
-      return consultation.selectedFournisseurId;
+  const consultation = useMemo(() => {
+    if (!convention?.consultationId) return null;
+    if (typeof convention.consultationId === "object") {
+      return convention.consultationId as any;
     }
     return null;
-  }, [consultation]);
+  }, [convention]);
+
+  const fournisseur = useMemo(() => {
+    if (!convention?.fournisseurId) return null;
+    if (typeof convention.fournisseurId === "object") {
+      return convention.fournisseurId as any;
+    }
+    return null;
+  }, [convention]);
 
   // Set default values when lettreCredit is loaded
   const defaultValues = useMemo(() => {
     if (!lettreCredit) return {};
 
     return {
-      bankName: lettreCredit.bankName || "",
-      openedAt: lettreCredit.openedAt
-        ? new Date(lettreCredit.openedAt)
+      lcReference: lettreCredit.lcReference || "",
+      banqueEmetrice: lettreCredit.banqueEmetrice || "",
+      amount: lettreCredit.amount || 0,
+      tolerancePercent: lettreCredit.tolerancePercent || 0,
+      "deadlines.loadingDeadline": lettreCredit.deadlines?.loadingDeadline
+        ? new Date(lettreCredit.deadlines.loadingDeadline)
         : undefined,
-      confirmedAt: lettreCredit.confirmedAt
-        ? new Date(lettreCredit.confirmedAt)
+      "deadlines.deliveryDeadline": lettreCredit.deadlines?.deliveryDeadline
+        ? new Date(lettreCredit.deadlines.deliveryDeadline)
         : undefined,
-      validatedAt: lettreCredit.validatedAt
-        ? new Date(lettreCredit.validatedAt)
+      "deadlines.blPresentationDeadline": lettreCredit.deadlines
+        ?.blPresentationDeadline
+        ? new Date(lettreCredit.deadlines.blPresentationDeadline)
         : undefined,
-      isValidatedByCdd: lettreCredit.isValidatedByCdd || false,
       documents: lettreCredit.documents || [],
     };
   }, [lettreCredit]);
@@ -83,32 +77,54 @@ function EditLettreCredit() {
       {
         fields: [
           {
-            name: "bankName",
+            name: "lcReference",
             type: "text",
-            label: t("lettreCredit.bankName"),
-            placeholder: t("lettreCredit.enterBankName"),
-          },
-          {
-            name: "openedAt",
-            type: "date",
-            label: t("lettreCredit.openedAt"),
+            label: t("lettreCredit.lcReference"),
+            placeholder: t("lettreCredit.enterLcReference"),
             isRequired: true,
           },
           {
-            name: "confirmedAt",
-            type: "date",
-            label: t("lettreCredit.confirmedAt"),
+            name: "banqueEmetrice",
+            type: "text",
+            label: t("lettreCredit.bank"),
+            placeholder: t("lettreCredit.enterBank"),
             isRequired: true,
           },
           {
-            name: "validatedAt",
-            type: "date",
-            label: t("lettreCredit.validatedAt"),
+            name: "amount",
+            type: "number",
+            label: t("lettreCredit.amount"),
+            placeholder: t("lettreCredit.enterAmount"),
+            isRequired: true,
           },
           {
-            name: "isValidatedByCdd",
-            type: "checkbox",
-            label: t("lettreCredit.validatedByCdd"),
+            name: "tolerancePercent",
+            type: "number",
+            label: t("lettreCredit.tolerancePercent"),
+            placeholder: "±10",
+          },
+        ],
+      },
+      {
+        // title: t("lettreCredit.deadlines"),
+        fields: [
+          {
+            name: "deadlines.loadingDeadline",
+            type: "date",
+            label: t("lettreCredit.loadingDeadline"),
+            isRequired: true,
+          },
+          {
+            name: "deadlines.deliveryDeadline",
+            type: "date",
+            label: t("lettreCredit.deliveryDeadline"),
+            isRequired: true,
+          },
+          {
+            name: "deadlines.blPresentationDeadline",
+            type: "date",
+            label: t("lettreCredit.blPresentationDeadline"),
+            isRequired: true,
           },
         ],
       },
@@ -136,12 +152,20 @@ function EditLettreCredit() {
           return;
         }
 
-        // Keep the same chargedQuantity from the original letter
         const payload = {
-          ...data,
-          consultationId: lettreCredit.consultationId,
-          chargedQuantity: lettreCredit.chargedQuantity,
-          isValidatedByCdd: Boolean(data.isValidatedByCdd),
+          conventionId: lettreCredit.conventionId,
+          lcReference: data.lcReference,
+          banqueEmetrice: data.banqueEmetrice,
+          amount: Number(data.amount),
+          tolerancePercent: data.tolerancePercent
+            ? Number(data.tolerancePercent)
+            : undefined,
+          deadlines: {
+            loadingDeadline: data.deadlines.loadingDeadline,
+            deliveryDeadline: data.deadlines.deliveryDeadline,
+            blPresentationDeadline: data.deadlines.blPresentationDeadline,
+          },
+          documents: data.documents || [],
         };
 
         await toast.promise(
@@ -186,97 +210,47 @@ function EditLettreCredit() {
 
   return (
     <div className="space-y-6">
-      {/* Consultation Information Card (Read-only) */}
-      {consultation && (
+      {/* Convention Information Card (Read-only) */}
+      {convention && (
         <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">
-            {t("lettreCredit.consultationInfo")}
+            {t("lettreCredit.conventionInfo")}
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg mb-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
             <div>
               <p className="text-sm text-gray-600">
-                {t("lettreCredit.campaign")}
+                {t("lettreCredit.reference")}
               </p>
               <p className="font-semibold text-gray-900">
-                {consultation.besoinsId?.campaignId?.name || "N/A"}
+                {convention.reference || "N/A"}
               </p>
             </div>
             <div>
               <p className="text-sm text-gray-600">
-                {t("lettreCredit.launchDate")}
+                {t("lettreCredit.fournisseur")}
               </p>
               <p className="font-semibold text-gray-900">
-                {consultation.launchDateAt
-                  ? new Date(consultation.launchDateAt).toLocaleDateString()
+                {fournisseur?.name || "N/A"}
+              </p>
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">
+                {t("lettreCredit.amount")}
+              </p>
+              <p className="font-semibold text-gray-900">
+                {convention.montantTotal
+                  ? `${convention.montantTotal.toLocaleString()} MRU`
                   : "N/A"}
               </p>
             </div>
             <div>
               <p className="text-sm text-gray-600">
-                {t("lettreCredit.selectedFournisseur")}
+                {t("lettreCredit.incoterms")}
               </p>
               <p className="font-semibold text-gray-900">
-                {selectedFournisseur?.name ||
-                  consultation.selectedFournisseurId?.name ||
-                  "N/A"}
+                {convention.incoterms || "N/A"}
               </p>
             </div>
-            <div>
-              <p className="text-sm text-gray-600">
-                {t("lettreCredit.status")}
-              </p>
-              <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                {consultation.status}
-              </span>
-            </div>
-          </div>
-
-          {/* Products List (Read-only) */}
-          <div>
-            <h3 className="text-md font-semibold text-gray-900 mb-3">
-              {t("lettreCredit.productsList")}
-            </h3>
-            {consultationProducts.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse">
-                  <thead>
-                    <tr className="bg-[#2E7D32] text-white">
-                      <th className="text-left px-4 py-3 text-sm font-medium">
-                        {t("lettreCredit.product")}
-                      </th>
-                      <th className="text-left px-4 py-3 text-sm font-medium">
-                        {t("lettreCredit.quantity")}
-                      </th>
-                      <th className="text-left px-4 py-3 text-sm font-medium">
-                        {t("lettreCredit.unit")}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {consultationProducts.map((product: any, index: number) => (
-                      <tr
-                        key={index}
-                        className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}
-                      >
-                        <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
-                          {product.productName}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
-                          {product.quantity.toLocaleString()}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-gray-700 border-b border-gray-200">
-                          {product.unit}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="text-gray-500 italic">
-                {t("lettreCredit.noProducts")}
-              </p>
-            )}
           </div>
         </div>
       )}

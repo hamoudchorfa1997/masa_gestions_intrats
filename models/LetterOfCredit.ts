@@ -1,15 +1,4 @@
 import mongoose, { Schema, Document } from "mongoose";
-import {
-  LETTER_OF_CREDIT_STATUS,
-  LetterOfCreditStatus,
-} from "../constants/status";
-
-export interface ILetterOfCreditStatusHistoryItem {
-  status: LetterOfCreditStatus;
-  changedAt: Date;
-  changedBy?: mongoose.Types.ObjectId;
-  notes?: string;
-}
 
 export interface ILetterOfCredit extends Document {
   conventionId: mongoose.Types.ObjectId;
@@ -71,7 +60,6 @@ const LetterOfCreditSchema = new Schema<ILetterOfCredit>(
           required: true,
         },
         quantity: { type: Number, required: true },
-        unitPrice: { type: Number, required: false },
       },
     ],
 
@@ -81,7 +69,6 @@ const LetterOfCreditSchema = new Schema<ILetterOfCredit>(
     timestamps: true,
   },
 );
-
 
 export default mongoose.models.LetterOfCredit ||
   mongoose.model<ILetterOfCredit>("LetterOfCredit", LetterOfCreditSchema);

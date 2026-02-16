@@ -48,6 +48,18 @@ const WorkflowSchema = new Schema<IWorkflow>(
       enum: Object.values(WORKFLOW_STATUS),
       required: true,
     },
+    currentEntityId: { type: Schema.Types.ObjectId, required: true },
+    currentEntityType: {
+      type: String,
+      enum: [
+        "BESOIN",
+        "CONSULTATION",
+        "CONVENTION",
+        "LETTER_OF_CREDIT",
+        "RECEPTION",
+      ],
+      required: true,
+    },
     workflowHistory: {
       type: [WorkflowHistorySchema],
       default: [],
@@ -56,6 +68,5 @@ const WorkflowSchema = new Schema<IWorkflow>(
   { timestamps: true },
 );
 
-const Workflow = model<IWorkflow>("Workflow", WorkflowSchema);
-
-export default Workflow;
+export default mongoose.models.Workflow ||
+  mongoose.model<IWorkflow>("Workflow", WorkflowSchema);

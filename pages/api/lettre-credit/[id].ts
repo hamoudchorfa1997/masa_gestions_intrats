@@ -1,7 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import dbConnect from "@/lib/db";
 import LetterOfCredit from "@/models/LetterOfCredit";
+import Convention from "@/models/Convention";
 import Consultation from "@/models/Consultation";
+import Fournisseur from "@/models/Fournisseur";
 import Besoin from "@/models/Besoin";
 import Campaign from "@/models/Campaign";
 import Product from "@/models/Product";
@@ -44,28 +46,40 @@ async function handleGet(id: string, res: NextApiResponse) {
 
     console.log("Lettre de crédit found:", lettreCredit);
 
-    // Try to populate consultationId if it exists
-    if (lettreCredit.consultationId) {
+    // Try to populate conventionId if it exists
+    if (lettreCredit.conventionId) {
       try {
-        console.log("Populating consultationId:", lettreCredit.consultationId);
-        const consultation = await Consultation.findById(
-          lettreCredit.consultationId,
-        )
-          .populate({
-            path: "besoinsId",
-            populate: [{ path: "campaignId" }, { path: "products.productId" }],
-          })
-          .populate("invitedFournisseurs")
+        console.log("Populating conventionId:", lettreCredit.conventionId);
+        const convention = await Convention.findById(lettreCredit.conventionId)
+          .populate("fournisseurId")
           .lean();
 
-        if (consultation) {
-          console.log("Consultation found and populated");
-          lettreCredit.consultationId = consultation;
+        if (convention) {
+          console.log("Convention found, now populating consultation");
+          // Populate the consultation and its relationships
+          const consultation = await Consultation.findById(
+            (convention as any).consultationId,
+          )
+            .populate({
+              path: "besoinsId",
+              populate: [
+                { path: "campaignId" },
+                { path: "products.productId" },
+              ],
+            })
+            .lean();
+
+          if (consultation) {
+            (convention as any).consultationId = consultation;
+          }
+
+          lettreCredit.conventionId = convention;
+          console.log("Convention and consultation populated");
         } else {
-          console.log("Consultation not found");
+          console.log("Convention not found");
         }
       } catch (populateError) {
-        console.error("Error populating consultationId:", populateError);
+        console.error("Error populating conventionId:", populateError);
         // Continue without populate if it fails
       }
     }
@@ -117,13 +131,17 @@ async function handlePut(
       runValidators: true,
     })
       .populate({
-        path: "consultationId",
-        populate: {
-          path: "besoinsId",
-          populate: {
-            path: "campaignId",
+        path: "conventionId",
+        populate: [
+          { path: "fournisseurId" },
+          {
+            path: "consultationId",
+            populate: {
+              path: "besoinsId",
+              populate: { path: "campaignId" },
+            },
           },
-        },
+        ],
       })
       .populate("chargedQuantity.productId");
 

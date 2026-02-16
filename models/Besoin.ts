@@ -1,5 +1,4 @@
 import mongoose, { Schema, Document } from "mongoose";
-import { BESOIN_STATUS, BesoinStatus } from "@/constants/status";
 interface IBesoinProduct {
   productId: mongoose.Types.ObjectId;
   quantity: number;
