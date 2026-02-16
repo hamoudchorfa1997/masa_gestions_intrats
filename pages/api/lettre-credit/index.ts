@@ -63,7 +63,6 @@ async function handleGet(
         ],
       })
       .populate("chargedQuantity.productId")
-      .populate("statusHistory.changedBy", "name email")
       .limit(Number(limit))
       .skip((Number(page) - 1) * Number(limit))
       .sort({ createdAt: -1 });

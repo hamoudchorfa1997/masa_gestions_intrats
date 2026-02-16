@@ -42,7 +42,9 @@ export function ConventionSection({
 
   // Form state
   const [reference, setReference] = useState("");
-  const [montantTotal, setMontantTotal] = useState(defaultMontant?.toString() || "");
+  const [montantTotal, setMontantTotal] = useState(
+    defaultMontant?.toString() || "",
+  );
   const [incoterms, setIncoterms] = useState("");
   const [notes, setNotes] = useState("");
 
@@ -80,7 +82,8 @@ export function ConventionSection({
     } catch (error: any) {
       toast({
         title: t("convention.error"),
-        description: error?.response?.data?.message || t("convention.createError"),
+        description:
+          error?.response?.data?.message || t("convention.createError"),
         variant: "destructive",
       });
     }
@@ -108,7 +111,8 @@ export function ConventionSection({
     } catch (error: any) {
       toast({
         title: t("convention.error"),
-        description: error?.response?.data?.message || t("convention.updateError"),
+        description:
+          error?.response?.data?.message || t("convention.updateError"),
         variant: "destructive",
       });
     }
@@ -148,7 +152,9 @@ export function ConventionSection({
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="reference">{t("convention.reference")} *</Label>
+                  <Label htmlFor="reference">
+                    {t("convention.reference")} *
+                  </Label>
                   <Input
                     id="reference"
                     value={reference}
@@ -158,7 +164,9 @@ export function ConventionSection({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="fournisseur">{t("convention.fournisseur")}</Label>
+                  <Label htmlFor="fournisseur">
+                    {t("convention.fournisseur")}
+                  </Label>
                   <Input id="fournisseur" value={fournisseurName} disabled />
                 </div>
 
@@ -191,7 +199,9 @@ export function ConventionSection({
                 <textarea
                   id="notes"
                   value={notes}
-                  onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNotes(e.target.value)}
+                  onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                    setNotes(e.target.value)
+                  }
                   placeholder={t("convention.notesPlaceholder")}
                   rows={3}
                   className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -263,10 +273,14 @@ export function ConventionSection({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-gray-50 p-4 rounded-lg">
             <p className="text-sm text-gray-600">{t("convention.reference")}</p>
-            <p className="font-semibold text-gray-900">{convention.reference}</p>
+            <p className="font-semibold text-gray-900">
+              {convention.reference}
+            </p>
           </div>
           <div className="bg-gray-50 p-4 rounded-lg">
-            <p className="text-sm text-gray-600">{t("convention.fournisseur")}</p>
+            <p className="text-sm text-gray-600">
+              {t("convention.fournisseur")}
+            </p>
             <p className="font-semibold text-gray-900">
               {typeof convention.fournisseurId === "object"
                 ? (convention.fournisseurId as any).name
@@ -274,7 +288,9 @@ export function ConventionSection({
             </p>
           </div>
           <div className="bg-gray-50 p-4 rounded-lg">
-            <p className="text-sm text-gray-600">{t("convention.montantTotal")}</p>
+            <p className="text-sm text-gray-600">
+              {t("convention.montantTotal")}
+            </p>
             <p className="font-semibold text-gray-900">
               {convention.montantTotal?.toLocaleString()} MRU
             </p>
@@ -406,7 +422,10 @@ export function ConventionSection({
                   id="justificatifFinancement"
                   checked={checklist?.justificatifFinancement || false}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                    handleChecklistUpdate("justificatifFinancement", e.target.checked)
+                    handleChecklistUpdate(
+                      "justificatifFinancement",
+                      e.target.checked,
+                    )
                   }
                   disabled={updateMutation.isPending}
                   className="h-4 w-4 rounded border-gray-300 text-amber-600 focus:ring-amber-500"

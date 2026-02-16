@@ -1,11 +1,13 @@
-import { FileText, Download, Eye, X } from "lucide-react";
+import { FileText, Download, Eye } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import Image from "next/image";
 import MediaViewer, {
   detectMediaType,
   MediaType,
 } from "@/components/media/MediaViewer";
-import { IoClose } from "react-icons/io5";
+import { Modal } from "@/components/common/Modal";
+import { Button } from "@/components/ui/button";
 
 interface FilePreviewProps {
   fileUrl?: string;
@@ -23,7 +25,7 @@ export function FilePreview({
   className = "",
   showDownload = true,
   compact = false,
-}: FilePreviewProps) {
+}: Readonly<FilePreviewProps>) {
   const { t } = useTranslation();
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
@@ -37,114 +39,79 @@ export function FilePreview({
 
   const isPreviewable = ["video", "image", "audio", "pdf"].includes(mediaType);
 
+  // Truncate filename to first 10 characters
+  const truncatedFileName = fileName.length > 10 
+    ? fileName.slice(0, 10) + "..." 
+    : fileName;
+
   const handleDownload = (e?: React.MouseEvent) => {
     e?.stopPropagation();
     window.open(fileUrl, "_blank");
   };
 
-  //     COMPACT MODE
-
+  // COMPACT MODE
   if (compact) {
     return (
       <div className={`flex items-center gap-2 ${className}`}>
         <FileText className="w-5 h-5 text-gray-500" />
 
-        <span className="truncate max-w-[200px] text-sm text-gray-700">
-          {fileName}
+        <span className="text-sm text-gray-700" title={fileName}>
+          {truncatedFileName}
         </span>
 
-        <div className="flex gap-1">
-          {isPreviewable && (
-            <button
-              onClick={() => setIsPreviewOpen(true)}
-              className="p-1 rounded hover:bg-gray-100"
-              title={t("actions.preview")}
-            >
-              <Eye className="w-4 h-4" />
-            </button>
-          )}
-
-          {showDownload && (
-            <button
-              onClick={handleDownload}
-              className="p-1 rounded hover:bg-gray-100"
-              title={t("actions.download")}
-            >
-              <Download className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-
-        {isPreviewOpen && (
-          <FilePreviewModal
-            fileUrl={fileUrl}
-            fileName={fileName}
-            mediaType={mediaType}
-            onClose={() => setIsPreviewOpen(false)}
-            onDownload={handleDownload}
-          />
+        {isPreviewable && (
+          <button
+            onClick={() => setIsPreviewOpen(true)}
+            className="p-1 rounded"
+            title={t("actions.preview")}
+          >
+            <Eye className="w-4 h-4" />
+          </button>
         )}
-      </div>
-    );
-  }
 
-  //  DEFAULT MODE
-  return (
-    <div className={`bg-gray-50 p-4 rounded-lg ${className}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <FileText className="w-8 h-8 text-gray-500" />
-
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-gray-900">
-              {fileName}
-            </p>
-            <p className="mt-1 text-xs text-gray-500">
-              {mediaType.toUpperCase()}
-              {isPreviewable && ` • ${t("common.previewable")}`}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex gap-2">
-          {isPreviewable && (
-            <button
-              onClick={() => setIsPreviewOpen(true)}
-              className="flex items-center gap-2 px-3 py-2 text-sm border rounded hover:bg-gray-50"
-            >
-              <Eye className="w-4 h-4" />
-              {t("actions.preview")}
-            </button>
-          )}
-
-          {showDownload && (
-            <button
-              onClick={handleDownload}
-              className="flex items-center gap-2 px-3 py-2 text-sm text-white rounded bg-[#335D03] hover:bg-[#4a7d05]"
-            >
-              <Download className="w-4 h-4" />
-              {t("actions.download")}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {isPreviewOpen && (
         <FilePreviewModal
+          isOpen={isPreviewOpen}
           fileUrl={fileUrl}
           fileName={fileName}
           mediaType={mediaType}
           onClose={() => setIsPreviewOpen(false)}
           onDownload={handleDownload}
         />
-      )}
+      </div>
+    );
+  }
+
+  // DEFAULT MODE
+  return (
+    <div className={`bg-gray-50 p-4 rounded-lg ${className}`}>
+      <div className="flex items-center justify-between gap-4">
+        {isPreviewable && (
+          <button
+            onClick={() => setIsPreviewOpen(true)}
+            className="flex items-center gap-2 px-3 py-2 text-sm border rounded"
+          >
+            <Eye className="w-4 h-4" />
+            {t("actions.preview")}
+          </button>
+        )}
+      </div>
+
+      <FilePreviewModal
+        isOpen={isPreviewOpen}
+        fileUrl={fileUrl}
+        fileName={fileName}
+        mediaType={mediaType}
+        onClose={() => setIsPreviewOpen(false)}
+        onDownload={handleDownload}
+      />
     </div>
   );
 }
 
-//MODAL
+// MODAL COMPONENT
 
 interface FilePreviewModalProps {
+  isOpen: boolean;
   fileUrl: string;
   fileName: string;
   mediaType: MediaType;
@@ -153,128 +120,106 @@ interface FilePreviewModalProps {
 }
 
 function FilePreviewModal({
+  isOpen,
   fileUrl,
   fileName,
   mediaType,
   onClose,
   onDownload,
-}: FilePreviewModalProps) {
+}: Readonly<FilePreviewModalProps>) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
 
-  const handleBackdropClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
-  };
-
-  const handleCloseClick = (e: React.MouseEvent) => {
-    console.log("Close clicked", e);
-    // e.stopPropagation();
-    onClose();
-  };
+  const headerSubtitle = (
+    <Button
+      size="sm"
+      onClick={onDownload}
+      className="bg-[#2E7D32] hover:bg-[#1B5E20] text-white"
+    >
+      <Download className="w-4 h-4 mr-2" />
+      {t("actions.download")}
+    </Button>
+  );
 
   return (
-    <div
-      className="fixed inset-0  z-50 flex items-center justify-center  bg-black/70 p-4 "
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose();
-        }
-      }}
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={fileName}
+      subtitle={headerSubtitle}
+      headerIcon={<Eye className="w-5 h-5" />}
+      maxWidth="max-w-6xl"
     >
-      <div
-        className="bg-white rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] flex flex-col"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b">
-          <h3 className="truncate text-lg font-semibold">{fileName}</h3>
+      <div className="relative bg-gray-100 rounded-lg overflow-auto min-h-[500px]">
+        {loading && (
+          <div className="absolute inset-0 flex items-center justify-center z-10 bg-gray-100">
+            <div className="animate-spin h-10 w-10 border-b-2 border-[#2E7D32] rounded-full" />
+          </div>
+        )}
 
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation(); // sécurité
-              console.log("Close clicked");
-              onClose();
-            }}
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-            aria-label="Close preview"
-          >
-            <IoClose className="w-5 h-5" />
-          </button>
-        </div>
+        {mediaType === "pdf" && (
+          <iframe
+            src={fileUrl}
+            className="w-full h-full min-h-[600px]"
+            onLoad={() => setLoading(false)}
+            title={fileName}
+          />
+        )}
 
-        {/* Content */}
-        <div className="relative flex-1 bg-gray-100 overflow-auto">
-          {loading && (
-            <div className="absolute inset-0 flex items-center justify-center z-10">
-              <div className="animate-spin h-10 w-10 border-b-2 border-[#335D03] rounded-full" />
-            </div>
-          )}
-
-          {mediaType === "pdf" && (
-            <iframe
+        {mediaType === "image" && (
+          <div className="relative flex items-center justify-center h-full p-4 min-h-[500px]">
+            <Image
               src={fileUrl}
-              className="w-full h-full min-h-[600px]"
+              alt={fileName}
+              fill
+              className="object-contain"
               onLoad={() => setLoading(false)}
-              title={fileName}
+              unoptimized
             />
-          )}
+          </div>
+        )}
 
-          {mediaType === "image" && (
-            <div className="flex items-center justify-center h-full p-4">
-              <img
-                src={fileUrl}
-                alt={fileName}
-                className="max-w-full max-h-full object-contain"
-                onLoad={() => setLoading(false)}
-              />
-            </div>
-          )}
+        {mediaType === "video" && (
+          <div className="flex items-center justify-center h-full p-4 min-h-[500px]">
+            <MediaViewer
+              url={fileUrl}
+              alt={fileName}
+              showControls={true}
+              className="max-w-full max-h-full"
+              onError={(error) => {
+                console.error("Video error:", error);
+                setLoading(false);
+              }}
+            />
+          </div>
+        )}
 
-          {mediaType === "video" && (
-            <div className="flex items-center justify-center h-full p-4">
-              <MediaViewer
-                url={fileUrl}
-                alt={fileName}
-                showControls={true}
-                className="max-w-full max-h-full"
-                onError={(error) => {
-                  console.error("Video error:", error);
-                  setLoading(false);
-                }}
-              />
-            </div>
-          )}
+        {mediaType === "audio" && (
+          <div className="flex items-center justify-center h-full p-4 min-h-[200px]">
+            <MediaViewer
+              url={fileUrl}
+              label={fileName}
+              audioControlMode="advanced"
+              className="w-full"
+              onError={(error) => {
+                console.error("Audio error:", error);
+                setLoading(false);
+              }}
+            />
+          </div>
+        )}
 
-          {mediaType === "audio" && (
-            <div className="flex items-center justify-center h-full p-4">
-              <MediaViewer
-                url={fileUrl}
-                label={fileName}
-                audioControlMode="advanced"
-                className="w-full"
-                onError={(error) => {
-                  console.error("Audio error:", error);
-                  setLoading(false);
-                }}
-              />
+        {mediaType === "unknown" && (
+          <div className="flex items-center justify-center h-full min-h-[400px]">
+            <div className="text-center">
+              <FileText className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+              <p className="text-sm text-gray-500">
+                {t("common.unsupported_file")}
+              </p>
             </div>
-          )}
-
-          {mediaType === "unknown" && (
-            <div className="flex items-center justify-center h-full">
-              <div className="text-center">
-                <FileText className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-                <p className="text-sm text-gray-500">
-                  {t("common.unsupported_file")}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
-    </div>
+    </Modal>
   );
 }
