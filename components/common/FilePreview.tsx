@@ -40,9 +40,8 @@ export function FilePreview({
   const isPreviewable = ["video", "image", "audio", "pdf"].includes(mediaType);
 
   // Truncate filename to first 10 characters
-  const truncatedFileName = fileName.length > 10 
-    ? fileName.slice(0, 10) + "..." 
-    : fileName;
+  const truncatedFileName =
+    fileName.length > 10 ? fileName.slice(0, 10) + "..." : fileName;
 
   const handleDownload = (e?: React.MouseEvent) => {
     e?.stopPropagation();

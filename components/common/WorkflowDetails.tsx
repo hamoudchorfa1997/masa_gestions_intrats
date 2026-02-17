@@ -55,15 +55,24 @@ export function WorkflowDetails({
   const getStatusLabel = (status: string) => {
     // Try workflow.status first (uppercase), then approvisionnement (lowercase)
     const workflowTranslation = t(`workflow.status.${status}`);
-    if (workflowTranslation && !workflowTranslation.startsWith("workflow.status.")) {
+    if (
+      workflowTranslation &&
+      !workflowTranslation.startsWith("workflow.status.")
+    ) {
       return workflowTranslation;
     }
     const approTranslation = t(`approvisionnement.${status.toLowerCase()}`);
-    if (approTranslation && !approTranslation.startsWith("approvisionnement.")) {
+    if (
+      approTranslation &&
+      !approTranslation.startsWith("approvisionnement.")
+    ) {
       return approTranslation;
     }
     // Fallback: format status nicely
-    return status.replace(/_/g, " ").toLowerCase().replace(/^\w/, c => c.toUpperCase());
+    return status
+      .replace(/_/g, " ")
+      .toLowerCase()
+      .replace(/^\w/, (c) => c.toUpperCase());
   };
 
   // Sort history by date, most recent first
