@@ -96,16 +96,21 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
     }
 
     // Check if consultation exists and has OFFERS_SELECTED or CONVENTION_ADDED status
-    const consultation = await Consultation.findById(consultationId).populate("workflowId");
+    const consultation =
+      await Consultation.findById(consultationId).populate("workflowId");
     if (!consultation) {
       return res.status(404).json({ message: "Consultation non trouvée" });
     }
 
     const consultationWorkflow = consultation.workflowId as any;
-    const validStatuses = [WORKFLOW_STATUS.OFFERS_SELECTED, WORKFLOW_STATUS.CONVENTION_ADDED];
+    const validStatuses = [
+      WORKFLOW_STATUS.OFFERS_SELECTED,
+      WORKFLOW_STATUS.CONVENTION_ADDED,
+    ];
     if (!validStatuses.includes(consultationWorkflow?.status)) {
       return res.status(400).json({
-        message: "La consultation doit avoir le statut OFFERS_SELECTED ou CONVENTION_ADDED pour créer une convention",
+        message:
+          "La consultation doit avoir le statut OFFERS_SELECTED ou CONVENTION_ADDED pour créer une convention",
       });
     }
 
@@ -117,7 +122,8 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
 
     if (existingConvention) {
       return res.status(400).json({
-        message: "Une convention existe déjà pour ce fournisseur et cette consultation",
+        message:
+          "Une convention existe déjà pour ce fournisseur et cette consultation",
       });
     }
 
@@ -148,22 +154,19 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
     await workflow.save();
 
     // Update consultation workflow to CONVENTION_ADDED
-    await Workflow.findByIdAndUpdate(
-      consultationWorkflow._id,
-      {
-        status: WORKFLOW_STATUS.CONVENTION_ADDED,
-        currentEntityId: conventionId,
-        currentEntityType: "CONVENTION",
-        $push: {
-          workflowHistory: {
-            status: WORKFLOW_STATUS.CONVENTION_ADDED,
-            changedAt: new Date(),
-            entityType: "CONVENTION",
-            entityId: conventionId,
-          },
+    await Workflow.findByIdAndUpdate(consultationWorkflow._id, {
+      status: WORKFLOW_STATUS.CONVENTION_ADDED,
+      currentEntityId: conventionId,
+      currentEntityType: "CONVENTION",
+      $push: {
+        workflowHistory: {
+          status: WORKFLOW_STATUS.CONVENTION_ADDED,
+          changedAt: new Date(),
+          entityType: "CONVENTION",
+          entityId: conventionId,
         },
-      }
-    );
+      },
+    });
 
     // Create convention with workflowId
     const convention = new Convention({

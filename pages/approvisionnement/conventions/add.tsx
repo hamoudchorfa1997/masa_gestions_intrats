@@ -42,13 +42,17 @@ function AddConventionPage() {
   const { consultationId } = router.query;
   const queryClient = useQueryClient();
 
-  const { data: consultation, isLoading } = useConsultation(consultationId as string);
+  const { data: consultation, isLoading } = useConsultation(
+    consultationId as string,
+  );
 
   // Fetch existing conventions for this consultation
   const { data: conventionsData, isLoading: conventionsLoading } = useQuery({
     queryKey: ["conventions", "consultation", consultationId],
     queryFn: async () => {
-      const response = await axios.get(`/api/conventions?consultationId=${consultationId}`);
+      const response = await axios.get(
+        `/api/conventions?consultationId=${consultationId}`,
+      );
       return response.data;
     },
     enabled: !!consultationId,
@@ -57,18 +61,27 @@ function AddConventionPage() {
   const existingConventions = conventionsData?.data || [];
 
   // Form state for each fournisseur
-  const [formData, setFormData] = useState<Record<string, {
-    montantTotal: number;
-    incoterms: string;
-    joursAvantChargement: number;
-    joursAvantReception: number;
-    notes: string;
-  }>>({});
+  const [formData, setFormData] = useState<
+    Record<
+      string,
+      {
+        montantTotal: number;
+        incoterms: string;
+        joursAvantChargement: number;
+        joursAvantReception: number;
+        notes: string;
+      }
+    >
+  >({});
 
   // File upload state for each fournisseur
-  const [uploadingFiles, setUploadingFiles] = useState<Record<string, boolean>>({});
+  const [uploadingFiles, setUploadingFiles] = useState<Record<string, boolean>>(
+    {},
+  );
   const [pendingFiles, setPendingFiles] = useState<Record<string, File[]>>({});
-  const [uploadedFiles, setUploadedFiles] = useState<Record<string, Array<{ type: string; url: string; title: string }>>>({});
+  const [uploadedFiles, setUploadedFiles] = useState<
+    Record<string, Array<{ type: string; url: string; title: string }>>
+  >({});
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const createConventionMutation = useMutation({
@@ -93,7 +106,8 @@ function AddConventionPage() {
     onError: (error: any) => {
       toast({
         title: t("common.error"),
-        description: error.response?.data?.message || t("conventions.createError"),
+        description:
+          error.response?.data?.message || t("conventions.createError"),
         variant: "destructive",
       });
     },
@@ -107,7 +121,9 @@ function AddConventionPage() {
   if (!consultationId) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p className="text-red-600 mb-4">{t("conventions.noConsultationSelected")}</p>
+        <p className="text-red-600 mb-4">
+          {t("conventions.noConsultationSelected")}
+        </p>
         <Button onClick={() => router.push("/approvisionnement/conventions")}>
           {t("conventions.backToConventions")}
         </Button>
@@ -118,7 +134,9 @@ function AddConventionPage() {
   if (!consultation) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p className="text-red-600 mb-4">{t("consultations.consultationNotFound")}</p>
+        <p className="text-red-600 mb-4">
+          {t("consultations.consultationNotFound")}
+        </p>
         <Button onClick={() => router.push("/approvisionnement/conventions")}>
           {t("conventions.backToConventions")}
         </Button>
@@ -127,9 +145,10 @@ function AddConventionPage() {
   }
 
   // Get workflow status
-  const workflow = consultation.workflowId && typeof consultation.workflowId === "object"
-    ? (consultation.workflowId as any)
-    : null;
+  const workflow =
+    consultation.workflowId && typeof consultation.workflowId === "object"
+      ? (consultation.workflowId as any)
+      : null;
   const workflowStatus = workflow?.status || "CONSULTATION_OPENED";
 
   const validStatuses = ["OFFERS_SELECTED", "CONVENTION_ADDED"];
@@ -148,21 +167,27 @@ function AddConventionPage() {
 
   // Group attributed products by fournisseur
   const fournisseursWithProducts: FournisseurWithProducts[] = [];
-  const besoin = consultation.besoinsId && typeof consultation.besoinsId === "object"
-    ? (consultation.besoinsId as any)
-    : null;
+  const besoin =
+    consultation.besoinsId && typeof consultation.besoinsId === "object"
+      ? (consultation.besoinsId as any)
+      : null;
 
-  if (consultation.productAttributions && Array.isArray(consultation.productAttributions)) {
+  if (
+    consultation.productAttributions &&
+    Array.isArray(consultation.productAttributions)
+  ) {
     const fournisseurMap = new Map<string, FournisseurWithProducts>();
 
     consultation.productAttributions.forEach((attr: any) => {
-      const fournisseur = typeof attr.fournisseurId === "object" ? attr.fournisseurId : null;
-      const product = typeof attr.productId === "object" ? attr.productId : null;
+      const fournisseur =
+        typeof attr.fournisseurId === "object" ? attr.fournisseurId : null;
+      const product =
+        typeof attr.productId === "object" ? attr.productId : null;
 
       if (!fournisseur || !product) return;
 
       const fournisseurId = fournisseur._id;
-      
+
       // Find product quantity from besoin
       const besoinProduct = besoin?.products?.find((p: any) => {
         const pId = p.productId?._id || p.productId;
@@ -171,7 +196,7 @@ function AddConventionPage() {
 
       if (!fournisseurMap.has(fournisseurId)) {
         const existingConv = existingConventions.find(
-          (c: any) => c.fournisseurId?._id === fournisseurId
+          (c: any) => c.fournisseurId?._id === fournisseurId,
         );
         fournisseurMap.set(fournisseurId, {
           fournisseurId,
@@ -195,7 +220,7 @@ function AddConventionPage() {
   const handleInputChange = (
     fournisseurId: string,
     field: string,
-    value: string | number
+    value: string | number,
   ) => {
     setFormData((prev) => ({
       ...prev,
@@ -214,7 +239,7 @@ function AddConventionPage() {
   // Handle file selection
   const handleFileSelect = (fournisseurId: string, files: FileList | null) => {
     if (!files || files.length === 0) return;
-    
+
     const newFiles = Array.from(files);
     setPendingFiles((prev) => ({
       ...prev,
@@ -226,7 +251,9 @@ function AddConventionPage() {
   const removePendingFile = (fournisseurId: string, index: number) => {
     setPendingFiles((prev) => ({
       ...prev,
-      [fournisseurId]: (prev[fournisseurId] || []).filter((_, i) => i !== index),
+      [fournisseurId]: (prev[fournisseurId] || []).filter(
+        (_, i) => i !== index,
+      ),
     }));
   };
 
@@ -234,12 +261,16 @@ function AddConventionPage() {
   const removeUploadedFile = (fournisseurId: string, index: number) => {
     setUploadedFiles((prev) => ({
       ...prev,
-      [fournisseurId]: (prev[fournisseurId] || []).filter((_, i) => i !== index),
+      [fournisseurId]: (prev[fournisseurId] || []).filter(
+        (_, i) => i !== index,
+      ),
     }));
   };
 
   // Upload files to S3
-  const uploadFiles = async (fournisseurId: string): Promise<Array<{ type: string; url: string; title: string }>> => {
+  const uploadFiles = async (
+    fournisseurId: string,
+  ): Promise<Array<{ type: string; url: string; title: string }>> => {
     const files = pendingFiles[fournisseurId] || [];
     if (files.length === 0) return uploadedFiles[fournisseurId] || [];
 
@@ -269,13 +300,16 @@ function AddConventionPage() {
       });
 
       const newUploaded = await Promise.all(uploadPromises);
-      const allUploaded = [...(uploadedFiles[fournisseurId] || []), ...newUploaded];
-      
+      const allUploaded = [
+        ...(uploadedFiles[fournisseurId] || []),
+        ...newUploaded,
+      ];
+
       setUploadedFiles((prev) => ({
         ...prev,
         [fournisseurId]: allUploaded,
       }));
-      
+
       setPendingFiles((prev) => ({
         ...prev,
         [fournisseurId]: [],
@@ -295,9 +329,11 @@ function AddConventionPage() {
     }
   };
 
-  const handleCreateConvention = async (fournisseur: FournisseurWithProducts) => {
+  const handleCreateConvention = async (
+    fournisseur: FournisseurWithProducts,
+  ) => {
     const data = formData[fournisseur.fournisseurId];
-    
+
     if (!data?.montantTotal || data.montantTotal <= 0) {
       toast({
         title: t("common.error"),
@@ -377,7 +413,8 @@ function AddConventionPage() {
                           {fournisseur.fournisseurName}
                         </h3>
                         <p className="text-sm text-gray-500">
-                          {fournisseur.products.length} {t("conventions.productsAttributed")}
+                          {fournisseur.products.length}{" "}
+                          {t("conventions.productsAttributed")}
                         </p>
                       </div>
                     </div>
@@ -423,36 +460,46 @@ function AddConventionPage() {
                       </h4>
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div>
-                          <Label htmlFor={`montant-${fournisseur.fournisseurId}`}>
+                          <Label
+                            htmlFor={`montant-${fournisseur.fournisseurId}`}
+                          >
                             {t("conventions.totalAmount")} (MRU) *
                           </Label>
                           <Input
                             id={`montant-${fournisseur.fournisseurId}`}
                             type="number"
                             placeholder="0"
-                            value={formData[fournisseur.fournisseurId]?.montantTotal || ""}
+                            value={
+                              formData[fournisseur.fournisseurId]
+                                ?.montantTotal || ""
+                            }
                             onChange={(e) =>
                               handleInputChange(
                                 fournisseur.fournisseurId,
                                 "montantTotal",
-                                Number(e.target.value)
+                                Number(e.target.value),
                               )
                             }
                           />
                         </div>
                         <div>
-                          <Label htmlFor={`incoterms-${fournisseur.fournisseurId}`}>
+                          <Label
+                            htmlFor={`incoterms-${fournisseur.fournisseurId}`}
+                          >
                             {t("conventions.incoterms")}
                           </Label>
                           <select
                             id={`incoterms-${fournisseur.fournisseurId}`}
                             className="w-full h-10 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                            value={formData[fournisseur.fournisseurId]?.incoterms || "FOB"}
+                            value={
+                              formData[fournisseur.fournisseurId]?.incoterms ||
+                              "FOB"
+                            }
                             onChange={(e) =>
                               handleInputChange(
                                 fournisseur.fournisseurId,
                                 "incoterms",
-                                e.target.value
+                                e.target.value,
                               )
                             }
                           >
@@ -464,37 +511,47 @@ function AddConventionPage() {
                           </select>
                         </div>
                         <div>
-                          <Label htmlFor={`chargement-${fournisseur.fournisseurId}`}>
+                          <Label
+                            htmlFor={`chargement-${fournisseur.fournisseurId}`}
+                          >
                             {t("conventions.daysBeforeLoading")}
                           </Label>
                           <Input
                             id={`chargement-${fournisseur.fournisseurId}`}
                             type="number"
                             placeholder="30"
-                            value={formData[fournisseur.fournisseurId]?.joursAvantChargement || 30}
+                            value={
+                              formData[fournisseur.fournisseurId]
+                                ?.joursAvantChargement || 30
+                            }
                             onChange={(e) =>
                               handleInputChange(
                                 fournisseur.fournisseurId,
                                 "joursAvantChargement",
-                                Number(e.target.value)
+                                Number(e.target.value),
                               )
                             }
                           />
                         </div>
                         <div>
-                          <Label htmlFor={`reception-${fournisseur.fournisseurId}`}>
+                          <Label
+                            htmlFor={`reception-${fournisseur.fournisseurId}`}
+                          >
                             {t("conventions.daysBeforeReception")}
                           </Label>
                           <Input
                             id={`reception-${fournisseur.fournisseurId}`}
                             type="number"
                             placeholder="60"
-                            value={formData[fournisseur.fournisseurId]?.joursAvantReception || 60}
+                            value={
+                              formData[fournisseur.fournisseurId]
+                                ?.joursAvantReception || 60
+                            }
                             onChange={(e) =>
                               handleInputChange(
                                 fournisseur.fournisseurId,
                                 "joursAvantReception",
-                                Number(e.target.value)
+                                Number(e.target.value),
                               )
                             }
                           />
@@ -509,12 +566,14 @@ function AddConventionPage() {
                           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                           rows={2}
                           placeholder={t("conventions.notesPlaceholder")}
-                          value={formData[fournisseur.fournisseurId]?.notes || ""}
+                          value={
+                            formData[fournisseur.fournisseurId]?.notes || ""
+                          }
                           onChange={(e) =>
                             handleInputChange(
                               fournisseur.fournisseurId,
                               "notes",
-                              e.target.value
+                              e.target.value,
                             )
                           }
                         />
@@ -526,73 +585,109 @@ function AddConventionPage() {
                         <div className="mt-2 border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-[#2E7D32] transition-colors">
                           <input
                             type="file"
-                            ref={(el) => { fileInputRefs.current[fournisseur.fournisseurId] = el; }}
+                            ref={(el) => {
+                              fileInputRefs.current[fournisseur.fournisseurId] =
+                                el;
+                            }}
                             className="hidden"
                             multiple
                             accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"
-                            onChange={(e) => handleFileSelect(fournisseur.fournisseurId, e.target.files)}
+                            onChange={(e) =>
+                              handleFileSelect(
+                                fournisseur.fournisseurId,
+                                e.target.files,
+                              )
+                            }
                           />
                           <div
                             className="flex flex-col items-center justify-center cursor-pointer"
-                            onClick={() => fileInputRefs.current[fournisseur.fournisseurId]?.click()}
+                            onClick={() =>
+                              fileInputRefs.current[
+                                fournisseur.fournisseurId
+                              ]?.click()
+                            }
                           >
                             <Upload className="w-8 h-8 text-gray-400 mb-2" />
-                            <p className="text-sm text-gray-600">{t("conventions.clickToUpload")}</p>
-                            <p className="text-xs text-gray-400 mt-1">PDF, DOC, XLS, PNG, JPG</p>
+                            <p className="text-sm text-gray-600">
+                              {t("conventions.clickToUpload")}
+                            </p>
+                            <p className="text-xs text-gray-400 mt-1">
+                              PDF, DOC, XLS, PNG, JPG
+                            </p>
                           </div>
                         </div>
 
                         {/* Pending Files */}
-                        {(pendingFiles[fournisseur.fournisseurId] || []).length > 0 && (
+                        {(pendingFiles[fournisseur.fournisseurId] || [])
+                          .length > 0 && (
                           <div className="mt-3 space-y-2">
-                            <p className="text-xs text-gray-500 font-medium">{t("conventions.pendingUpload")}</p>
-                            {pendingFiles[fournisseur.fournisseurId].map((file, idx) => (
-                              <div
-                                key={`pending-${idx}`}
-                                className="flex items-center justify-between bg-yellow-50 border border-yellow-200 rounded-lg px-3 py-2"
-                              >
-                                <div className="flex items-center gap-2">
-                                  <FileText className="w-4 h-4 text-yellow-600" />
-                                  <span className="text-sm text-gray-700 truncate max-w-[200px]">
-                                    {file.name}
-                                  </span>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => removePendingFile(fournisseur.fournisseurId, idx)}
-                                  className="text-gray-400 hover:text-red-500"
+                            <p className="text-xs text-gray-500 font-medium">
+                              {t("conventions.pendingUpload")}
+                            </p>
+                            {pendingFiles[fournisseur.fournisseurId].map(
+                              (file, idx) => (
+                                <div
+                                  key={`pending-${idx}`}
+                                  className="flex items-center justify-between bg-yellow-50 border border-yellow-200 rounded-lg px-3 py-2"
                                 >
-                                  <X className="w-4 h-4" />
-                                </button>
-                              </div>
-                            ))}
+                                  <div className="flex items-center gap-2">
+                                    <FileText className="w-4 h-4 text-yellow-600" />
+                                    <span className="text-sm text-gray-700 truncate max-w-[200px]">
+                                      {file.name}
+                                    </span>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      removePendingFile(
+                                        fournisseur.fournisseurId,
+                                        idx,
+                                      )
+                                    }
+                                    className="text-gray-400 hover:text-red-500"
+                                  >
+                                    <X className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              ),
+                            )}
                           </div>
                         )}
 
                         {/* Uploaded Files */}
-                        {(uploadedFiles[fournisseur.fournisseurId] || []).length > 0 && (
+                        {(uploadedFiles[fournisseur.fournisseurId] || [])
+                          .length > 0 && (
                           <div className="mt-3 space-y-2">
-                            <p className="text-xs text-gray-500 font-medium">{t("conventions.uploadedFiles")}</p>
-                            {uploadedFiles[fournisseur.fournisseurId].map((file, idx) => (
-                              <div
-                                key={`uploaded-${idx}`}
-                                className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-2"
-                              >
-                                <div className="flex items-center gap-2">
-                                  <FileText className="w-4 h-4 text-green-600" />
-                                  <span className="text-sm text-gray-700 truncate max-w-[200px]">
-                                    {file.title}
-                                  </span>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => removeUploadedFile(fournisseur.fournisseurId, idx)}
-                                  className="text-gray-400 hover:text-red-500"
+                            <p className="text-xs text-gray-500 font-medium">
+                              {t("conventions.uploadedFiles")}
+                            </p>
+                            {uploadedFiles[fournisseur.fournisseurId].map(
+                              (file, idx) => (
+                                <div
+                                  key={`uploaded-${idx}`}
+                                  className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-2"
                                 >
-                                  <X className="w-4 h-4" />
-                                </button>
-                              </div>
-                            ))}
+                                  <div className="flex items-center gap-2">
+                                    <FileText className="w-4 h-4 text-green-600" />
+                                    <span className="text-sm text-gray-700 truncate max-w-[200px]">
+                                      {file.title}
+                                    </span>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      removeUploadedFile(
+                                        fournisseur.fournisseurId,
+                                        idx,
+                                      )
+                                    }
+                                    className="text-gray-400 hover:text-red-500"
+                                  >
+                                    <X className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              ),
+                            )}
                           </div>
                         )}
                       </div>
@@ -600,11 +695,15 @@ function AddConventionPage() {
                       <div className="mt-4 flex justify-end">
                         <Button
                           onClick={() => handleCreateConvention(fournisseur)}
-                          disabled={createConventionMutation.isPending || uploadingFiles[fournisseur.fournisseurId]}
+                          disabled={
+                            createConventionMutation.isPending ||
+                            uploadingFiles[fournisseur.fournisseurId]
+                          }
                           className="bg-[#2E7D32] hover:bg-[#1B5E20] flex items-center gap-2"
                         >
                           <Plus className="w-4 h-4" />
-                          {createConventionMutation.isPending || uploadingFiles[fournisseur.fournisseurId]
+                          {createConventionMutation.isPending ||
+                          uploadingFiles[fournisseur.fournisseurId]
                             ? t("common.loading")
                             : t("conventions.createConvention")}
                         </Button>
@@ -619,7 +718,7 @@ function AddConventionPage() {
                         variant="outline"
                         onClick={() =>
                           router.push(
-                            `/approvisionnement/conventions/${fournisseur.existingConvention._id}`
+                            `/approvisionnement/conventions/${fournisseur.existingConvention._id}`,
                           )
                         }
                         className="border-green-600 text-green-600 hover:bg-green-100"

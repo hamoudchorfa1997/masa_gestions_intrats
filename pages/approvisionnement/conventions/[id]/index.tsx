@@ -8,7 +8,6 @@ import axios from "axios";
 import { format } from "date-fns";
 import {
   Building2,
-  Calendar,
   FileText,
   Package,
   ArrowLeft,
@@ -76,7 +75,7 @@ function ConventionDetails() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] bg-white rounded-xl shadow-sm border border-[#EAECF0]">
         <Info className="w-12 h-12 text-gray-400 mb-4" />
-        <p className="text-gray-600 mb-6">{t("convention.notFound")}</p>
+        <p className="text-gray-600 mb-6">{t("conventions.notFound")}</p>
         <Button
           onClick={() => router.push("/approvisionnement/conventions")}
           className="bg-[#335D03]"
@@ -90,7 +89,6 @@ function ConventionDetails() {
   const consultation = convention.consultationId;
   const fournisseur = convention.fournisseurId;
   const besoin = consultation?.besoinsId;
-  const campaign = besoin?.campaignId;
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
@@ -107,7 +105,7 @@ function ConventionDetails() {
           </Button>
           <div>
             <h1 className="text-xl font-bold text-[#023F01]">
-              {t("convention.details")}
+              {t("conventions.conventionDetails")}
             </h1>
             <p className="text-sm text-gray-500">Ref: {convention.reference}</p>
           </div>
@@ -124,7 +122,7 @@ function ConventionDetails() {
               className="bg-blue-600 hover:bg-blue-700 shadow-sm"
             >
               <Send className="w-4 h-4 mr-2" />
-              {t("convention.sendToMF")}
+              {t("conventions.sendToMF")}
             </Button>
           )}
           {canCreateLC && (
@@ -137,7 +135,7 @@ function ConventionDetails() {
               className="bg-[#335D03] hover:bg-[#023F01] shadow-sm"
             >
               <FileText className="w-4 h-4 mr-2" />
-              {t("convention.createLC")}
+              {t("conventions.createLC")}
             </Button>
           )}
         </div>
@@ -172,8 +170,8 @@ function ConventionDetails() {
               <p className="text-sm text-gray-600">
                 {existingLC.currentStatus ===
                 LETTER_OF_CREDIT_STATUS.APPROVED_MF
-                  ? t("convention.canNowCreateLC")
-                  : t("convention.waitingForMFDecision")}
+                  ? t("conventions.canNowCreateLC")
+                  : t("conventions.waitingForMFDecision")}
               </p>
             </div>
           </div>
@@ -185,34 +183,28 @@ function ConventionDetails() {
             }
             className="border-[#EAECF0] bg-white"
           >
-            {t("convention.viewLC")}
+            {t("conventions.viewLC")}
           </Button>
         </div>
       )}
 
       {/* Key Metrics Dashboard */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {[
           {
-            label: t("convention.totalAmount"),
+            label: t("conventions.totalAmount"),
             value: `${convention.montantTotal?.toLocaleString()} MRU`,
             icon: BadgeDollarSign,
             color: "text-green-600",
           },
           {
-            label: t("convention.campaign"),
-            value: campaign?.name,
-            icon: Calendar,
-            color: "text-blue-600",
-          },
-          {
-            label: t("convention.fournisseur"),
+            label: t("conventions.supplier"),
             value: fournisseur?.name,
             icon: Building2,
             color: "text-purple-600",
           },
           {
-            label: t("convention.incoterms"),
+            label: t("conventions.incoterms"),
             value: convention.incoterms,
             icon: Package,
             color: "text-orange-600",
@@ -249,13 +241,13 @@ function ConventionDetails() {
             <CardHeader className="bg-[#023F01] text-white py-3">
               <CardTitle className="text-base flex items-center gap-2">
                 <FileText className="w-4 h-4" />
-                {t("convention.conventionInfo")}
+                {t("conventions.conventionInfo")}
               </CardTitle>
             </CardHeader>
             <CardContent className="grid md:grid-cols-2 gap-y-3 gap-x-8 p-4">
               <div className="space-y-1">
                 <p className="text-xs text-gray-500">
-                  {t("convention.createdBy")}
+                  {t("conventions.createdBy")}
                 </p>
                 <div className="flex items-center gap-2">
                   <User className="w-3 h-3 text-[#335D03]" />
@@ -266,7 +258,7 @@ function ConventionDetails() {
               </div>
               <div className="space-y-1">
                 <p className="text-xs text-gray-500">
-                  {t("convention.createdAt")}
+                  {t("conventions.createdAt")}
                 </p>
                 <div className="flex items-center gap-2">
                   <Clock className="w-3 h-3 text-[#335D03]" />
@@ -283,7 +275,7 @@ function ConventionDetails() {
               <Separator className="md:col-span-2 bg-[#EAECF0]" />
               <div className="md:col-span-2 space-y-2">
                 <p className="text-xs font-bold text-[#023F01] uppercase tracking-widest italic">
-                  {t("convention.notes")}
+                  {t("conventions.notes")}
                 </p>
                 <p className="text-sm text-gray-700 bg-gray-50 p-3 rounded-lg border border-dashed border-gray-200 min-h-[50px]">
                   {convention.notes || "No additional notes provided."}
@@ -296,7 +288,7 @@ function ConventionDetails() {
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-lg flex items-center gap-2 text-[#023F01]">
                 <Package className="w-5 h-5" />
-                {t("convention.products")}
+                {t("conventions.products")}
               </CardTitle>
               <Badge className="bg-[#335D03]">
                 {besoin?.products?.length || 0} items
@@ -352,13 +344,13 @@ function ConventionDetails() {
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2 text-[#023F01]">
                 <Clock className="w-5 h-5 text-orange-500" />
-                {t("convention.deadlines")}
+                {t("conventions.deadlines")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="bg-orange-50/50 p-4 rounded-xl border border-orange-100 flex justify-between items-center">
                 <span className="text-sm text-gray-600">
-                  {t("convention.daysBeforeLoading")}
+                  {t("conventions.daysBeforeLoading")}
                 </span>
                 <span className="font-bold text-orange-700">
                   {convention.delais?.joursAvantChargement} d
@@ -366,7 +358,7 @@ function ConventionDetails() {
               </div>
               <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 flex justify-between items-center">
                 <span className="text-sm text-gray-600">
-                  {t("convention.daysBeforeReception")}
+                  {t("conventions.daysBeforeReception")}
                 </span>
                 <span className="font-bold text-blue-700">
                   {convention.delais?.joursAvantReception} d
@@ -379,16 +371,29 @@ function ConventionDetails() {
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2 text-[#023F01]">
                 <FileText className="w-5 h-5 text-gray-400" />
-                {t("convention.documents")}
+                {t("conventions.documents")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {convention.documentFiles?.length > 0 ? (
                 convention.documentFiles.map((doc: any, index: number) => {
-                  const docName = doc.title || doc.type;
+                  // Extract filename from URL or use title/type
+                  const getFileName = (url: string) => {
+                    if (!url) return null;
+                    const parts = url.split("/");
+                    const fullName = parts[parts.length - 1];
+                    // Remove timestamp prefix if present (e.g., "1771243694657-filename.pdf")
+                    const nameWithoutTimestamp = fullName.replace(/^\d+-/, "");
+                    return decodeURIComponent(nameWithoutTimestamp);
+                  };
+                  const docName =
+                    doc.title ||
+                    doc.type ||
+                    getFileName(doc.url) ||
+                    `Document ${index + 1}`;
                   const truncatedName =
-                    docName?.length > 20
-                      ? docName.slice(0, 20) + "..."
+                    docName?.length > 25
+                      ? docName.slice(0, 25) + "..."
                       : docName;
                   return (
                     <div
@@ -421,7 +426,7 @@ function ConventionDetails() {
 }
 
 export default withAppLayout({
-  headerTitle: (t) => t("convention.details"),
+  headerTitle: (t) => t("conventions.conventionDetails"),
 })(ConventionDetails);
 
 export async function getServerSideProps({

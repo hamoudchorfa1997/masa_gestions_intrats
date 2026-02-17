@@ -28,39 +28,39 @@ export default async function handler(
   try {
     // Find convention and its workflow
     const convention = await Convention.findById(id).populate("workflowId");
-    
+
     if (!convention) {
       return res.status(404).json({ message: "Convention non trouvée" });
     }
 
     const workflow = convention.workflowId as unknown as PopulatedWorkflow;
-    
+
     if (!workflow) {
-      return res.status(400).json({ message: "Workflow non trouvé pour cette convention" });
+      return res
+        .status(400)
+        .json({ message: "Workflow non trouvé pour cette convention" });
     }
 
     // Check if convention is in CONVENTION_ADDED status
     if (workflow.status !== WORKFLOW_STATUS.CONVENTION_ADDED) {
       return res.status(400).json({
-        message: "La convention doit avoir le statut CONVENTION_ADDED pour être envoyée au CDD",
+        message:
+          "La convention doit avoir le statut CONVENTION_ADDED pour être envoyée au CDD",
       });
     }
 
     // Update workflow status to SENT_TO_CDD
-    await Workflow.findByIdAndUpdate(
-      workflow._id,
-      {
-        status: WORKFLOW_STATUS.SENT_TO_CDD,
-        $push: {
-          workflowHistory: {
-            status: WORKFLOW_STATUS.SENT_TO_CDD,
-            changedAt: new Date(),
-            entityType: "CONVENTION",
-            entityId: convention._id,
-          },
+    await Workflow.findByIdAndUpdate(workflow._id, {
+      status: WORKFLOW_STATUS.SENT_TO_CDD,
+      $push: {
+        workflowHistory: {
+          status: WORKFLOW_STATUS.SENT_TO_CDD,
+          changedAt: new Date(),
+          entityType: "CONVENTION",
+          entityId: convention._id,
         },
-      }
-    );
+      },
+    });
 
     return res.status(200).json({
       message: "Convention envoyée au CDD avec succès",
