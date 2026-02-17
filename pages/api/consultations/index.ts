@@ -50,10 +50,12 @@ async function handleGet(
     let workflowIds: string[] = [];
     if (status) {
       // Support multiple statuses separated by comma
-      const statusArray = (status as string).split(",").map(s => s.trim());
-      const workflows = await Workflow.find({ 
-        status: { $in: statusArray }
-      }).select("_id").lean();
+      const statusArray = (status as string).split(",").map((s) => s.trim());
+      const workflows = await Workflow.find({
+        status: { $in: statusArray },
+      })
+        .select("_id")
+        .lean();
       workflowIds = workflows.map((w: any) => w._id.toString());
       query.workflowId = { $in: workflowIds };
     }
@@ -64,9 +66,7 @@ async function handleGet(
     const data = await Consultation.find(query)
       .populate({
         path: "besoinsId",
-        populate: [
-          { path: "products.productId" }
-        ],
+        populate: [{ path: "products.productId" }],
       })
       .populate("invitedFournisseurs")
       .populate("selectedFournisseurId")

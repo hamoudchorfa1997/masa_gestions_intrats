@@ -11,6 +11,7 @@ import {
   useDeleteConsultation,
 } from "@/lib/api/hooks/useConsultations";
 import { useBesoins } from "@/lib/api/hooks/useBesoins";
+import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
 import { format } from "date-fns";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/router";
@@ -48,6 +49,12 @@ function Consultations() {
     limit: 1,
   });
 
+  // Fetch campaigns to get current open campaign
+  const { data: campagnesData } = useCampagnes({ page: 1, limit: 100 });
+  const openCampaign = (campagnesData?.data || []).find(
+    (c: any) => c.status === "OPEN",
+  );
+
   const deleteMutation = useDeleteConsultation();
 
   const handleDeleteClick = (id: string) => {
@@ -77,27 +84,10 @@ function Consultations() {
 
   const columns = [
     {
-      header: "ID",
-      accessorKey: "_id",
-      cell: ({ row }: any) => {
-        const id = row.original._id || "";
-        return (
-          <span className="font-mono text-xs text-gray-500">
-            ...{id.slice(-6)}
-          </span>
-        );
-      },
-    },
-    {
       header: t("consultations.agriculturalCampaign"),
       accessorKey: "besoinsId",
-      cell: ({ row }: any) => {
-        const besoin = row.original.besoinsId;
-        if (besoin && typeof besoin === "object") {
-          // Show justification if no campaign
-          return besoin.justification?.slice(0, 30) || "-";
-        }
-        return "-";
+      cell: () => {
+        return openCampaign?.name || "-";
       },
     },
     {
@@ -219,8 +209,7 @@ function Consultations() {
                     </span>
                     <span className="mx-2">:</span>
                     <span className="font-medium text-gray-800">
-                      {launchedCampaigns.data[0].justification?.slice(0, 50) ||
-                        "N/A"}
+                      {openCampaign?.name || "N/A"}
                     </span>
                   </p>
                   <p className="text-gray-600 text-sm">
@@ -255,7 +244,7 @@ function Consultations() {
         </div>
       )}
 
-      <div className="[&_*]:overflow-visible [&_.overflow-x-auto]:overflow-visible">
+      <div className="overflow-x-auto">
         <Table
           columns={columns}
           data={data?.data || []}
@@ -265,7 +254,7 @@ function Consultations() {
           onPageChange={setPage}
           onPageSizeChange={setPageSize}
           isSearchable={false}
-          containerClassName="min-h-0 rounded-lg shadow-sm border border-gray-100 overflow-hidden"
+          containerClassName="min-h-0 rounded-lg shadow-sm border border-gray-100"
         />
       </div>
 

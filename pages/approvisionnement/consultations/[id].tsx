@@ -4,6 +4,7 @@ import {
   useAttribuerConsultation,
   useUpdateConsultation,
 } from "@/lib/api/hooks/useConsultations";
+import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
 import { GetServerSidePropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useTranslation } from "next-i18next";
@@ -21,6 +22,7 @@ import {
   Download,
   Lock,
   FileSignature,
+  Pencil,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AttribuerConsultationModal } from "@/components/forms/AttribuerConsultationModal";
@@ -45,6 +47,10 @@ function ConsultationDetails() {
   const { data: consultation, isLoading } = useConsultation(id as string);
   const attribuerMutation = useAttribuerConsultation();
   const updateMutation = useUpdateConsultation();
+
+  // Fetch campaigns to get current open campaign
+  const { data: campagnesData } = useCampagnes({ page: 1, limit: 100 });
+  const openCampaign = (campagnesData?.data || []).find((c: any) => c.status === "OPEN");
 
   const handleCloseConsultation = async () => {
     if (id) {
@@ -109,11 +115,6 @@ function ConsultationDetails() {
   const besoin =
     consultation.besoinsId && typeof consultation.besoinsId === "object"
       ? (consultation.besoinsId as any)
-      : null;
-
-  const campaign =
-    besoin?.campaignId && typeof besoin.campaignId === "object"
-      ? (besoin.campaignId as any)
       : null;
 
   // Get workflow status
@@ -229,44 +230,6 @@ function ConsultationDetails() {
         </div>
 
         <div className="p-6 space-y-6">
-          {/* Campaign Information */}
-          <div>
-            <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-[#2E7D32]" />
-              {t("consultations.campaignInformation")}
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
-              <div>
-                <p className="text-sm text-gray-600">
-                  {t("consultations.agriculturalCampaign")}
-                </p>
-                <p className="font-semibold text-gray-900">
-                  {campaign?.name || "N/A"}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600">
-                  {t("consultations.deliveryDate")}
-                </p>
-                <p className="font-semibold text-gray-900">
-                  {besoin?.deliveryDeadlineAt
-                    ? format(new Date(besoin.deliveryDeadlineAt), "dd/MM/yyyy")
-                    : "N/A"}
-                </p>
-              </div>
-              {besoin?.justification && (
-                <div className="md:col-span-2">
-                  <p className="text-sm text-gray-600">
-                    {t("consultations.justification")}
-                  </p>
-                  <p className="font-semibold text-gray-900">
-                    {besoin.justification}
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-
           {/* Consultation Dates */}
           <div>
             <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
@@ -393,13 +356,18 @@ function ConsultationDetails() {
                     <tbody>
                       {besoin.products.map((product: any, index: number) => {
                         // Find the attribution for this product
-                        const productId = product.productId?._id || product.productId;
+                        const productId =
+                          product.productId?._id || product.productId;
                         const attribution =
                           consultation.productAttributions?.find(
                             (attr: any) => {
-                              const attrProductId = attr.productId?._id || attr.productId;
-                              return attrProductId?.toString() === productId?.toString();
-                            }
+                              const attrProductId =
+                                attr.productId?._id || attr.productId;
+                              return (
+                                attrProductId?.toString() ===
+                                productId?.toString()
+                              );
+                            },
                           );
                         const assignedSupplier =
                           typeof attribution?.fournisseurId === "object" &&
@@ -596,7 +564,7 @@ function ConsultationDetails() {
                                           )}
                                         </td>
                                         <td className="px-4 py-3 text-sm border-b border-gray-200">
-                                          <div className="flex justify-center">
+                                          <div className="flex justify-center gap-1">
                                             <Button
                                               variant="ghost"
                                               size="sm"
@@ -607,6 +575,35 @@ function ConsultationDetails() {
                                             >
                                               <Eye className="w-4 h-4" />
                                             </Button>
+                                            {workflowStatus !==
+                                              "CONSULTATION_CLOSED" &&
+                                              workflowStatus !==
+                                                "OFFERS_SELECTED" && (
+                                                <Button
+                                                  variant="ghost"
+                                                  size="sm"
+                                                  onClick={() => {
+                                                    const prodId =
+                                                      typeof productOffer.productId ===
+                                                      "object"
+                                                        ? productOffer.productId
+                                                            ._id
+                                                        : productOffer.productId;
+                                                    const fournId =
+                                                      typeof productOffer.fournisseurId ===
+                                                      "object"
+                                                        ? productOffer
+                                                            .fournisseurId._id
+                                                        : productOffer.fournisseurId;
+                                                    router.push(
+                                                      `/approvisionnement/consultations/${id}/edit-offer?productId=${prodId}&fournisseurId=${fournId}`,
+                                                    );
+                                                  }}
+                                                  className="text-blue-500 hover:text-blue-700 hover:bg-blue-50"
+                                                >
+                                                  <Pencil className="w-4 h-4" />
+                                                </Button>
+                                              )}
                                           </div>
                                         </td>
                                       </tr>

@@ -11,6 +11,7 @@ import {
   useAttribuerConsultation,
 } from "@/lib/api/hooks/useConsultations";
 import { useBesoins } from "@/lib/api/hooks/useBesoins";
+import { useCampagnes } from "@/lib/api/hooks/useCampagnes";
 import { format } from "date-fns";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/router";
@@ -35,6 +36,12 @@ function Besoins() {
     status: BESOIN_STATUS.BESOIN_SENT_TO_CAAM,
     limit: 1,
   });
+
+  // Fetch campaigns to get current open campaign
+  const { data: campagnesData } = useCampagnes({ page: 1, limit: 100 });
+  const openCampaign = (campagnesData?.data || []).find(
+    (c: any) => c.status === "OPEN",
+  );
 
   const deleteMutation = useDeleteConsultation();
   const attribuerMutation = useAttribuerConsultation();
@@ -71,16 +78,9 @@ function Besoins() {
   const columns = [
     {
       header: "Campagne Agricole",
-      accessorKey: "besoinsId",
-      cell: ({ row }: any) => {
-        const besoin = row.original.besoinsId;
-        if (besoin && typeof besoin === "object") {
-          const campaign = besoin.campaignId;
-          if (campaign && typeof campaign === "object") {
-            return campaign.name || "-";
-          }
-        }
-        return "-";
+      accessorKey: "campaign",
+      cell: () => {
+        return openCampaign?.name || "-";
       },
     },
     {
@@ -193,11 +193,7 @@ function Besoins() {
                     <span className="text-gray-500">Campagne Agricole</span>
                     <span className="mx-2">:</span>
                     <span className="font-medium text-gray-800">
-                      {launchedCampaigns.data[0].campaignId &&
-                      typeof launchedCampaigns.data[0].campaignId === "object"
-                        ? // @ts-ignore
-                          launchedCampaigns.data[0].campaignId.name
-                        : "Campagne"}
+                      {openCampaign?.name || "N/A"}
                     </span>
                   </p>
                   <p className="text-gray-600 text-sm">
