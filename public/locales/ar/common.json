@@ -183,6 +183,7 @@
     "edit": "تعديل",
     "delete": "حذف",
     "add": "إضافة",
+    "addFiles": "إضافة ملفات",
     "no_data": "لا توجد بيانات",
     "previewable": "ملف قابل للمعاينة",
     "loading": "جار التحميل...",
@@ -994,7 +995,12 @@
     "campaign": "الحملة",
     "conventionInfo": "معلومات الاتفاقية",
     "createdBy": "أنشأ بواسطة",
-    "deadlines": "المواعيد النهائية"
+    "deadlines": "المواعيد النهائية",
+    "edit_convention": "تعديل الاتفاقية",
+    "updated_successfully": "تم تحديث الاتفاقية بنجاح",
+    "update_error": "خطأ في تحديث الاتفاقية",
+    "existingDocuments": "المستندات الموجودة",
+    "filesToUpload": "ملفات للتحميل"
   },
   "capacite Poduit Par Hictar": "القدرة الإنتاجية لكل هكتار"
 }
