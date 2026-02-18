@@ -25,7 +25,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { toast } from "@/hooks/use-toast";
+import toast from "react-hot-toast";
 import { BESOIN_STATUS } from "@/constants/status";
 
 function Consultations() {
@@ -45,7 +45,7 @@ function Consultations() {
 
   // Fetch launched campaigns (besoins with SENT_TO_CAAM status)
   const { data: launchedCampaigns } = useBesoins({
-    status: BESOIN_STATUS.SENT_TO_CAAM,
+    status: BESOIN_STATUS.BESOIN_SENT_TO_CAAM,
     limit: 1,
   });
 
@@ -66,16 +66,9 @@ function Consultations() {
     if (consultationToDelete) {
       try {
         await deleteMutation.mutateAsync(consultationToDelete);
-        toast({
-          title: t("consultations.success"),
-          description: t("consultations.deletedSuccessfully"),
-        });
+        toast.success(t("consultations.deletedSuccessfully"));
       } catch (error) {
-        toast({
-          title: t("consultations.error"),
-          description: t("consultations.deleteError"),
-          variant: "destructive",
-        });
+        toast.error(t("consultations.deleteError"));
       }
     }
     setDeleteDialogOpen(false);

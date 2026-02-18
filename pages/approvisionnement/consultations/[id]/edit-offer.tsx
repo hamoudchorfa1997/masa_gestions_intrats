@@ -17,7 +17,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { toast } from "@/hooks/use-toast";
+import toast from "react-hot-toast";
 import Loader from "@/components/layout/Loader";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -175,11 +175,7 @@ function EditOfferToConsultation() {
       const numPrice = price ? parseFloat(price) : null;
 
       if (numPrice === null || numPrice <= 0) {
-        toast({
-          title: t("consultations.error"),
-          description: t("consultations.priceRequired"),
-          variant: "destructive",
-        });
+        toast.error(t("consultations.priceRequired"));
         return;
       }
 
@@ -227,19 +223,13 @@ function EditOfferToConsultation() {
         data: { productOffers: updatedProductOffers as any },
       });
 
-      toast({
-        title: t("consultations.success"),
-        description: t("consultations.offerUpdatedSuccessfully"),
-      });
+      toast.success(t("consultations.offerUpdatedSuccessfully"));
 
       router.push(`/approvisionnement/consultations/${id}`);
     } catch (error: any) {
-      toast({
-        title: t("consultations.error"),
-        description:
-          error.response?.data?.message || t("consultations.updateOfferError"),
-        variant: "destructive",
-      });
+      toast.error(
+        error.response?.data?.message || t("consultations.updateOfferError")
+      );
     } finally {
       setIsSubmitting(false);
     }

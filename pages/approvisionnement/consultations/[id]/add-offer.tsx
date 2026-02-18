@@ -11,7 +11,7 @@ import { useRouter } from "next/router";
 import { useMemo, useState, useRef } from "react";
 import { ArrowLeft, Check, Package, Upload, FileText, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { toast } from "@/hooks/use-toast";
+import toast from "react-hot-toast";
 import Loader from "@/components/layout/Loader";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -153,20 +153,12 @@ function AddOfferToConsultation() {
   const handleFormSubmit = async () => {
     try {
       if (!selectedFournisseur) {
-        toast({
-          title: t("consultations.error"),
-          description: t("consultations.supplierRequired"),
-          variant: "destructive",
-        });
+        toast.error(t("consultations.supplierRequired"));
         return;
       }
 
       if (productPrices.length === 0) {
-        toast({
-          title: t("consultations.error"),
-          description: t("consultations.selectAtLeastOneProduct"),
-          variant: "destructive",
-        });
+        toast.error(t("consultations.selectAtLeastOneProduct"));
         return;
       }
 
@@ -196,19 +188,13 @@ function AddOfferToConsultation() {
         data: { productOffers: updatedProductOffers as any },
       });
 
-      toast({
-        title: t("consultations.success"),
-        description: t("consultations.offersAddedSuccessfully"),
-      });
+      toast.success(t("consultations.offersAddedSuccessfully"));
 
       router.push(`/approvisionnement/consultations/${id}`);
     } catch (error: any) {
-      toast({
-        title: t("consultations.error"),
-        description:
-          error.response?.data?.message || t("consultations.addOfferError"),
-        variant: "destructive",
-      });
+      toast.error(
+        error.response?.data?.message || t("consultations.addOfferError")
+      );
     } finally {
       setIsSubmitting(false);
     }

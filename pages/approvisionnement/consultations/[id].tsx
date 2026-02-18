@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { AttribuerConsultationModal } from "@/components/forms/AttribuerConsultationModal";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { useToast } from "@/hooks/use-toast";
+import toast from "react-hot-toast";
 import Loader from "@/components/layout/Loader";
 
 function ConsultationDetails() {
@@ -38,7 +38,6 @@ function ConsultationDetails() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedOffer, setSelectedOffer] = useState<any>(null);
   const [mounted, setMounted] = useState(false);
-  const { toast } = useToast();
 
   useEffect(() => {
     setMounted(true);
@@ -59,17 +58,11 @@ function ConsultationDetails() {
           id: id as string,
           data: { action: "close" } as any,
         });
-        toast({
-          title: t("consultations.success"),
-          description: t("consultations.closedSuccessfully"),
-        });
+        toast.success(t("consultations.closedSuccessfully"));
       } catch (error: any) {
-        toast({
-          title: t("consultations.error"),
-          description:
-            error?.response?.data?.message || t("consultations.closeError"),
-          variant: "destructive",
-        });
+        toast.error(
+          error?.response?.data?.message || t("consultations.closeError")
+        );
       }
     }
   };
@@ -84,18 +77,12 @@ function ConsultationDetails() {
           attributions,
         });
         setIsModalOpen(false);
-        toast({
-          title: t("consultations.success"),
-          description: t("consultations.attributedSuccessfully"),
-        });
+        toast.success(t("consultations.attributedSuccessfully"));
       } catch (error: any) {
-        toast({
-          title: t("consultations.error"),
-          description:
-            error?.response?.data?.message ||
-            t("consultations.attributionError"),
-          variant: "destructive",
-        });
+        toast.error(
+          error?.response?.data?.message ||
+            t("consultations.attributionError")
+        );
       }
     }
   };
@@ -776,8 +763,9 @@ function ConsultationDetails() {
                   {selectedOffer.documents &&
                   selectedOffer.documents.length > 0 ? (
                     <div className="space-y-2">
-                      {selectedOffer.documents.map(
-                        (doc: string, index: number) => {
+                      {selectedOffer.documents
+                        .filter((doc: string | null) => doc != null)
+                        .map((doc: string, index: number) => {
                           // If doc starts with /, it's already a full path
                           // Otherwise, use the API endpoint to find and serve the file
                           const fileUrl = doc.startsWith("/")

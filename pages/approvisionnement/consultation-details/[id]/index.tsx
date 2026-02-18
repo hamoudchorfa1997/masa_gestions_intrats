@@ -7,11 +7,11 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
 import { format } from "date-fns";
-import { FileText } from "lucide-react";
-import { toast } from "@/hooks/use-toast";
+import toast from "react-hot-toast";
 import { FormBuilder } from "@/components/forms/FormBuilder";
 import { FormFieldConfig } from "@/components/forms/types";
 import { Button } from "@/components/ui/button";
+import { FilePreview } from "@/components/common/FilePreview";
 
 function BesoinDetails() {
   const router = useRouter();
@@ -100,22 +100,16 @@ function BesoinDetails() {
         invitedFournisseurs: data.fournisseursInvites,
       });
 
-      toast({
-        title: "Succès",
-        description: "Consultation créée avec succès",
-      });
+      toast.success("Consultation créée avec succès");
 
       // Redirect to consultations page
       router.push("/approvisionnement/consultations");
     } catch (error: any) {
       console.error("Error creating consultation:", error);
-      toast({
-        title: "Erreur",
-        description:
-          error.response?.data?.message ||
-          "Erreur lors de la création de la consultation",
-        variant: "destructive",
-      });
+      toast.error(
+        error.response?.data?.message ||
+          "Erreur lors de la création de la consultation"
+      );
     }
   };
 
@@ -151,12 +145,22 @@ function BesoinDetails() {
                 <p className="text-gray-600 text-sm flex items-center">
                   <span className="text-gray-500">Justification</span>
                   <span className="mx-2">:</span>
-                  <span className="flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-red-600" />
+                  {besoin.justification && (
+                    besoin.justification.startsWith('/uploads') || 
+                    besoin.justification.startsWith('/api/files') ||
+                    besoin.justification.startsWith('http') ||
+                    /\.(pdf|png|jpg|jpeg|gif|doc|docx)$/i.test(besoin.justification)
+                  ) ? (
+                    <FilePreview
+                      fileUrl={besoin.justification}
+                      fileName="Justification"
+                      compact
+                    />
+                  ) : (
                     <span className="font-semibold text-gray-800">
-                      {besoin.justification}
+                      {besoin.justification || "-"}
                     </span>
-                  </span>
+                  )}
                 </p>
               </div>
 
@@ -200,7 +204,7 @@ function BesoinDetails() {
           <div className="hidden lg:block w-px bg-gray-200" />
 
           {/* Right Side - Form */}
-          <div className="lg:w-[400px] p-6 bg-gray-50/50">
+          <div className="lg:w-[380px] p-6 bg-gray-50/50">
             <h3 className="text-gray-700 font-medium mb-4">
               Lancer la consultation
             </h3>

@@ -19,7 +19,7 @@ import {
   FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { toast } from "@/hooks/use-toast";
+import toast from "react-hot-toast";
 import Loader from "@/components/layout/Loader";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -98,18 +98,12 @@ function AddConventionPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["conventions"] });
-      toast({
-        title: t("conventions.success"),
-        description: t("conventions.createdSuccessfully"),
-      });
+      toast.success(t("conventions.createdSuccessfully"));
     },
     onError: (error: any) => {
-      toast({
-        title: t("common.error"),
-        description:
-          error.response?.data?.message || t("conventions.createError"),
-        variant: "destructive",
-      });
+      toast.error(
+        error.response?.data?.message || t("conventions.createError")
+      );
     },
   });
 
@@ -318,11 +312,7 @@ function AddConventionPage() {
       return allUploaded;
     } catch (error) {
       console.error("Upload error:", error);
-      toast({
-        title: t("common.error"),
-        description: t("conventions.uploadError"),
-        variant: "destructive",
-      });
+      toast.error(t("conventions.uploadError"));
       throw error;
     } finally {
       setUploadingFiles((prev) => ({ ...prev, [fournisseurId]: false }));
@@ -335,11 +325,7 @@ function AddConventionPage() {
     const data = formData[fournisseur.fournisseurId];
 
     if (!data?.montantTotal || data.montantTotal <= 0) {
-      toast({
-        title: t("common.error"),
-        description: t("conventions.amountRequired"),
-        variant: "destructive",
-      });
+      toast.error(t("conventions.amountRequired"));
       return;
     }
 
