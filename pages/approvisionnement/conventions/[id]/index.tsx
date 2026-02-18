@@ -19,7 +19,7 @@ import {
   BadgeDollarSign,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { toast } from "@/hooks/use-toast";
+import toast from "react-hot-toast";
 import Loader from "@/components/layout/Loader";
 import { FilePreview } from "@/components/common/FilePreview";
 import { useLettresCredit } from "@/lib/api/hooks/useLettreCredit";
@@ -60,7 +60,7 @@ function ConventionDetails() {
         setConvention(response.data);
       } catch (error) {
         console.error("Error fetching convention:", error);
-        toast({ title: t("common.error"), variant: "destructive" });
+        toast.error(t("common.error"));
       } finally {
         setLoading(false);
       }

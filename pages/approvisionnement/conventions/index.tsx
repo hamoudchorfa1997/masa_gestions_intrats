@@ -1,6 +1,6 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
 import { Table } from "@/components/tables";
-import { Eye } from "lucide-react";
+import { Eye, Pencil } from "lucide-react";
 import { GetServerSidePropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useTranslation } from "next-i18next";
@@ -122,6 +122,18 @@ function Conventions() {
               className="text-[#2E7D32] hover:text-[#1B5E20] hover:bg-green-50"
             >
               <Eye className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                router.push(
+                  `/approvisionnement/conventions/${row.original._id}/edit`,
+                )
+              }
+              className="text-blue-600 hover:text-blue-800 hover:bg-blue-50"
+            >
+              <Pencil className="w-4 h-4" />
             </Button>
           </div>
         );

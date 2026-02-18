@@ -21,6 +21,8 @@ export default async function handler(
   switch (req.method) {
     case "GET":
       return handleGet(id, res);
+    case "PUT":
+      return handlePut(id, req, res);
     default:
       return res.status(405).json({ message: "Method not allowed" });
   }
@@ -54,6 +56,37 @@ async function handleGet(id: string, res: NextApiResponse) {
     return res.status(200).json(convention);
   } catch (error) {
     console.error("Error fetching convention:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+}
+
+async function handlePut(id: string, req: NextApiRequest, res: NextApiResponse) {
+  try {
+    const { montantTotal, incoterms, delais, notes, documentFiles } = req.body;
+
+    const updateData: any = {};
+    
+    if (montantTotal !== undefined) updateData.montantTotal = montantTotal;
+    if (incoterms !== undefined) updateData.incoterms = incoterms;
+    if (delais !== undefined) updateData.delais = delais;
+    if (notes !== undefined) updateData.notes = notes;
+    if (documentFiles !== undefined) updateData.documentFiles = documentFiles;
+
+    const convention = await Convention.findByIdAndUpdate(
+      id,
+      { $set: updateData },
+      { new: true }
+    )
+      .populate("fournisseurId")
+      .lean();
+
+    if (!convention) {
+      return res.status(404).json({ message: "Convention not found" });
+    }
+
+    return res.status(200).json(convention);
+  } catch (error) {
+    console.error("Error updating convention:", error);
     return res.status(500).json({ message: "Internal server error" });
   }
 }
