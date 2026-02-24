@@ -60,12 +60,16 @@ async function handleGet(id: string, res: NextApiResponse) {
   }
 }
 
-async function handlePut(id: string, req: NextApiRequest, res: NextApiResponse) {
+async function handlePut(
+  id: string,
+  req: NextApiRequest,
+  res: NextApiResponse,
+) {
   try {
     const { montantTotal, incoterms, delais, notes, documentFiles } = req.body;
 
     const updateData: any = {};
-    
+
     if (montantTotal !== undefined) updateData.montantTotal = montantTotal;
     if (incoterms !== undefined) updateData.incoterms = incoterms;
     if (delais !== undefined) updateData.delais = delais;
@@ -75,7 +79,7 @@ async function handlePut(id: string, req: NextApiRequest, res: NextApiResponse) 
     const convention = await Convention.findByIdAndUpdate(
       id,
       { $set: updateData },
-      { new: true }
+      { new: true },
     )
       .populate("fournisseurId")
       .lean();

@@ -193,7 +193,7 @@ function AddOfferToConsultation() {
       router.push(`/approvisionnement/consultations/${id}`);
     } catch (error: any) {
       toast.error(
-        error.response?.data?.message || t("consultations.addOfferError")
+        error.response?.data?.message || t("consultations.addOfferError"),
       );
     } finally {
       setIsSubmitting(false);

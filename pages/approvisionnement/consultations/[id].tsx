@@ -49,7 +49,9 @@ function ConsultationDetails() {
 
   // Fetch campaigns to get current open campaign
   const { data: campagnesData } = useCampagnes({ page: 1, limit: 100 });
-  const openCampaign = (campagnesData?.data || []).find((c: any) => c.status === "OPEN");
+  const openCampaign = (campagnesData?.data || []).find(
+    (c: any) => c.status === "OPEN",
+  );
 
   const handleCloseConsultation = async () => {
     if (id) {
@@ -61,7 +63,7 @@ function ConsultationDetails() {
         toast.success(t("consultations.closedSuccessfully"));
       } catch (error: any) {
         toast.error(
-          error?.response?.data?.message || t("consultations.closeError")
+          error?.response?.data?.message || t("consultations.closeError"),
         );
       }
     }
@@ -80,8 +82,7 @@ function ConsultationDetails() {
         toast.success(t("consultations.attributedSuccessfully"));
       } catch (error: any) {
         toast.error(
-          error?.response?.data?.message ||
-            t("consultations.attributionError")
+          error?.response?.data?.message || t("consultations.attributionError"),
         );
       }
     }
@@ -789,8 +790,7 @@ function ConsultationDetails() {
                               <Download className="w-4 h-4 text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity" />
                             </a>
                           );
-                        },
-                      )}
+                        })}
                     </div>
                   ) : (
                     <p className="text-gray-500 italic text-sm">
