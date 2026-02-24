@@ -222,7 +222,7 @@ function Consultations() {
                 <button
                   onClick={() =>
                     router.push(
-                      `/approvisionnement/consultation-details/${
+                      `/approvisionnement/consultations/create/${
                         (launchedCampaigns.data[0] as any)._id
                       }`,
                     )

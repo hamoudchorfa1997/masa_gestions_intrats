@@ -31,7 +31,9 @@ function EditConventionPage() {
   });
 
   // Document upload state
-  const [existingDocuments, setExistingDocuments] = useState<Array<{ type: string; url: string; title?: string }>>([]);
+  const [existingDocuments, setExistingDocuments] = useState<
+    Array<{ type: string; url: string; title?: string }>
+  >([]);
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -85,7 +87,9 @@ function EditConventionPage() {
   };
 
   // Upload files to S3
-  const uploadFiles = async (): Promise<Array<{ type: string; url: string; title: string }>> => {
+  const uploadFiles = async (): Promise<
+    Array<{ type: string; url: string; title: string }>
+  > => {
     if (pendingFiles.length === 0) return [];
 
     const uploadPromises = pendingFiles.map(async (file) => {
@@ -119,7 +123,8 @@ function EditConventionPage() {
 
     try {
       // Upload new files if any
-      let newUploadedDocs: Array<{ type: string; url: string; title: string }> = [];
+      let newUploadedDocs: Array<{ type: string; url: string; title: string }> =
+        [];
       if (pendingFiles.length > 0) {
         setUploading(true);
         newUploadedDocs = await uploadFiles();
@@ -144,7 +149,9 @@ function EditConventionPage() {
 
       router.push(`/approvisionnement/conventions/${id}`);
     } catch (error: any) {
-      toast.error(error.response?.data?.message || t("conventions.update_error"));
+      toast.error(
+        error.response?.data?.message || t("conventions.update_error"),
+      );
     } finally {
       setSaving(false);
     }
@@ -190,11 +197,16 @@ function EditConventionPage() {
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-6">
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-6"
+      >
         {/* Fournisseur Info */}
         <div className="bg-gray-50 p-4 rounded-lg">
           <p className="text-sm text-gray-600">{t("conventions.supplier")}</p>
-          <p className="font-semibold text-gray-900">{fournisseur?.name || "-"}</p>
+          <p className="font-semibold text-gray-900">
+            {fournisseur?.name || "-"}
+          </p>
         </div>
 
         {/* Montant Total */}
@@ -206,7 +218,10 @@ function EditConventionPage() {
             step="0.01"
             value={formData.montantTotal}
             onChange={(e) =>
-              setFormData({ ...formData, montantTotal: parseFloat(e.target.value) || 0 })
+              setFormData({
+                ...formData,
+                montantTotal: parseFloat(e.target.value) || 0,
+              })
             }
             required
           />
@@ -219,7 +234,9 @@ function EditConventionPage() {
             id="incoterms"
             type="text"
             value={formData.incoterms}
-            onChange={(e) => setFormData({ ...formData, incoterms: e.target.value })}
+            onChange={(e) =>
+              setFormData({ ...formData, incoterms: e.target.value })
+            }
             placeholder="Ex: FOB, CIF, EXW..."
             required
           />
@@ -271,7 +288,9 @@ function EditConventionPage() {
           <Textarea
             id="notes"
             value={formData.notes}
-            onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+            onChange={(e) =>
+              setFormData({ ...formData, notes: e.target.value })
+            }
             rows={4}
             placeholder={t("conventions.notesPlaceholder")}
           />
@@ -280,7 +299,7 @@ function EditConventionPage() {
         {/* Documents */}
         <div className="space-y-4">
           <Label>{t("conventions.documents")}</Label>
-          
+
           {/* Hidden file input */}
           <input
             ref={fileInputRef}
@@ -290,7 +309,7 @@ function EditConventionPage() {
             onChange={handleFileSelect}
             className="hidden"
           />
-          
+
           {/* Upload button */}
           <Button
             type="button"
@@ -305,19 +324,24 @@ function EditConventionPage() {
           {/* Existing documents */}
           {existingDocuments.length > 0 && (
             <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">{t("conventions.existingDocuments")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("conventions.existingDocuments")}
+              </p>
               <div className="space-y-2">
                 {existingDocuments.map((doc, index) => (
-                  <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
+                  <div
+                    key={index}
+                    className="flex items-center justify-between p-2 bg-gray-50 rounded-lg"
+                  >
                     <div className="flex items-center gap-2">
                       <FileText className="w-4 h-4 text-blue-500" />
-                      <a 
-                        href={doc.url} 
-                        target="_blank" 
+                      <a
+                        href={doc.url}
+                        target="_blank"
                         rel="noopener noreferrer"
                         className="text-sm text-blue-600 hover:underline"
                       >
-                        {doc.title || doc.url.split('/').pop()}
+                        {doc.title || doc.url.split("/").pop()}
                       </a>
                     </div>
                     <Button
@@ -338,10 +362,15 @@ function EditConventionPage() {
           {/* Pending files to upload */}
           {pendingFiles.length > 0 && (
             <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">{t("conventions.filesToUpload")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("conventions.filesToUpload")}
+              </p>
               <div className="space-y-2">
                 {pendingFiles.map((file, index) => (
-                  <div key={index} className="flex items-center justify-between p-2 bg-blue-50 rounded-lg">
+                  <div
+                    key={index}
+                    className="flex items-center justify-between p-2 bg-blue-50 rounded-lg"
+                  >
                     <div className="flex items-center gap-2">
                       <FileText className="w-4 h-4 text-blue-500" />
                       <span className="text-sm">{file.name}</span>

@@ -102,7 +102,7 @@ function AddConventionPage() {
     },
     onError: (error: any) => {
       toast.error(
-        error.response?.data?.message || t("conventions.createError")
+        error.response?.data?.message || t("conventions.createError"),
       );
     },
   });

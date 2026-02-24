@@ -228,7 +228,7 @@ function EditOfferToConsultation() {
       router.push(`/approvisionnement/consultations/${id}`);
     } catch (error: any) {
       toast.error(
-        error.response?.data?.message || t("consultations.updateOfferError")
+        error.response?.data?.message || t("consultations.updateOfferError"),
       );
     } finally {
       setIsSubmitting(false);
