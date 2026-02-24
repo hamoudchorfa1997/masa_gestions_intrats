@@ -19,7 +19,9 @@ function Conventions() {
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
 
-  const { data, isLoading } = useConventions();
+  // Get consultationId from query
+  const consultationId = router.query.consultationId as string | undefined;
+  const { data, isLoading } = useConventions(consultationId);
 
   // Fetch consultations with OFFERS_SELECTED status (need conventions)
   const { data: consultationsData, isLoading: consultationsLoading } =
@@ -55,6 +57,18 @@ function Conventions() {
             {row.original.reference || "-"}
           </span>
         );
+      },
+    },
+    {
+      header: t("conventions.consultationRef") || "Consultation",
+      accessorKey: "consultationId",
+      cell: ({ row }: any) => {
+        const consultation = row.original.consultationId;
+        // Try to show a name, fallback to _id
+        if (consultation && typeof consultation === "object") {
+          return consultation.reference || consultation._id || "-";
+        }
+        return consultation || "-";
       },
     },
     {
@@ -153,83 +167,8 @@ function Conventions() {
           </h1>
           <p className="text-gray-500 text-sm">{t("conventions.subtitle")}</p>
         </div>
+        {/* Removed consultationId filter for cleaner UI */}
       </div>
-
-      {/* Pending Conventions Section - Consultations with OFFERS_SELECTED */}
-      {pendingConventions.length > 0 && (
-        <div className="mb-6">
-          {/* Title - outside the card */}
-          <h2 className="text-primary font-semibold text-lg mb-3">
-            {t("conventions.pendingConventions")}
-          </h2>
-
-          <div className="space-y-3">
-            {pendingConventions.map((consultation: any) => {
-              // Count unique fournisseurs from attributions
-              const uniqueFournisseurs = new Set(
-                (consultation.productAttributions || []).map((attr: any) => {
-                  const fId =
-                    typeof attr.fournisseurId === "object"
-                      ? attr.fournisseurId._id
-                      : attr.fournisseurId;
-                  return fId;
-                }),
-              );
-
-              return (
-                <div
-                  key={consultation._id}
-                  className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden relative"
-                >
-                  {/* NEW Badge - Slanted ribbon */}
-                  <div className="absolute -left-8 top-4 z-10">
-                    <div className="bg-[#de5b5b] text-white text-xs font-bold px-10 py-1 -rotate-45 shadow-md">
-                      NEW
-                    </div>
-                  </div>
-
-                  {/* Content */}
-                  <div className="pl-16 pr-6 py-4">
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-1">
-                        <p className="text-gray-600 text-sm">
-                          <span className="text-gray-500">
-                            {t("consultations.agriculturalCampaign")}
-                          </span>
-                          <span className="mx-2">:</span>
-                          <span className="font-medium text-gray-800">
-                            {openCampaign?.name || "N/A"}
-                          </span>
-                        </p>
-                        <p className="text-gray-600 text-sm">
-                          <span className="text-gray-500">
-                            {t("conventions.selectedFournisseurs")}
-                          </span>
-                          <span className="mx-2">:</span>
-                          <span className="font-medium text-gray-800">
-                            {uniqueFournisseurs.size}
-                          </span>
-                        </p>
-                      </div>
-
-                      <button
-                        onClick={() =>
-                          router.push(
-                            `/approvisionnement/consultations/${consultation._id}/conventions`,
-                          )
-                        }
-                        className="bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-6 py-2 rounded text-sm font-medium transition-colors"
-                      >
-                        {t("conventions.viewAndCreate")}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       {/* Existing Conventions Table */}
       <div className="overflow-x-auto">

@@ -1,5 +1,6 @@
 import { withAppLayout } from "@/components/layout/withAppLayout";
 import { useConsultation } from "@/lib/api/hooks/useConsultations";
+import { WORKFLOW_STATUS } from "@/constants/status";
 import { GetServerSidePropsContext } from "next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useTranslation } from "next-i18next";
@@ -54,13 +55,18 @@ function CreateConventionsPage() {
   const existingConventions = conventionsData?.data || [];
 
   // Form state for each fournisseur
-  const [formData, setFormData] = useState<Record<string, {
-    montantTotal: number;
-    incoterms: string;
-    joursAvantChargement: number;
-    joursAvantReception: number;
-    notes: string;
-  }>>({});
+  const [formData, setFormData] = useState<
+    Record<
+      string,
+      {
+        montantTotal: number;
+        incoterms: string;
+        joursAvantChargement: number;
+        joursAvantReception: number;
+        notes: string;
+      }
+    >
+  >({});
 
   const createConventionMutation = useMutation({
     mutationFn: async (data: {
@@ -79,7 +85,9 @@ function CreateConventionsPage() {
       toast.success(t("conventions.createdSuccessfully"));
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || t("conventions.createError"));
+      toast.error(
+        error.response?.data?.message || t("conventions.createError"),
+      );
     },
   });
 
@@ -90,7 +98,9 @@ function CreateConventionsPage() {
   if (!consultation) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
-        <p className="text-red-600 mb-4">{t("consultations.consultationNotFound")}</p>
+        <p className="text-red-600 mb-4">
+          {t("consultations.consultationNotFound")}
+        </p>
         <Button onClick={() => router.push("/approvisionnement/consultations")}>
           {t("consultations.backToConsultations")}
         </Button>
@@ -99,18 +109,26 @@ function CreateConventionsPage() {
   }
 
   // Get workflow status
-  const workflow = consultation.workflowId && typeof consultation.workflowId === "object"
-    ? (consultation.workflowId as any)
-    : null;
+  const workflow =
+    consultation.workflowId && typeof consultation.workflowId === "object"
+      ? (consultation.workflowId as any)
+      : null;
   const workflowStatus = workflow?.status || "CONSULTATION_OPENED";
 
-  if (workflowStatus !== "OFFERS_SELECTED") {
+  const allowedStatuses = [
+    WORKFLOW_STATUS.OFFERS_SELECTED,
+    WORKFLOW_STATUS.CONVENTION_ADDED,
+    WORKFLOW_STATUS.CONVENTION_SIGNED,
+  ];
+  if (!allowedStatuses.includes(workflowStatus)) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-sm">
         <p className="text-orange-600 mb-4">
           {t("conventions.offersNotSelectedYet")}
         </p>
-        <Button onClick={() => router.push(`/approvisionnement/consultations/${id}`)}>
+        <Button
+          onClick={() => router.push(`/approvisionnement/consultations/${id}`)}
+        >
           {t("common.back")}
         </Button>
       </div>
@@ -119,21 +137,27 @@ function CreateConventionsPage() {
 
   // Group attributed products by fournisseur
   const fournisseursWithProducts: FournisseurWithProducts[] = [];
-  const besoin = consultation.besoinsId && typeof consultation.besoinsId === "object"
-    ? (consultation.besoinsId as any)
-    : null;
+  const besoin =
+    consultation.besoinsId && typeof consultation.besoinsId === "object"
+      ? (consultation.besoinsId as any)
+      : null;
 
-  if (consultation.productAttributions && Array.isArray(consultation.productAttributions)) {
+  if (
+    consultation.productAttributions &&
+    Array.isArray(consultation.productAttributions)
+  ) {
     const fournisseurMap = new Map<string, FournisseurWithProducts>();
 
     consultation.productAttributions.forEach((attr: any) => {
-      const fournisseur = typeof attr.fournisseurId === "object" ? attr.fournisseurId : null;
-      const product = typeof attr.productId === "object" ? attr.productId : null;
+      const fournisseur =
+        typeof attr.fournisseurId === "object" ? attr.fournisseurId : null;
+      const product =
+        typeof attr.productId === "object" ? attr.productId : null;
 
       if (!fournisseur || !product) return;
 
       const fournisseurId = fournisseur._id;
-      
+
       // Find product quantity from besoin
       const besoinProduct = besoin?.products?.find((p: any) => {
         const pId = p.productId?._id || p.productId;
@@ -142,7 +166,7 @@ function CreateConventionsPage() {
 
       if (!fournisseurMap.has(fournisseurId)) {
         const existingConv = existingConventions.find(
-          (c: any) => c.fournisseurId?._id === fournisseurId
+          (c: any) => c.fournisseurId?._id === fournisseurId,
         );
         fournisseurMap.set(fournisseurId, {
           fournisseurId,
@@ -166,7 +190,7 @@ function CreateConventionsPage() {
   const handleInputChange = (
     fournisseurId: string,
     field: string,
-    value: string | number
+    value: string | number,
   ) => {
     setFormData((prev) => ({
       ...prev,
@@ -182,9 +206,11 @@ function CreateConventionsPage() {
     }));
   };
 
-  const handleCreateConvention = async (fournisseur: FournisseurWithProducts) => {
+  const handleCreateConvention = async (
+    fournisseur: FournisseurWithProducts,
+  ) => {
     const data = formData[fournisseur.fournisseurId];
-    
+
     if (!data?.montantTotal || data.montantTotal <= 0) {
       toast.error(t("conventions.amountRequired"));
       return;
@@ -252,7 +278,8 @@ function CreateConventionsPage() {
                           {fournisseur.fournisseurName}
                         </h3>
                         <p className="text-sm text-gray-500">
-                          {fournisseur.products.length} {t("conventions.productsAttributed")}
+                          {fournisseur.products.length}{" "}
+                          {t("conventions.productsAttributed")}
                         </p>
                       </div>
                     </div>
@@ -298,36 +325,46 @@ function CreateConventionsPage() {
                       </h4>
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div>
-                          <Label htmlFor={`montant-${fournisseur.fournisseurId}`}>
+                          <Label
+                            htmlFor={`montant-${fournisseur.fournisseurId}`}
+                          >
                             {t("conventions.totalAmount")} (MRU) *
                           </Label>
                           <Input
                             id={`montant-${fournisseur.fournisseurId}`}
                             type="number"
                             placeholder="0"
-                            value={formData[fournisseur.fournisseurId]?.montantTotal || ""}
+                            value={
+                              formData[fournisseur.fournisseurId]
+                                ?.montantTotal || ""
+                            }
                             onChange={(e) =>
                               handleInputChange(
                                 fournisseur.fournisseurId,
                                 "montantTotal",
-                                Number(e.target.value)
+                                Number(e.target.value),
                               )
                             }
                           />
                         </div>
                         <div>
-                          <Label htmlFor={`incoterms-${fournisseur.fournisseurId}`}>
+                          <Label
+                            htmlFor={`incoterms-${fournisseur.fournisseurId}`}
+                          >
                             {t("conventions.incoterms")}
                           </Label>
                           <select
                             id={`incoterms-${fournisseur.fournisseurId}`}
                             className="w-full h-10 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                            value={formData[fournisseur.fournisseurId]?.incoterms || "FOB"}
+                            value={
+                              formData[fournisseur.fournisseurId]?.incoterms ||
+                              "FOB"
+                            }
                             onChange={(e) =>
                               handleInputChange(
                                 fournisseur.fournisseurId,
                                 "incoterms",
-                                e.target.value
+                                e.target.value,
                               )
                             }
                           >
@@ -339,37 +376,47 @@ function CreateConventionsPage() {
                           </select>
                         </div>
                         <div>
-                          <Label htmlFor={`chargement-${fournisseur.fournisseurId}`}>
+                          <Label
+                            htmlFor={`chargement-${fournisseur.fournisseurId}`}
+                          >
                             {t("conventions.daysBeforeLoading")}
                           </Label>
                           <Input
                             id={`chargement-${fournisseur.fournisseurId}`}
                             type="number"
                             placeholder="30"
-                            value={formData[fournisseur.fournisseurId]?.joursAvantChargement || 30}
+                            value={
+                              formData[fournisseur.fournisseurId]
+                                ?.joursAvantChargement || 30
+                            }
                             onChange={(e) =>
                               handleInputChange(
                                 fournisseur.fournisseurId,
                                 "joursAvantChargement",
-                                Number(e.target.value)
+                                Number(e.target.value),
                               )
                             }
                           />
                         </div>
                         <div>
-                          <Label htmlFor={`reception-${fournisseur.fournisseurId}`}>
+                          <Label
+                            htmlFor={`reception-${fournisseur.fournisseurId}`}
+                          >
                             {t("conventions.daysBeforeReception")}
                           </Label>
                           <Input
                             id={`reception-${fournisseur.fournisseurId}`}
                             type="number"
                             placeholder="60"
-                            value={formData[fournisseur.fournisseurId]?.joursAvantReception || 60}
+                            value={
+                              formData[fournisseur.fournisseurId]
+                                ?.joursAvantReception || 60
+                            }
                             onChange={(e) =>
                               handleInputChange(
                                 fournisseur.fournisseurId,
                                 "joursAvantReception",
-                                Number(e.target.value)
+                                Number(e.target.value),
                               )
                             }
                           />
@@ -384,12 +431,14 @@ function CreateConventionsPage() {
                           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                           rows={2}
                           placeholder={t("conventions.notesPlaceholder")}
-                          value={formData[fournisseur.fournisseurId]?.notes || ""}
+                          value={
+                            formData[fournisseur.fournisseurId]?.notes || ""
+                          }
                           onChange={(e) =>
                             handleInputChange(
                               fournisseur.fournisseurId,
                               "notes",
-                              e.target.value
+                              e.target.value,
                             )
                           }
                         />
@@ -416,7 +465,7 @@ function CreateConventionsPage() {
                         variant="outline"
                         onClick={() =>
                           router.push(
-                            `/approvisionnement/conventions/${fournisseur.existingConvention._id}`
+                            `/approvisionnement/conventions/${fournisseur.existingConvention._id}`,
                           )
                         }
                         className="border-green-600 text-green-600 hover:bg-green-100"
